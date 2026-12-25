@@ -5,6 +5,11 @@
   "farbe": "#c8322b"
  },
  {
+  "id": "geschichte",
+  "name": "Geschichte",
+  "farbe": "#a8471f"
+ },
+ {
   "id": "chemie",
   "name": "Chemie",
   "farbe": "#1f5fbf",

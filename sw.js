@@ -1,14 +1,14 @@
 // Ohne Netz weiterlaufen. Netz zuerst, damit neue Stände sofort ankommen; antwortet es nicht, kommt der Speicher dran.
 // APP ist immer ein vollständiger, zusammenpassender Stand der eigenen Dateien. MIT sammelt Inhalte von anderswo (mitnehmen.js).
 const APP = 'baukasten-app-1', MIT = 'baukasten-mit-1', GEDULD = 4000;
-const HUELLE = ['./', 'index.html', 'huelle.js', 'huelle.css', 'stil.css', 'kern.js', 'vertrag.js', 'ansicht.js', 'quelle.js', 'mitnehmen.js', 'katalog.json', 'apps.json', 'platten.json', 'platten.js', 'lager.js',
+const HUELLE = ['./', 'index.html', 'huelle.js', 'huelle.css', 'stil.css', 'kern.js', 'vertrag.js', 'ansicht.js', 'quelle.js', 'mitnehmen.js', 'katalog.json', 'apps.json', 'platten.json', 'platten.js', 'lager.js', 'start.js',
   'manifest.webmanifest', 'bilder/icon-192.png', 'lib/three.module.min.js', 'lib/three.core.min.js', 'lib/OrbitControls.js'];
 const DAHEIM = new URL('./', self.location).href;
 
 /** Alle eigenen Dateien holen: die Hülle, dazu jeder Baustein aus dem Katalog mit seinen Dateien. Ganz oder gar nicht. */
 async function hole(cache) {
   const katalog = await (await fetch('katalog.json', { cache })).json();
-  const eigene = katalog.flatMap(k => [k.adresse, ...Object.values(k.einstellungen ?? {}).filter(w => /^[\w/.-]+\.json$/.test(w))]);
+  const eigene = katalog.flatMap(k => [k.adresse, ...k.bild ? [k.bild] : [], ...Object.values(k.einstellungen ?? {}).filter(w => /^[\w/.-]+\.json$/.test(w))]);
   const alle = await Promise.all([...new Set([...HUELLE, ...eigene])].map(async d => { const u = new URL(d, DAHEIM).href, a = await fetch(u, { cache }); if (!a.ok) throw Error(d + ' fehlt'); return [u, a]; }));
   const c = await caches.open(APP); await Promise.all(alle.map(([u, a]) => c.put(u, a)));
 }

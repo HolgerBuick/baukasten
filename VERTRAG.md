@@ -78,6 +78,7 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `braucht` | Ansicht | Eigenschaften, die ein Inhalt alle bringen muss, damit die Ansicht passt. Ohne passenden Inhalt steht sie lose |
 | `fehlt` | Ansicht | womit der Satz „Hier fehlt ein Inhalt mit …“ endet |
 | `mit` | Ansicht | Inhalte, die beim Einstecken von selbst mitkommen |
+| `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite unter „Selbst verbinden“. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
 | `allgemein` | Ansicht | passt zu vielen Inhalten |
 | `bringt` | Inhalt | was er mitbringt: Eigenschaften, dazu `teile`, `verbindungen`, `werte` |
 | `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
@@ -90,6 +91,7 @@ Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was s
 ## Zwei Ansichten zugleich
 Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
+`?app=kennung` öffnet eine App aus `apps.json`, `?apps=a,b` verbindet beliebige Bausteine; ihre Inhalte kommen über `mit` von selbst.
 Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben an zwei von ihnen.
 
 ## Regeln

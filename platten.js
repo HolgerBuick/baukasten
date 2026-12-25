@@ -18,9 +18,22 @@ export class Platten {
   /** Was von selbst kommt: Ansichten bringen Inhalte mit, Ersatz gibt es nur, wo nichts Besseres liegt. */
   vonSelbst(k) { return !!k.ersatz || this.katalog.some(v => v.mit?.includes(k.id)); }
 
+  /** Welche Inhalte eine Ansicht hier mitbringt. Kann sie mehrere Themen, richtet sie sich nach den anderen: neben dem Globus bringt die Lern-App Geschichte. */
+  mitVon(v, teile) {
+    const l = v?.mit ?? [], platte = id => this.k(id)?.platte; if (l.length < 2) return l;
+    const da = new Set(teile.flatMap(t => { const k = this.k(t); if (!k || k === v) return []; if (k.art === 'inhalt') return [k.platte]; const p = this.themen(k); return p.length === 1 ? p : []; }));
+    const gemeint = l.filter(id => da.has(platte(id))); return gemeint.length ? gemeint : l;
+  }
+  /** Die Platten, zu denen eine Ansicht von sich aus gehört. Zwei Apps passen zusammen, wenn sie eine davon teilen. */
+  themen(k) { return [...new Set((k?.mit ?? []).map(id => this.k(id)?.platte))]; }
+  passt(a, b) { const t = this.themen(this.k(b)); return this.themen(this.k(a)).some(p => t.includes(p)); }
+  apps() { return this.katalog.filter(k => k.app).map(k => k.id); }
+  /** Die App, die zwischen zwei Apps ohne gemeinsames Thema vermittelt */
+  vermittler(a, b) { return this.apps().find(c => c !== a && c !== b && this.passt(a, c) && this.passt(c, b)); }
+
   /** Alles, was stecken soll: die eigene Auswahl und was sie mitbringt. kaputt(id): dieser Inhalt bringt gerade nichts. */
   soll(teile, kaputt = () => false) {
-    const alle = [...new Set([...teile.filter(t => typeof t !== 'string' || this.k(t)), ...teile.flatMap(t => this.k(t)?.mit ?? [])])];
+    const alle = [...new Set([...teile.filter(t => typeof t !== 'string' || this.k(t)), ...teile.flatMap(t => this.mitVon(this.k(t), teile))])];
     return alle.filter(t => { const c = this.k(t); return !c?.ersatz || !alle.some(u => { const d = this.k(u); return d?.platte === c.platte && !d.ersatz && !kaputt(u) && alleIn(c.bringt, new Set(d.bringt)); }); });
   }
 
@@ -53,20 +66,21 @@ export class Platten {
     const alles = this.#inhalte(p), bringt = new Set(alles.flatMap(k => k.bringt)), frei = alles.filter(k => !this.vonSelbst(k) && (!k.verbindet || k.verbindet.every(x => an.has(x))));
     const ansichten = this.katalog.filter(k => k.art === 'ansicht' && alleIn(k.braucht, bringt));
     return { inhalte:alles.filter(k => !k.verbindet), alles:[...ansichten, ...frei].map(k => k.id),
-      steine:ansichten.filter(v => !v.allgemein).map(v => ({ id:v.id, nimm:[v.id, ...v.mit ? [] : frei.filter(k => alleIn(v.braucht, new Set(k.bringt))).slice(0, 1).map(k => k.id)] })) };
+      steine:ansichten.filter(v => !v.allgemein).map(v => ({ id:v.id, nimm:[v.id, ...v.mit?.length === 1 ? [] : v.mit ? v.mit.filter(id => this.k(id)?.platte === p.id) : [...frei, ...alles.filter(k => !k.ersatz && !k.verbindet)].filter(k => alleIn(v.braucht, new Set(k.bringt))).slice(0, 1).map(k => k.id)] })) };
   }
 
   /** Welche eingesteckten Ansichten diesen Inhalt mitbringen */
-  traeger(id, teile) { return teile.filter(t => this.k(t)?.mit?.includes(id)); }
+  traeger(id, teile) { return teile.filter(t => this.mitVon(this.k(t), teile).includes(id)); }
   /** Besondere Ansichten, die ohne diese Einträge lose dastünden. Allgemeine bleiben immer: Sie passen zu jedem Inhalt. */
   haengen(teile, weg, kaputt, modulVon) {
     const vorher = this.bild(teile, kaputt, modulVon), nachher = this.bild(teile.filter(t => !weg.includes(t)), kaputt, modulVon), lose = b => b.lose.flatMap(l => l.steine);
     const schon = lose(vorher); return lose(nachher).filter(t => !schon.includes(t) && this.k(t) && !this.k(t).allgemein);
   }
-  /** Was mit einer Platte verschwindet */
+  /** Was mit einer Platte verschwindet (weg). Eine Ansicht mit mehreren Themen bleibt und behält die übrigen (her). */
   mitPlatte(p, teile, kaputt, modulVon) {
-    if (p.eigen) { const weg = [p.eigen]; return [...weg, ...this.haengen(teile, weg, kaputt, modulVon)]; }
-    const weg = teile.filter(t => { const k = this.k(t); return k && (k.platte === p.id || k.verbindet?.includes(p.id) || k.mit?.some(id => this.k(id)?.platte === p.id)); });
-    return [...new Set([...weg, ...this.haengen(teile, weg, kaputt, modulVon)])];
+    if (p.eigen) { const weg = [p.eigen]; return { weg:[...weg, ...this.haengen(teile, weg, kaputt, modulVon)], her:[] }; }
+    const hier = id => this.k(id)?.platte === p.id, erst = teile.filter(t => { const k = this.k(t), m = k ? this.mitVon(k, teile) : []; return k && (k.platte === p.id || k.verbindet?.includes(p.id) || m.length && m.every(hier)); });
+    const rest = teile.filter(t => !erst.includes(t)), her = this.soll(rest).some(hier) ? [...new Set(rest.flatMap(t => this.mitVon(this.k(t), rest)).filter(id => !hier(id)))] : [];
+    return { weg:[...new Set([...erst, ...this.haengen(teile, erst, kaputt, modulVon)])], her };
   }
 }

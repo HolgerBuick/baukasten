@@ -1,14 +1,12 @@
 [
  {
   "id": "medizin",
-  "name": "Medizin",
-  "text": "Lernen mit der Lern-App, daneben das 3D-Modell von HumanMed.",
+  "name": "Körper lernen",
+  "text": "Lies in der Lern-App und sieh das Organ im 3D-Modell.",
   "farbe": "#c8322b",
   "module": [
    "humanmed",
-   "lernen",
-   "fluss",
-   "raster"
+   "lernen"
   ],
   "beispiele": [
    {
@@ -31,9 +29,38 @@
   ]
  },
  {
+  "id": "geschichte",
+  "name": "Geschichte lernen",
+  "text": "Lies in der Lern-App und sieh auf der Weltkugel, wo es geschah.",
+  "farbe": "#a8471f",
+  "module": [
+   "globus",
+   "lernen"
+  ],
+  "beispiele": [
+   {
+    "id": "weltgeschichte-1347-1789/pest",
+    "name": "Die Pest"
+   },
+   {
+    "id": "weltgeschichte-1347-1789/buchdruck",
+    "name": "Buchdruck"
+   },
+   {
+    "id": "weltgeschichte-1347-1789/armada",
+    "name": "Die Armada"
+   }
+  ],
+  "start": "weltgeschichte-1347-1789/pest",
+  "ansichten": [
+   "globus",
+   "lernen"
+  ]
+ },
+ {
   "id": "eigen",
-  "name": "Selbst zusammenstecken",
-  "text": "Leer anfangen und eigene Bausteine einstecken.",
+  "name": "Frei bauen",
+  "text": "Leer anfangen und jeden Baustein einzeln einstecken.",
   "farbe": "#5d6472",
   "module": [
    "raum",
@@ -131,6 +158,7 @@
   "module": [
    "humanmed",
    "lernen",
+   "globus",
    "karte",
    "raum",
    "raster",

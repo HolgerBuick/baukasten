@@ -71,7 +71,9 @@
   ],
   "mit": [
    "koerper"
-  ]
+  ],
+  "app": true,
+  "bild": "bilder/app-humanmed.png"
  },
  {
   "id": "lernen",
@@ -81,16 +83,43 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#id={lernapp}/{kennung}",
+   "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#",
    "quelle": "Lern-App"
   },
   "offline": 3,
-  "kurz": "bringt Texte mit",
+  "kurz": "lesen und üben",
   "fehlt": "Texten der Lern-App",
   "braucht": [
    "lernapp"
   ],
   "mit": [
-   "lernapp"
+   "lernapp",
+   "geschichte"
+  ],
+  "app": true,
+  "bild": "bilder/app-lernen.png"
+ },
+ {
+  "id": "globus",
+  "name": "ChronoGlobe",
+  "text": "Die Weltkugel mit Ereignissen von 1347 bis 1789.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-globus.png",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de#{globus}",
+   "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de#",
+   "quelle": "ChronoGlobe"
+  },
+  "offline": 5,
+  "kurz": "Weltkugel",
+  "fehlt": "Ereignissen auf der Weltkugel",
+  "braucht": [
+   "globus"
+  ],
+  "mit": [
+   "geschichte"
   ]
  },
  {
@@ -178,7 +207,7 @@
  },
  {
   "id": "lernapp",
-  "name": "Inhalte der Lern-App",
+  "name": "Körper-Texte der Lern-App",
   "text": "Texte zu Körper und Krankheiten, damit jede Ansicht sie zeigen kann.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
@@ -187,6 +216,29 @@
   "bringt": [
    "koerperteile",
    "lernapp",
+   "teile",
+   "verbindungen"
+  ]
+ },
+ {
+  "id": "geschichte",
+  "name": "Weltgeschichte 1347–1789",
+  "text": "69 Ereignisse mit Ort, Jahr, Ursachen und Folgen, aus ChronoGlobe.",
+  "art": "inhalt",
+  "adresse": "quellen/lernapp.html",
+  "einstellungen": {
+   "ort": "https://holgerbuick.github.io/chronoglobe/lernen/",
+   "name": "ChronoGlobe",
+   "geo": "globus",
+   "quelle": "Aus ChronoGlobe"
+  },
+  "offline": 1,
+  "platte": "geschichte",
+  "bringt": [
+   "globus",
+   "lernapp",
+   "laenge",
+   "breite",
    "teile",
    "verbindungen"
   ]

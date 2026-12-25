@@ -12,10 +12,14 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit Medizin, „Selbst zusammenstecken“ und vier Beispielen (`apps.json`, `beispiel`), 17 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 19 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (41 Prüfungen, etwa 30 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (44 Prüfungen, etwa eine halbe Minute; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
+
+## Startseite
+Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen Apps. Darum zeigt die Startseite (`start.js`) nur Apps: fertig verbundene Paare und „Selbst verbinden“ (antippen, sehen was passt, öffnen). Bausteine und Platten stehen zugeklappt in der Werkstatt.
+Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
 
 ## Grundplatten
 Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort sehen, was zusammengehört, was nötig und was nur möglich ist; Puzzleteile schieden aus, weil eine Ansicht zu vielen Inhalten passt.
@@ -39,6 +43,10 @@ Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In b
 - Hin: `ansichten/fremd.html` öffnet `#s=paket/kennung`, HumanMed springt hin und hebt hervor (dort „Link von außen“ in `src/app.js`).
 - Zurück: Antippen in HumanMed meldet `gewaehlt` (dort `sagWeiter`), der Baukasten zeigt den Text. Regeln für solche Seiten: `VERTRAG.md`, „Fremde Seiten“.
 - Zuordnung: `modelle/verweise.json` in HumanMed, erzeugt aus der Lern-App; danach hier `python3 inhalte/bau.py`. Etwa 300 kleine Teile, vor allem Hautstellen, haben noch keinen Text; HumanMed sagt das beim Antippen.
+
+## ChronoGlobe
+Repository `HolgerBuick/chronoglobe`. Ansicht `globus` öffnet `#kennung` und meldet `gewaehlt`. Die Ereignisse (`geschichte`) kommen aus `chronoglobe/lernen/`, demselben Ordner, aus dem auch die Lern-App liest; `quellen/lernapp.html` bekommt ihn über `ort`.
+Themen wie „Seuchen & Natur“ haben keinen Ort; die Kugel zeigt dann ein Ereignis daraus.
 
 ## Lern-App
 Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).

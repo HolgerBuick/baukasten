@@ -4,21 +4,27 @@ import { h, zeig, letzte } from './ansicht.js';
 import { bereich } from './mitnehmen.js';
 import { Platten } from './platten.js';
 import { lager } from './lager.js';
+import { startseite } from './start.js';
 const $ = id => document.getElementById(id), json = async p => (await fetch(new URL(p, import.meta.url))).json();
 const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('baukasten:' + k)); } catch { return null; } },
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
 let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => e.hidden = true, 5000); }
 
 const [katalog, apps, grund] = await Promise.all(['katalog.json', 'apps.json', 'platten.json'].map(json));
+const P = new Platten(katalog, grund), stand = a => merkeDir.lies('app:' + a.id) ?? a.module, gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+/** Eigene Auswahl von Apps (?apps=a,b): die fertige App, wenn es genau diese gibt, sonst eine neue */
+function ausApps(ids) {
+  ids = P.apps().filter(id => ids.includes(id)); if (!ids.length) return undefined;
+  const nurApps = a => stand(a).filter(t => P.k(t)?.app); return apps.find(a => a.ansichten && gleichViel(nurApps(a), ids))
+    ?? { id:'apps:' + ids.join(','), name:ids.map(id => P.k(id).name).join(' + '), text:ids.length > 1 ? 'Tippst du in der einen App etwas an, zeigt die andere es auch.' : P.k(ids[0]).text, module:ids, ansichten:ids.slice(0, 2), wahl:ids };
+}
 const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'), app = einzeln.length
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
-  : apps.find(a => a.id === adresse.get('app'));
+  : adresse.has('apps') ? ausApps(adresse.get('apps').split(',')) : apps.find(a => a.id === adresse.get('app'));
 
 if (app) starteApp(); else {
   $('start').hidden = false;
-  const steine = l => h('ul', null, l.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${/^#\w{6}$/.test(a.farbe) ? a.farbe : '#1f5fbf'}` }, a.beispiel && h('span.marke', null, 'Beispiel'), h('h2', null, a.name), h('p', null, a.text)))));
-  $('start').append(h('h1', null, 'Baukasten'), h('p', null, 'Inhalte auf der einen Seite, Ansichten auf der anderen. Jede App ist nur eine Auswahl von Bausteinen, die du ändern kannst.'),
-    steine(apps.filter(a => !a.beispiel)), h('section', { id:'beispiele' }, h('h2', null, 'Beispiele'), h('p', null, 'Nur zum Ausprobieren. Sie zeigen, was sich alles zusammenstecken lässt.'), steine(apps.filter(a => a.beispiel))), bereich(katalog) ?? '');
+  startseite($('start'), { P, apps, stand, oeffne:ids => location.href = '?apps=' + ids.join(','), unten:bereich(katalog) });
 }
 
 function starteApp() {
@@ -30,8 +36,8 @@ function starteApp() {
 
   // ---------- Bausteine einstecken ----------
   const ablage = app.id && 'app:' + app.id;
-  let teile = (ablage && merkeDir.lies(ablage)) ?? app.module;
-  const steckt = new Map(), P = new Platten(katalog, grund);   // Eintrag → Modul
+  let teile = (ablage && merkeDir.lies(ablage)) ?? app.module; if (app.wahl?.some(id => !teile.includes(id))) teile = app.module;   // der Link gilt
+  const steckt = new Map();   // Eintrag → Modul
   function stecke(t) {
     const k = P.k(t);
     if (app.id === null && !k) { let u; try { u = new URL(t.adresse, document.baseURI); } catch {}   // ein Link darf nur eigene Bausteine öffnen
@@ -57,6 +63,8 @@ function starteApp() {
   const imWechsel = () => { const soll = P.soll(teile, kaputt); return [...steckt.keys()].some(t => !soll.includes(t)); };
   function tausche(weg, her = []) { teile = [...teile.filter(t => !weg.includes(t)), ...her.filter(t => !teile.includes(t) || weg.includes(t))]; speichere(); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); }
   const dazu = (...her) => tausche([], her);
+  /** Eine App kommt dazu: Ist neben der ersten noch Platz, steht sie gleich da */
+  function zeigeApp(id) { const da = teile.filter(t => P.k(t)?.app && t !== id); if (da.length < 2) { wunsch[0] = da[0] ?? id; wunsch[1] = da.length ? id : null; zwei = !!da.length; merkeAnsichten(); } dazu(id); }
 
   // ---------- Ansichten ----------
   // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn man ihn will.
@@ -65,21 +73,21 @@ function starteApp() {
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
   const gemerkt = merkeDir.lies('ansichten:' + app.id), wunsch = [0, 1].map(i => (gemerkt?.wunsch ?? app.ansichten)?.[i] ?? null); let zwei = gemerkt?.zwei ?? !!app.ansichten?.[1];
   const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
-  const RANG = ['genau', 'gleich', 'teile', 'oberbegriff'], reihe = t => RANG.indexOf(t.wie) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
+  const RANG = ['genau', 'gleich', 'teile', 'oberbegriff'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
   const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
   function maleBuehne() {
     const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, app = $('app').classList;
     $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); const gross = app.contains('gross');
-    app.toggle('doppelt', !!plaetze[1].aktiv);
+    app.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
     for (const p of plaetze) {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
-      const rand = h('span.rand', null, ...p.nr ? [bildknopf('Zweite Ansicht schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => teile2(false))]
-        : [!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
-          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); maleBuehne(); }, '.weit')]);
-      r.replaceChildren(...da.map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name)), rand);
+      const rand = h('span.rand', null, ...[!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
+          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
+        plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
+      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name)), rand);
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
   }
@@ -88,6 +96,8 @@ function starteApp() {
     const q = steht(t.modul), alt = p.aktiv; if (q === p) return; wunsch[p.nr] = t.modul.schluessel;
     if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); zeigeAn(p, ...q ? [q] : []);
   }
+  /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
+  function schliesse(p) { const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
   function teile2(an) {
     const [a, b] = plaetze; zwei = an; merkeAnsichten(); if (!an) { b.aktiv = null; return zeigeAn(); }
     const rest = treffer.filter(t => t.modul !== a.aktiv?.modul).sort((x, y) => reihe(x) - reihe(y)); b.aktiv = rest.find(t => t.modul.schluessel === wunsch[1]) ?? rest[0] ?? null; zeigeAn(b);
@@ -96,7 +106,7 @@ function starteApp() {
   async function zeigePlatz(p) {
     const t = p.aktiv; if (!t) return;
     const eins = t.ids.length === 1 && huelle.wahl !== t.ids[0] ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
-    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
+    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
     try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
   }
@@ -112,6 +122,9 @@ function starteApp() {
   async function suchAnsichten(id, { melder, bleib } = {}) {
     const gilt = neueWahl(), fest = new Map(), vorher = plaetze.map(p => p.aktiv?.modul), offen = () => plaetze.slice(0, zwei ? 2 : 1);
     const nimm = jetzt => { if (!gilt()) return; const neu = [];
+      // Die gewählten Apps bleiben stehen, auch wenn eine hierzu nichts Eigenes hat: Sie zeigt dann ihr Ganzes
+      if (jetzt === 'ende' && app.ansichten && treffer.length) for (const p of offen()) { const m = !fest.has(p.nr) && huelle.module.find(m => m.schluessel === wunsch[p.nr]);
+        if (m?.ganz && !treffer.some(t => t.modul === m || !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
       for (const p of offen()) { if (fest.has(p.nr)) continue;
         const frei = treffer.filter(t => ![...fest.values()].includes(t.modul) && (t.modul !== melder || vorher[p.nr] === melder)), alt = frei.find(t => t.modul === vorher[p.nr]);
         const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
@@ -236,7 +249,7 @@ function starteApp() {
   addEventListener('pointerdown', e => { if (!aus.contains(e.target) && e.target !== feld) aus.hidden = true; }); addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME') aus.hidden = true; });
 
   // ---------- Meine Bausteine ----------
-  const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel,
+  const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel, einfach:!!app.ansichten, zeigeApp,
     anfang:() => ablage && merkeDir.lies(ablage) && (() => { merkeDir.schreib(ablage, null); location.reload(); }) });
   $('bausteine').onclick = bausteine.oeffne;
 

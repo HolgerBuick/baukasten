@@ -41,7 +41,7 @@ header { display:flex; gap:4px; padding:6px; }
 .griffe, .leiste { display:flex; gap:8px 14px; align-items:center; } .leiste { white-space:nowrap; margin-left:auto; flex:none; max-width:100%; overflow-x:auto; scrollbar-width:none; } .griffe { flex-wrap:wrap; }
 .leiste .knopf { min-height:36px; padding:4px 12px; margin:4px 0; font-weight:500; }
 label.griff { display:flex; align-items:center; gap:8px; min-height:44px; } label.griff select { height:36px; border:1px solid var(--linie); border-radius:6px; background:var(--grund); } label.griff.regler { flex:1 1 100%; flex-wrap:wrap; column-gap:12px; } .regler input { flex:1 1 160px; height:36px; accent-color:var(--blau); } .regler output { font-weight:600; font-variant-numeric:tabular-nums; }
-.griff input[type=checkbox] { appearance:none; width:44px; height:26px; flex:none; margin:0; border-radius:13px; background:var(--f0); position:relative; transition:background .15s; } .griff input[type=checkbox]::before { content:''; position:absolute; inset:3px auto 3px 3px; width:20px; border-radius:50%; background:#fff; transition:translate .15s; } .griff input[type=checkbox]:checked { background:var(--blau); } .griff input[type=checkbox]:checked::before { translate:18px; }
+:is(.griff, .appzeile) input[type=checkbox] { appearance:none; width:44px; height:26px; flex:none; margin:0; border-radius:13px; background:var(--f0); position:relative; transition:background .15s; } :is(.griff, .appzeile) input[type=checkbox]::before { content:''; position:absolute; inset:3px auto 3px 3px; width:20px; border-radius:50%; background:#fff; transition:translate .15s; } :is(.griff, .appzeile) input[type=checkbox]:checked { background:var(--blau); } :is(.griff, .appzeile) input[type=checkbox]:checked::before { translate:18px; }
 
 #karte { grid-area:4 / 1; overflow-y:auto; padding:14px 16px 40px; } #app.gross #karte { display:none; }
 #karte h1 { font-size:26px; line-height:1.2; letter-spacing:-.01em; } #karte .auch { color:var(--leise); } #karte > * + * { margin-top:14px; } #karte .auch, #karte h1 + p { margin-top:4px; } #karte p { max-width:40em; }
@@ -83,3 +83,17 @@ dialog form { display:flex; gap:8px; } .unten { padding-block:18px 28px; display
 .inhalte { flex:none; width:100%; display:flex; flex-wrap:wrap; gap:8px; padding:0 14px 12px; } .inhalte button { min-height:40px; border:0; border-radius:4px; padding:6px 12px; background:color-mix(in oklab, var(--s), #000 22%); font-size:15px; line-height:1.2; text-align:left; } .inhalte .leer { background:none; border:2px dashed #fffc; }
 .wahl, .streifen > div { display:flex; flex-wrap:wrap; gap:10px; width:100%; margin-top:10px; }
 .streifen { margin-top:8px; padding:12px 14px; border-radius:4px; background:var(--flaeche); line-height:1.4; } .streifen p + p { margin-top:6px; } .streifen .knopf { background:var(--grund); }
+
+/* ---------- Apps verbinden: Startseite und oberster Teil des Dialogs ---------- */
+#start section > h2 { font-size:24px; line-height:1.2; margin-bottom:12px; } #start section { margin-top:36px; } #start #paare { margin-top:0; } #start #paare ul { gap:14px; }
+.appbild { display:block; width:64px; height:64px; border-radius:14px; flex:none; }
+.paar { display:block; height:100%; padding:16px; border-radius:10px; background:var(--flaeche); border-left:6px solid var(--s); color:inherit; text-decoration:none; }
+.paar .bilder { display:flex; align-items:center; gap:10px; margin-bottom:12px; } .paar .bilder b { font-size:24px; color:var(--leise); }
+.paar h3 { font-size:21px; line-height:1.2; margin:0; } .paar small { display:block; color:var(--leise); font-size:15px; } .paar p { margin:6px 0 0; line-height:1.4; }
+.apps { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; max-width:560px; }
+.app { display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 4px 12px; border:3px solid transparent; border-radius:12px; background:var(--flaeche); text-align:center; line-height:1.25; color:var(--tinte); }
+.app b { margin-top:6px; font-size:15px; overflow-wrap:anywhere; } .app small { color:var(--leise); font-size:13px; }
+.app[aria-pressed=true] { border-color:var(--blau); } .app[aria-pressed=true] small { color:var(--blau); font-weight:600; } .app.passt { border:3px dashed var(--blau); } .app.fremd .appbild { opacity:.35; }
+.hinweis { margin:14px 0; line-height:1.4; max-width:34em; min-height:1.4em; }
+#werkstatt { margin-top:40px; border-top:1px solid var(--linie); padding-top:8px; } #werkstatt summary { font-size:18px; font-weight:600; min-height:44px; display:flex; align-items:center; cursor:pointer; } #werkstatt summary::before { content:'+'; width:1.2em; color:var(--blau); font-size:22px; } #werkstatt[open] summary::before { content:'–'; } #werkstatt summary::-webkit-details-marker { display:none; } #werkstatt > p { margin:4px 0 30px; color:var(--leise); }
+.appliste { padding:6px 18px 0; } .appzeile { display:flex; align-items:center; gap:14px; min-height:72px; border-bottom:1px solid var(--linie); cursor:pointer; } .appzeile .appbild { width:48px; height:48px; border-radius:11px; } .appzeile span { flex:1; min-width:0; } .appzeile b, .appzeile small { display:block; } .appzeile small { color:var(--leise); line-height:1.3; } .appzeile small.schlecht { color:var(--rot); }
