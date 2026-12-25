@@ -10,15 +10,18 @@ const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file
 
 const offen = p => p.locator('#karte h1');
 const heisst = (p, n) => p.waitForFunction(n => document.querySelector('#karte h1')?.textContent === n, n);
-const reiter = (p, n) => p.locator('#reiter').getByRole('button', { name:n, exact:true });
-const aktiv = (p, n) => p.locator('#reiter [aria-pressed=true]').getByText(n, { exact:true }).waitFor();
-const sicht = p => p.frameLocator('#buehne iframe:not([hidden])');
+const reiter = (p, n) => p.locator('.reiter').first().getByRole('button', { name:n, exact:true });
+const aktiv = (p, n) => p.locator('.reiter').first().locator('[aria-pressed=true]').getByText(n, { exact:true }).waitFor();
+const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])');
 const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
+const klapp = (l, n) => l.locator('.klapp').filter({ hasText:n }).first().click();
 async function vonAdresse(p, url) { const l = await lager(p); await l.locator('input[type=url]').fill(url); await l.getByRole('button', { name:'Prüfen' }).click(); return l; }
 const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // ---------- Fünf Fachgebiete ----------
-pruefe('Startseite zeigt die Apps, Tippen öffnet eine', async p => { await p.goto(EIGEN); await p.locator('.stein').first().waitFor(); assert.equal(await p.locator('.stein').count(), 6); assert(await frei(p)); await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); });
+pruefe('Startseite zeigt die Apps, Tippen öffnet eine', async p => { await p.goto(EIGEN); await p.locator('.stein').first().waitFor(); assert.equal(await p.locator('.stein').count(), 6); assert(await frei(p));
+  assert.deepEqual(await p.locator('.stein').evaluateAll(l => l.map(s => [s.querySelector('h2').textContent, !!s.querySelector('.marke'), !!s.closest('#beispiele')].join())), ['Medizin,false,false', 'Selbst zusammenstecken,false,false', 'Chemie,true,true', 'Motor,true,true', 'Ablauf,true,true', 'Alles zusammen,true,true']);
+  await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); });
 pruefe('Chemie: Element antippen, Molekül sehen, zurück', async p => {
   await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
   await aktiv(p, 'Übersicht'); await p.locator('#karte').getByRole('button', { name:/\(Wasser\)/ }).click(); await heisst(p, 'Sauerstoffatom');
@@ -39,10 +42,30 @@ pruefe('Medizin: Antippen in HumanMed zeigt den Text, ohne Neuladen und ohne Zur
   await p.waitForTimeout(900); assert.equal(await f.locator('i').textContent(), '', 'springt nicht zurück');
   await p.goBack(); await heisst(p, 'Oberschenkelknochen'); await f.getByText('1#s=skeletal-system/femur').waitFor(); assert.equal(geladen, 1, 'nicht neu geladen');
   // Nachrichten von woanders zählen nicht
-  await p.evaluate(() => document.querySelector('#buehne iframe:not([hidden])').contentWindow.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id:'skeletal-system/skeletal_system' } }, '*')); await p.waitForTimeout(500); await heisst(p, 'Oberschenkelknochen'); });
+  await p.evaluate(() => document.querySelector('#buehne iframe[data-platz="0"]:not([hidden])').contentWindow.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id:'skeletal-system/skeletal_system' } }, '*')); await p.waitForTimeout(500); await heisst(p, 'Oberschenkelknochen'); });
 pruefe('Alles zusammen: Brücke von der Chemie zur Medizin', async p => { await p.goto(EIGEN + '?app=alles#elemente/Ca'); await p.locator('#karte').getByRole('button', { name:'Hydroxylapatit' }).click(); await heisst(p, 'Hydroxylapatit'); await p.locator('#karte').getByRole('button', { name:'Calcium' }).click(); await heisst(p, 'Calcium'); });
 pruefe('Fremdes Werkzeug: Landkarte bekommt den Ort', async p => { await p.goto(EIGEN + '?app=alles#orte/hamburg'); await aktiv(p, 'Landkarte'); await p.waitForFunction(() => true); await p.waitForTimeout(600); assert(p.frames().some(f => /openstreetmap.*marker=53\.\d+%2C(9|10)/.test(f.url())), p.frames().map(f => f.url()).join('\n')); });
 pruefe('Sehr großer Inhalt: Zahlen', async p => { await p.goto(EIGEN + '?app=alles#zahlen/999999937'); await heisst(p, '999999937').catch(async () => assert.fail(await offen(p).textContent())); });
+
+// ---------- Zwei Ansichten ----------
+const zweite = p => p.locator('.reiter').nth(1), SEITE = `<b></b><button onclick="sag('gewaehlt', { id:'skeletal-system/hydroxyapatite' })">Karte</button><i></i><script>let n = 0; const b = document.querySelector('b'); b.textContent = location.hash;
+  const sag = (method, params) => { if (params) history.replaceState(null, '', '#id=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => { b.textContent = location.hash; document.querySelector('i').textContent = ++n; }; sag('bereit');</script>`;
+pruefe('Lernen: Lern-App und 3D-Modell zugleich, jede Karte führt das Modell, ohne die Lern-App zu stören', async p => {
+  const geladen = []; await p.route(/\/(humanmed\/|learning-app\/de\.html)$/, r => { geladen.push(r.request().url()); return r.fulfill({ contentType:'text/html', body:SEITE }); });
+  await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await zweite(p).locator('[aria-pressed=true]').getByText('Lern-App', { exact:true }).waitFor(); assert(await frei(p));
+  const oben = sicht(p).frameLocator('iframe'), unten = p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').frameLocator('iframe');
+  await oben.getByText('#s=skeletal-system/femur').waitFor(); await unten.getByText('#id=skeletal-system/femur').waitFor(); assert(!await p.locator('#karte').isVisible());
+  await unten.getByText('Karte').click(); await heisst(p, 'Hydroxylapatit'); await p.waitForTimeout(900); assert.equal(await unten.locator('i').textContent(), '', 'Lern-App springt nicht');
+  await p.locator('#suche').fill('skelett'); await p.locator('#treffer button').first().click(); await heisst(p, 'Skelett'); await unten.getByText('#id=skeletal-system/skeletal_system').waitFor(); await oben.getByText('#s=skeletal-system/skeletal_system').waitFor();
+  assert.equal(geladen.length, 2, 'nichts lädt neu: ' + geladen); });
+pruefe('Zweite Ansicht: dazu, tauschen, schließen, wird gemerkt', async p => {
+  await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Raum'); assert.equal(await zweite(p).isVisible(), false); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await zweite(p).waitFor();
+  await zweite(p).getByRole('button', { name:'Werte', exact:true }).click(); await p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').getByText('PubChem-Nummer').first().waitFor(); await aktiv(p, 'Raum'); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 2);
+  await reiter(p, 'Werte').click(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor();
+  await p.reload(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor(); await p.setViewportSize({ width:1200, height:800 });
+  const [a, b] = await p.locator('#buehne iframe:not([hidden])').evaluateAll(l => l.sort((a, b) => a.dataset.platz - b.dataset.platz).map(r => r.getBoundingClientRect().toJSON())); assert(b.left >= a.right - 1 && a.top === b.top && a.width > 300, 'nebeneinander');
+  await p.setViewportSize({ width:390, height:800 }); await p.getByRole('button', { name:'Zweite Ansicht schließen' }).click(); assert(await p.locator('#karte').isVisible()); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 1); await aktiv(p, 'Werte');
+  await p.locator('#pfad button').first().click(); await heisst(p, 'Chemie'); assert(!await p.locator('#sicht').isVisible()); });
 
 // ---------- Oberfläche ----------
 pruefe('Suche über alle Quellen, Eingabetaste nimmt den ersten Treffer', async p => { await p.goto(EIGEN + '?app=alles#alles'); await p.locator('#suche').fill('eisen'); await p.locator('#treffer button').first().waitFor(); await p.waitForTimeout(400); await p.locator('#suche').press('Enter'); await heisst(p, 'Eisen'); await p.locator('#suche').fill('sauerstoffatom'); await p.locator('#treffer').getByText('Sauerstoffatom (Wasser)').waitFor();
@@ -56,9 +79,13 @@ pruefe('Dunkel und wieder hell, Ansichten machen mit', async p => { await p.emul
 
 // ---------- Bausteine laden ----------
 pruefe('Entfernen und Einstecken, wird gemerkt und lässt sich zurücksetzen', async p => {
-  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await l.getByRole('button', { name:'Elemente entfernen' }).click(); await l.getByRole('button', { name:'Städte einstecken' }).click(); await l.getByRole('button', { name:'Schließen' }).click();
+  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await klapp(l, 'Chemie'); await klapp(l, 'Städte auf der Landkarte'); await l.getByRole('button', { name:'Elemente entfernen' }).click(); await l.getByRole('button', { name:'Städte einstecken' }).click(); await l.getByRole('button', { name:'Schließen' }).click();
   await heisst(p, 'Chemie'); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor(); await p.goto(EIGEN + '?app=chemie#alles'); await p.reload(); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor();
   l = await lager(p); await l.getByRole('button', { name:'Alles wie am Anfang' }).click(); await p.locator('#karte').getByRole('button', { name:'Periodensystem' }).first().waitFor(); });
+pruefe('Gruppen: als Ganzes einstecken, einzeln wegnehmen, Beispiele stehen dran', async p => {
+  await p.goto(EIGEN + '?app=eigen'); const l = p.locator('#lager'), g = l.locator('.gruppe').filter({ hasText:'Medizin' }).first(); await g.waitFor(); assert.equal(await l.locator('.gruppe').count(), 5); assert.equal(await l.locator('.gruppe .marke').count(), 3);
+  await l.getByRole('button', { name:'Gruppe Medizin einstecken' }).click(); await g.getByText('Alles eingesteckt').waitFor(); await klapp(l, 'Medizin'); await l.getByRole('button', { name:'HumanMed entfernen' }).click(); await g.getByText('2 von 3 eingesteckt').waitFor(); assert(await frei(p));
+  await p.reload(); await p.locator('#karte').getByRole('button', { name:'Skelett' }).waitFor(); await lager(p); await g.getByText('2 von 3 eingesteckt').waitFor(); await l.getByRole('button', { name:'Gruppe Medizin einstecken' }).click(); await l.getByRole('button', { name:'Gruppe Medizin entfernen' }).click(); await g.getByText('Nicht eingesteckt').waitFor(); assert.equal(await p.evaluate(() => JSON.parse(localStorage['baukasten:app:eigen']).length), 4); });
 pruefe('Fremde Adresse nur nach Rückfrage, dann abgeschottet', async p => {
   await p.goto(EIGEN + '?app=eigen'); const u = FREMD + 'tests/module/probe.html'; await p.locator('#lager input[type=url]').fill(u); await p.locator('#lager').getByRole('button', { name:'Prüfen' }).click(); await p.getByText('Baustein von localhost:8812 laden?').waitFor(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
   await p.getByRole('button', { name:'Nicht laden' }).click(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
@@ -104,7 +131,7 @@ pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p =>
   await p.goto(HIER + '?app=alles#orte/hamburg'); await heisst(p, 'Hamburg'); await reiter(p, 'Landkarte').click(); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/humanmed\/$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
   assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 3);

@@ -10,7 +10,7 @@ const lade = p => p.da ??= lies(p.datei).then(d => {
   const a = id => p.id + '/' + id;
   v.fuege({
     dinge:d.nodes.map(n => ({ id:a(n.id), name:n.name, teilVon:n.parent ? a(n.parent) : undefined, text:n.function, auch:[n.en, ...n.synonyms ?? []],
-      eigenschaften:n.etymology ? { herkunft:n.etymology } : {} })),
+      eigenschaften:{ lernapp:p.id, ...n.etymology && { herkunft:n.etymology } } })),
     verbindungen:[...d.edges.map(e => ({ id:a(e.id), von:a(e.from), nach:a(e.to), name:e.name, text:e.function })),
       ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft' })))],
   });

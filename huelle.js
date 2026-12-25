@@ -7,21 +7,22 @@ const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('bau
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
 let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => e.hidden = true, 5000); }
 
-const [katalog, apps] = await Promise.all([json('katalog.json'), json('apps.json')]);
+const [katalog, apps, gruppen] = await Promise.all(['katalog.json', 'apps.json', 'gruppen.json'].map(json));
 const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'), app = einzeln.length
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
   : apps.find(a => a.id === adresse.get('app'));
 
 if (app) starteApp(); else {
   $('start').hidden = false;
-  $('start').append(h('h1', null, 'Baukasten'), h('p', null, 'Inhalte auf der einen Seite, Ansichten auf der anderen. Jede App unten ist nur eine Auswahl von Bausteinen, die du ändern kannst.'),
-    h('ul', null, apps.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${/^#\w{6}$/.test(a.farbe) ? a.farbe : '#1f5fbf'}` }, h('h2', null, a.name), h('p', null, a.text))))), bereich(katalog) ?? '');
+  const steine = l => h('ul', null, l.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${/^#\w{6}$/.test(a.farbe) ? a.farbe : '#1f5fbf'}` }, a.beispiel && h('span.marke', null, 'Beispiel'), h('h2', null, a.name), h('p', null, a.text)))));
+  $('start').append(h('h1', null, 'Baukasten'), h('p', null, 'Inhalte auf der einen Seite, Ansichten auf der anderen. Jede App ist nur eine Auswahl von Bausteinen, die du ändern kannst.'),
+    steine(apps.filter(a => !a.beispiel)), h('section', { id:'beispiele' }, h('h2', null, 'Beispiele'), h('p', null, 'Nur zum Ausprobieren. Sie zeigen, was sich alles zusammenstecken lässt.'), steine(apps.filter(a => a.beispiel))), bereich(katalog) ?? '');
 }
 
 function starteApp() {
   $('app').hidden = false; document.title = app.name + ' · Baukasten';
   const huelle = new Huelle(), buehne = $('buehne'), neueWahl = letzte(), neueSuche = letzte();
-  let ding = null, ahnen = [], aktiv = null, treffer = [], wunsch = merkeDir.lies('ansicht:' + app.id), wertFelder = new Map(), beobachtet = null, sichten = '';
+  let ding = null, ahnen = [], treffer = [], wertFelder = new Map(), beobachtet = null, sichten = '';
   const wege = id => '#' + encodeURIComponent(id).replaceAll('%2F', '/'), ausAdresse = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
   const waehle = (id, geduld) => huelle.waehle(id, null, geduld);
 
@@ -41,35 +42,64 @@ function starteApp() {
   function speichere() { if (ablage && !merkeDir.schreib(ablage, teile)) sag('Zu groß zum Merken: Der Baustein bleibt nur bis zum Schließen'); }
 
   // ---------- Ansichten ----------
-  const RANG = ['genau', 'gleich', 'teile', 'oberbegriff'], reihe = t => RANG.indexOf(t.wie) * 100 + huelle.module.indexOf(t.modul);
-  function meldung(t) { $('meldung').textContent = t ?? ''; $('meldung').hidden = !t; }
-  function maleReiter() {
-    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length;
-    $('sicht').hidden = leer; $('app').classList.toggle('ohne', leer); if (leer) $('app').classList.remove('gross');
-    const gross = $('app').classList.contains('gross');
-    $('reiter').replaceChildren(...da.map(t => h('button', { ariaPressed:String(t.modul === aktiv?.modul), onclick:() => { wunsch = t.modul.schluessel; merkeDir.schreib('ansicht:' + app.id, wunsch); zeigeAnsicht(t); } }, t.modul.name)),
-      h('button.weit', { title:gross ? 'Karte wieder zeigen' : 'Ansicht groß', ariaLabel:gross ? 'Karte wieder zeigen' : 'Ansicht groß', onclick:() => { $('app').classList.toggle('gross'); maleReiter(); } }, bildchen(gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z')));
-    const r = $('reiter'), an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - 48 - an.offsetWidth) / 2;
-  }
+  // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn man ihn will.
+  // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
+  const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), wie:h('span.wie'), griffe:h('div.leiste') };
+    p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
+  const gemerkt = merkeDir.lies('ansichten:' + app.id), wunsch = [0, 1].map(i => (gemerkt?.wunsch ?? app.ansichten)?.[i] ?? null); let zwei = gemerkt?.zwei ?? !!app.ansichten?.[1];
+  const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
+  const RANG = ['genau', 'gleich', 'teile', 'oberbegriff'], reihe = t => RANG.indexOf(t.wie) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
+  function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
-  async function zeigeAnsicht(t) {
-    for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { m.ruht = m !== t.modul; m.rahmen.hidden = m.ruht; }
-    aktiv = t; maleReiter(); maleGriffe();
-    const eins = t.ids.length === 1 && huelle.wahl !== t.ids[0] ? (await huelle.dinge(t.ids))[0]?.name : null; if (aktiv !== t) return;
-    $('wie').textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
-    const langsam = setTimeout(() => aktiv === t && meldung('Wird geladen …'), 600);
-    try { await t.modul.zeige(t.ids, huelle.wahl); if (aktiv === t) meldung(); } catch (f) { if (aktiv === t) meldung(f.message); } finally { clearTimeout(langsam); }
+  const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
+  function maleBuehne() {
+    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, app = $('app').classList;
+    $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); const gross = app.contains('gross');
+    app.toggle('doppelt', !!plaetze[1].aktiv);
+    for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
+    for (const p of plaetze) {
+      const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
+      const rand = h('span.rand', null, ...p.nr ? [bildknopf('Zweite Ansicht schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => teile2(false))]
+        : [!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
+          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); maleBuehne(); }, '.weit')]);
+      r.replaceChildren(...da.map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name)), rand);
+      const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
+    }
   }
-  function ohneAnsicht() { treffer = []; aktiv = null; for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { m.ruht = true; m.rahmen.hidden = true; } maleReiter(); }
-  /** Bleibt bei der Ansicht, die zuletzt von Hand gewählt wurde, solange sie etwas zeigen kann. Wechselt nie von selbst, wenn schon etwas steht. */
-  async function suchAnsichten(id, bleib) {
-    const gilt = neueWahl(); let fest = false;
-    const nimm = jetzt => { if (!gilt()) return; const lieb = treffer.find(t => t.modul.schluessel === wunsch) ;
-      if (fest) return maleReiter();
-      const t = (bleib && treffer.find(t => t.modul === aktiv?.modul)) || lieb || jetzt && [...treffer].sort((a, b) => reihe(a) - reihe(b))[0];
-      if (t) { fest = true; zeigeAnsicht(t); } else if (jetzt === 'ende') ohneAnsicht(); };
-    const frueh = setTimeout(() => nimm(true), 700), neu = [];
-    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; treffer = t; const zeit = huelle.module.filter(m => m.kannst('kennt')).length === t.length; nimm(zeit); } });
+  /** Eine Ansicht auf einen Platz. Steht sie schon auf dem anderen, tauschen die beiden. */
+  function nimmVonHand(p, t) {
+    const q = steht(t.modul), alt = p.aktiv; if (q === p) return; wunsch[p.nr] = t.modul.schluessel;
+    if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); zeigeAn(p, ...q ? [q] : []);
+  }
+  function teile2(an) {
+    const [a, b] = plaetze; zwei = an; merkeAnsichten(); if (!an) { b.aktiv = null; return zeigeAn(); }
+    const rest = treffer.filter(t => t.modul !== a.aktiv?.modul).sort((x, y) => reihe(x) - reihe(y)); b.aktiv = rest.find(t => t.modul.schluessel === wunsch[1]) ?? rest[0] ?? null; zeigeAn(b);
+  }
+  function zeigeAn(...neu) { maleBuehne(); maleGriffe(); neu.forEach(zeigePlatz); }
+  async function zeigePlatz(p) {
+    const t = p.aktiv; if (!t) return;
+    const eins = t.ids.length === 1 && huelle.wahl !== t.ids[0] ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
+    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
+    const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
+    try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
+  }
+  function ohneAnsicht() { treffer = []; plaetze.forEach(p => p.aktiv = null); maleBuehne(); }
+  /** Füllt die Plätze: zuerst, was von Hand gewählt wurde, sonst das Passendste. Wechselt nie von selbst, wenn schon etwas steht.
+      melder: die Ansicht, in der getippt wurde, sie bleibt stehen. bleib: Es hat sich nur an den Bausteinen etwas geändert. */
+  async function suchAnsichten(id, { melder, bleib } = {}) {
+    const gilt = neueWahl(), fest = new Map(), vorher = plaetze.map(p => p.aktiv?.modul), offen = () => plaetze.slice(0, zwei ? 2 : 1);
+    const nimm = jetzt => { if (!gilt()) return; const neu = [];
+      for (const p of offen()) { if (fest.has(p.nr)) continue;
+        const frei = treffer.filter(t => ![...fest.values()].includes(t.modul) && (t.modul !== melder || vorher[p.nr] === melder)), alt = frei.find(t => t.modul === vorher[p.nr]);
+        const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
+        const t = (melder && vorher[p.nr] === melder && alt) || lieb || bleib && alt || jetzt && beste && (jetzt === 'ende' || !fremd(beste)) && beste;
+        if (t) { fest.set(p.nr, t.modul); p.aktiv = t; neu.push(p); } else if (jetzt === 'ende') p.aktiv = null; }
+      if (!treffer.length) { if (jetzt === 'ende') ohneAnsicht(); return; }
+      // Bis alles feststeht, darf keine Ansicht auf zwei Plätzen stehen
+      for (const p of plaetze) if (!offen().includes(p) || !fest.has(p.nr) && [...fest.values()].includes(p.aktiv?.modul)) p.aktiv = null;
+      if (neu.length) zeigeAn(...neu); else if (fest.size || jetzt === 'ende') maleBuehne(); };
+    const frueh = setTimeout(() => nimm(true), 700);
+    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; treffer = t; nimm(huelle.module.filter(m => m.kannst('kennt')).length === t.length); } });
     clearTimeout(frueh); if (!gilt()) return; treffer = alle; nimm('ende');
   }
 
@@ -94,8 +124,8 @@ function starteApp() {
   }
   const passt = a => !a.fuer || a.fuer.includes(huelle.wahl) || a.fuer.some(f => ahnen.some(x => x.id === f));
   function maleGriffe() {
-    bedienung($('griffe'), aktiv?.modul, aktiv?.modul.aktionen.filter(passt) ?? []);
-    const ort = $('karte').querySelector('.griffe'); if (ort && ding) { const m = huelle.quelleVon(ding.id); bedienung(ort, m, m === aktiv?.modul ? [] : m?.aktionen.filter(passt) ?? []); ort.hidden = !ort.children.length; }
+    for (const p of plaetze) bedienung(p.griffe, p.aktiv?.modul, p.aktiv?.modul.aktionen.filter(passt) ?? []);
+    const ort = $('karte').querySelector('.griffe'); if (ort && ding) { const m = huelle.quelleVon(ding.id); bedienung(ort, m, steht(m) ? [] : m?.aktionen.filter(passt) ?? []); ort.hidden = !ort.children.length; }
   }
 
   // ---------- Karte und Pfad ----------
@@ -135,7 +165,7 @@ function starteApp() {
     neueWahl(); karteGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
     ohneAnsicht(); malePfad(); document.title = app.name + ' · Baukasten';
     const p = huelle.pakete(), bsp = (app.beispiele ?? []);
-    $('karte').replaceChildren(h('h1', null, app.name), h('p', null, app.text ?? ''),
+    $('karte').replaceChildren(app.beispiel ? h('span.marke', null, 'Beispiel') : '', h('h1', null, app.name), h('p', null, app.text ?? ''),
       bsp.length ? h('section', null, h('h2', null, 'Zum Ausprobieren'), einige(bsp)) : '',
       p.length ? h('section', null, h('h2', null, 'Inhalte'), einige(p.filter(x => x.wurzel).map(x => ({ id:x.wurzel, name:x.name })), 30)) : h('p.leer', null, huelle.module.some(m => !m.kann.length && !m.fehler) ? 'Inhalte werden geladen …' : 'Noch kein Inhalt. Tippe oben rechts auf „Bausteine“ und stecke einen ein.'));
   }
@@ -146,12 +176,12 @@ function starteApp() {
   function folge() { const id = ausAdresse(); if (id.includes('/')) waehle(id, 0); else maleUebersicht(); }
   let erste = true, erstesPaket = location.hash === '';
   huelle.addEventListener('gewaehlt', async ev => {
-    const { id, ding:d } = ev.detail, gilt = karteGilt(), bleib = ding && aktiv; ding = d;
+    const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ding && ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
     const kette = [], gesehen = new Set([id]); ahnen = []; malePfad();
-    maleKarte(d, gilt).catch(console.error); suchAnsichten(id, ev.detail.modul && ev.detail.modul === aktiv?.modul && bleib);
+    maleKarte(d, gilt).catch(console.error); suchAnsichten(id, { melder });
     for (let x = d; x?.teilVon && !gesehen.has(x.teilVon);) { gesehen.add(x.teilVon); [x] = await huelle.dinge([x.teilVon]); if (x) kette.push(x); if (!gilt()) return; }
     ahnen = kette; malePfad(); maleGriffe();
   });
@@ -162,7 +192,7 @@ function starteApp() {
   huelle.addEventListener('module', () => {
     $('bausteine').querySelector('i').hidden = !huelle.module.some(m => m.fehler || m.stoerung || m.doppelt.length); maleGriffe(); if ($('lager').open) maleLager();
     clearTimeout(warte); warte = setTimeout(() => { const s = stand(); if (s === sichten) return; sichten = s;
-      if (ding) { if (!huelle.quelleVon(ding.id)) return geh('#alles'); maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, true); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
+      if (ding) { if (!huelle.quelleVon(ding.id)) return geh('#alles'); maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
       else if (!erste || !startId) maleUebersicht(); }, 250);
   });
   addEventListener('popstate', folge);
@@ -189,9 +219,23 @@ function starteApp() {
     if (!m.kann.length) return ['Wird geladen …']; const art = [m.kannst('ding') && 'Inhalt', m.kannst('zeige') && 'Ansicht'].filter(Boolean).join(' und ');
     return [art + (m.rahmen && !m.eigen ? ' · fremd, abgeschottet' : '') + (m.pakete.length > 1 ? ` · ${m.pakete.length} Pakete` : '')];
   }
-  function dazu(t) { teile = [...teile, t]; speichere(); stecke(t)?.then(m => m.fehler && sag(`${m.name}: ${m.fehler}`)); frage = null; maleLager(); }
+  function dazu(...neu) { teile = [...teile, ...neu]; speichere(); for (const t of neu) stecke(t)?.then(m => m.fehler && sag(`${m.name}: ${m.fehler}`)); frage = null; maleLager(); }
+  function weg(...alt) { teile = teile.filter(t => !alt.includes(t)); speichere(); for (const t of alt) { const m = steckt.get(t); if (!m) continue; steckt.delete(t); for (const p of plaetze) if (p.aktiv?.modul === m) p.aktiv = null; huelle.ziehe(m); } maleLager(); }
+  const auf = new Set();   // aufgeklappte Gruppen
+  function zeile(t, name, text) {
+    const m = steckt.get(t); if (!m) return h('li', null, h('div', null, name, h('small', null, text)), h('button.knopf', { ariaLabel:name + ' einstecken', onclick:() => dazu(t) }, 'Einstecken'));
+    const [z, schlecht] = zustand(m); return h('li.drin', null, h('div', null, m.name, h('small' + (schlecht ? '.schlecht' : ''), null, schlecht || !text ? z : text)), h('button.knopf', { ariaLabel:m.name + ' entfernen', onclick:() => weg(t) }, 'Entfernen'));
+  }
+  /** Was zusammengehört: als Ganzes einstecken oder aufklappen und einzeln wählen */
+  function gruppe(g) {
+    const ks = g.module.map(id => katalog.find(k => k.id === id)).filter(Boolean), drin = ks.filter(k => steckt.has(k.id)), alle = drin.length === ks.length, offen = auf.has(g.id) || drin.some(k => zustand(steckt.get(k.id))[1]);
+    return h('section.gruppe', null, h('div.zeile', null,
+      h('button.klapp', { ariaExpanded:String(offen), onclick:() => { offen ? auf.delete(g.id) : auf.add(g.id); maleLager(); } }, bildchen('m9 5 7 7-7 7-1.5-1.5L13 12 7.5 6.5z'), h('span', null, h('b', null, g.name), g.beispiel && h('span.marke', null, 'Beispiel'), h('small', null, ks.map(k => k.name).join(', ')), h('small.stand', null, alle ? 'Alles eingesteckt' : drin.length ? `${drin.length} von ${ks.length} eingesteckt` : 'Nicht eingesteckt'))),
+      h('button.knopf', { ariaLabel:`Gruppe ${g.name} ${alle ? 'entfernen' : 'einstecken'}`, onclick:() => alle ? weg(...ks.map(k => k.id)) : dazu(...ks.filter(k => !steckt.has(k.id)).map(k => k.id)) }, alle ? 'Alle entfernen' : 'Alle einstecken')),
+      offen && h('ul', null, ks.map(k => zeile(k.id, k.name, k.text))));
+  }
   function maleLager() {
-    const wo = lager.scrollTop, da = new Set(teile.filter(t => typeof t === 'string')), frei = katalog.filter(k => !da.has(k.id)), url = lager.querySelector('input[type=url]')?.value ?? '';
+    const wo = lager.scrollTop, eigene = [...steckt].filter(([t]) => typeof t !== 'string'), lose = katalog.filter(k => !gruppen.some(g => g.module.includes(k.id))), url = lager.querySelector('input[type=url]')?.value ?? '';
     const datei = h('input', { type:'file', accept:'.json,.html,.htm', hidden:true, onchange:async e => { const f = e.target.files[0]; if (!f) return; const text = await f.text();
       if (/\.html?$/i.test(f.name)) return dazu({ inhalt:text, name:f.name.replace(/\.html?$/i, '') });
       let d; try { d = JSON.parse(text); } catch { return sag('Die Datei ist kein gültiges JSON'); } if (!Array.isArray(d?.dinge ?? d?.verbindungen)) return sag('In der Datei stehen keine Dinge'); dazu({ daten:d, name:String(d.name ?? f.name) }); } });
@@ -199,11 +243,10 @@ function starteApp() {
       h('div.kopf', null, h('h2', null, 'Bausteine'), h('button.rund', { onclick:() => lager.close(), ariaLabel:'Schließen' }, bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z'))),
       frage && h('div.frage', null, h('p', null, h('b', null, `Baustein von ${frage.host} laden?`)), h('p', null, 'Er kommt von einer fremden Adresse und läuft abgeschottet. Er kann aber alles lesen, was in dieser App steckt, und es weitergeben. Lade ihn nur, wenn du der Adresse vertraust.'),
         h('div', null, h('button.knopf.haupt', { onclick:() => dazu({ adresse:frage.href }) }, 'Laden'), h('button.knopf', { onclick:() => { frage = null; maleLager(); } }, 'Nicht laden'))),
-      h('ul', null, [...steckt].map(([t, m]) => { const [z, schlecht] = zustand(m); return h('li', null, h('div', null, m.name, h('small' + (schlecht ? '.schlecht' : ''), null, z)), h('button.knopf', { ariaLabel:m.name + ' entfernen', onclick:() => { teile = teile.filter(x => x !== t); steckt.delete(t); speichere(); if (aktiv?.modul === m) aktiv = null; huelle.ziehe(m); } }, 'Entfernen')); })),
-      frei.length && h('section', null, h('h3', null, 'Dazustecken')), frei.length && h('ul', null, frei.map(k => h('li', null, h('div', null, k.name, h('small', null, k.text)), h('button.knopf', { onclick:() => dazu(k.id), ariaLabel:k.name + ' einstecken' }, 'Einstecken')))),
+      eigene.length && h('ul', null, eigene.map(([t]) => zeile(t))), gruppen.map(gruppe), lose.length && h('ul', null, lose.map(k => zeile(k.id, k.name, k.text))),
       h('section', null, h('h3', null, 'Von einer Adresse'), h('form', { onsubmit:e => { e.preventDefault(); let u; try { u = new URL(e.target.elements[0].value.trim()); } catch {} if (!u || !/^https?:$/.test(u.protocol)) return sag('Das ist keine gültige Adresse'); e.target.reset(); if (u.origin === location.origin) dazu({ adresse:u.href }); else { frage = u; maleLager(); lager.scrollTop = 0; } } }, h('input', { type:'url', placeholder:'https://…', ariaLabel:'Adresse des Bausteins', value:url }), h('button.knopf', null, 'Prüfen'))),
       h('div.unten', null, datei, h('button.knopf', { onclick:() => datei.click() }, 'Datei öffnen'), ablage && merkeDir.lies(ablage) && h('button.knopf', { onclick:() => { merkeDir.schreib(ablage, null); location.reload(); } }, 'Alles wie am Anfang')),
-    ].filter(Boolean)); lager.scrollTop = wo;
+    ].flat().filter(Boolean)); lager.scrollTop = wo;
   }
   $('bausteine').onclick = () => { frage = null; maleLager(); lager.showModal(); }; lager.onclick = e => { if (e.target === lager) lager.close(); };
 

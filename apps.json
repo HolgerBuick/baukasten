@@ -1,5 +1,50 @@
 [
  {
+  "id": "medizin",
+  "name": "Medizin",
+  "text": "Lernen mit der Lern-App, daneben das 3D-Modell von HumanMed.",
+  "farbe": "#c8322b",
+  "module": [
+   "humanmed",
+   "lernen",
+   "fluss",
+   "raster",
+   "lernapp"
+  ],
+  "beispiele": [
+   {
+    "id": "cardiovascular-system/heart",
+    "name": "Herz"
+   },
+   {
+    "id": "skeletal-system/femur",
+    "name": "Oberschenkelknochen"
+   },
+   {
+    "id": "common-diseases/iron_deficiency",
+    "name": "Eisenmangel"
+   }
+  ],
+  "start": "cardiovascular-system/heart",
+  "ansichten": [
+   "humanmed",
+   "lernen"
+  ]
+ },
+ {
+  "id": "eigen",
+  "name": "Selbst zusammenstecken",
+  "text": "Leer anfangen und eigene Bausteine einstecken.",
+  "farbe": "#5d6472",
+  "module": [
+   "raum",
+   "raster",
+   "fluss",
+   "werte"
+  ],
+  "beispiele": []
+ },
+ {
   "id": "chemie",
   "name": "Chemie",
   "text": "Vom Periodensystem zum Molekül und zurück.",
@@ -27,33 +72,8 @@
     "id": "elemente/O",
     "name": "Wo steckt Sauerstoff?"
    }
-  ]
- },
- {
-  "id": "medizin",
-  "name": "Medizin",
-  "text": "Die Inhalte der Lern-App, dazu das 3D-Modell von HumanMed.",
-  "farbe": "#c8322b",
-  "module": [
-   "humanmed",
-   "raster",
-   "fluss",
-   "lernapp"
   ],
-  "beispiele": [
-   {
-    "id": "cardiovascular-system/heart",
-    "name": "Herz"
-   },
-   {
-    "id": "skeletal-system/femur",
-    "name": "Oberschenkelknochen"
-   },
-   {
-    "id": "common-diseases/iron_deficiency",
-    "name": "Eisenmangel"
-   }
-  ]
+  "beispiel": true
  },
  {
   "id": "motor",
@@ -82,7 +102,8 @@
     "id": "motor/kolben",
     "name": "Kolben"
    }
-  ]
+  ],
+  "beispiel": true
  },
  {
   "id": "ablauf",
@@ -101,15 +122,17 @@
     "id": "bestellung/ablauf",
     "name": "Ablauf einer Bestellung"
    }
-  ]
+  ],
+  "beispiel": true
  },
  {
   "id": "alles",
   "name": "Alles zusammen",
-  "text": "Alle Inhalte und alle Ansichten in einer App, miteinander verbunden.",
+  "text": "Alle Bausteine in einer App. Zeigt, wie Eisen vom Periodensystem ins Blut kommt.",
   "farbe": "#5b3fb5",
   "module": [
    "humanmed",
+   "lernen",
    "karte",
    "raum",
    "raster",
@@ -142,19 +165,7 @@
     "id": "zahlen/360",
     "name": "Die Zahl 360"
    }
-  ]
- },
- {
-  "id": "eigen",
-  "name": "Selbst zusammenstecken",
-  "text": "Leer anfangen und eigene Bausteine einstecken.",
-  "farbe": "#5d6472",
-  "module": [
-   "raum",
-   "raster",
-   "fluss",
-   "werte"
   ],
-  "beispiele": []
+  "beispiel": true
  }
 ]

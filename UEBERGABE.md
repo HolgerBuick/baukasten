@@ -12,10 +12,10 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit sechs Apps (`apps.json`), 15 Bausteine (`katalog.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit Medizin, „Selbst zusammenstecken“ und vier Beispielen (`apps.json`, `beispiel`), 16 Bausteine (`katalog.json`) in fünf Gruppen (`gruppen.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (35 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
-Neuer Baustein: Datei anlegen, Eintrag in `katalog.json`, bei Bedarf in `apps.json`.
+Geprüft mit `node tests/pruefe.mjs` (38 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` und in einer Gruppe in `gruppen.json`, bei Bedarf in `apps.json`.
 
 ## Was fehlt
 - Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
@@ -34,6 +34,13 @@ Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In b
 - Hin: `ansichten/fremd.html` öffnet `#s=paket/kennung`, HumanMed springt hin und hebt hervor (dort „Link von außen“ in `src/app.js`).
 - Zurück: Antippen in HumanMed meldet `gewaehlt` (dort `sagWeiter`), der Baukasten zeigt den Text. Regeln für solche Seiten: `VERTRAG.md`, „Fremde Seiten“.
 - Zuordnung: `modelle/verweise.json` in HumanMed, erzeugt aus der Lern-App; danach hier `python3 inhalte/bau.py`. Etwa 300 kleine Teile, vor allem Hautstellen, haben noch keinen Text; HumanMed sagt das beim Antippen.
+
+## Lern-App
+Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).
+- Beide Apps liegen unter derselben Adresse, darum gilt im Baukasten derselbe Lernstand.
+- Beim Lernen meldet sie eine Struktur erst nach der Antwort, damit das Modell nichts verrät. Eine Auswahl von außen unterbricht die Runde nicht, sie bietet nur „Öffnen“ an.
+- Hat sie wenig Höhe, blendet sie ihr Suchfeld aus und macht die untere Leiste schmal (Klasse `hosted`).
+- Das Muster nutzt `{lernapp}` statt `{paket}`: Diese Eigenschaft setzt nur `quellen/lernapp.html`, so passt die Ansicht nur zu Dingen der Lern-App.
 
 `vorarbeit/` ist ein früherer, abgelöster Versuch derselben Verbindung und wird nicht mehr gebraucht.
 

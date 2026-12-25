@@ -41,6 +41,18 @@
   "offline": 12
  },
  {
+  "id": "lernen",
+  "name": "Lern-App",
+  "text": "Die Lern-App selbst: lesen, Karten üben, Wege nachgehen. Mit deinem Lernstand.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#id={lernapp}/{kennung}",
+   "quelle": "Lern-App"
+  },
+  "offline": 3
+ },
+ {
   "id": "molview",
   "name": "MolView",
   "text": "Zeigt Moleküle auf der Seite MolView. Braucht Internet.",
@@ -86,8 +98,8 @@
  },
  {
   "id": "lernapp",
-  "name": "Lern-App Medizin",
-  "text": "Körper und Krankheiten aus der Lern-App.",
+  "name": "Inhalte der Lern-App",
+  "text": "Texte zu Körper und Krankheiten, damit jede Ansicht sie zeigen kann.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
   "offline": 3

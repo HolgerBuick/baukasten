@@ -65,6 +65,13 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
+Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).
+
+## Zwei Ansichten zugleich
+Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
+Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
+Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben an zwei von ihnen.
+
 ## Regeln
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
 - Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.

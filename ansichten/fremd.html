@@ -1,6 +1,7 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fremdes Werkzeug</title>
 <link rel="stylesheet" href="../stil.css">
-<style>body { display:flex; flex-direction:column; } iframe { flex:1; width:100%; border:0; background:#fff; } p { margin:0; padding:7px 12px; font-size:13px; color:var(--leise); } a { color:var(--blau); }</style>
+<style>body { display:flex; flex-direction:column; } iframe { flex:1; width:100%; border:0; background:#fff; } p { margin:0; padding:7px 12px; font-size:13px; color:var(--leise); } a { color:var(--blau); }
+@media (max-height:520px) { .folgt #fuss { display:none; } }   /* eigene Seiten: am Handy zählt jeder Streifen */</style>
 <p id="fuss" hidden></p>
 <script type="module">
 // Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie vom Baukasten weiß.
@@ -46,7 +47,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
 addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
-  if (method === 'bereit') folgt = true;
+  if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
   if (method !== 'gewaehlt' || typeof id !== 'string') return;
   const von = rahmen, [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
   if (von !== rahmen) return;
