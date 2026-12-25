@@ -12,13 +12,18 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit Medizin, „Selbst zusammenstecken“ und vier Beispielen (`apps.json`, `beispiel`), 16 Bausteine (`katalog.json`) in fünf Gruppen (`gruppen.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit Medizin, „Selbst zusammenstecken“ und vier Beispielen (`apps.json`, `beispiel`), 17 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (38 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
-Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` und in einer Gruppe in `gruppen.json`, bei Bedarf in `apps.json`.
+Geprüft mit `node tests/pruefe.mjs` (41 Prüfungen, etwa 30 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
-## Was fehlt
-- Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
+## Grundplatten
+Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort sehen, was zusammengehört, was nötig und was nur möglich ist; Puzzleteile schieden aus, weil eine Ansicht zu vielen Inhalten passt.
+- HumanMed läuft allein: Fehlen die Texte der Lern-App, kommen von selbst die „Namen der Körperteile“ (`inhalte/koerper.json`). Mit der Lern-App kommen ihre Texte und ersetzen die Namen.
+- Ohne Auswahl zeigt HumanMed den ganzen Körper (`ohne` in den Einstellungen).
+
+## Offen
+- `vorarbeit/` löschen (braucht niemand mehr).
 
 ## Erkenntnisse, die nicht verloren gehen sollen
 - „Abspielen“ braucht keine eigene Fähigkeit; Steuern geht über Aktionen, der Zustand einer Ansicht sind ihre Aktionswerte.

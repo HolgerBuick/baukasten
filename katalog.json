@@ -4,28 +4,52 @@
   "name": "Raum",
   "text": "Zeigt Dinge mit einer Form räumlich.",
   "art": "ansicht",
-  "adresse": "ansichten/raum.html"
+  "adresse": "ansichten/raum.html",
+  "kurz": "räumlich",
+  "fehlt": "räumlicher Form",
+  "braucht": [
+   "form"
+  ],
+  "allgemein": true
  },
  {
   "id": "raster",
   "name": "Übersicht",
   "text": "Zeigt die Teile als Kacheln oder an ihrem festen Platz.",
   "art": "ansicht",
-  "adresse": "ansichten/raster.html"
+  "adresse": "ansichten/raster.html",
+  "kurz": "als Kacheln",
+  "fehlt": "einzelnen Teilen",
+  "braucht": [
+   "teile"
+  ],
+  "allgemein": true
  },
  {
   "id": "fluss",
   "name": "Zusammenhänge",
   "text": "Zeigt Verbindungen und Abläufe als Schaubild.",
   "art": "ansicht",
-  "adresse": "ansichten/fluss.html"
+  "adresse": "ansichten/fluss.html",
+  "kurz": "als Schaubild",
+  "fehlt": "Verbindungen",
+  "braucht": [
+   "verbindungen"
+  ],
+  "allgemein": true
  },
  {
   "id": "werte",
   "name": "Werte",
   "text": "Zeigt Zahlen im Verlauf und als Tabelle.",
   "art": "ansicht",
-  "adresse": "ansichten/werte.html"
+  "adresse": "ansichten/werte.html",
+  "kurz": "Kurve und Tabelle",
+  "fehlt": "Zahlen",
+  "braucht": [
+   "werte"
+  ],
+  "allgemein": true
  },
  {
   "id": "humanmed",
@@ -35,10 +59,19 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/humanmed/#s={paket}/{kennung}",
+   "ohne": "https://holgerbuick.github.io/humanmed/#",
    "nur": "inhalte/humanmed.json",
    "quelle": "HumanMed"
   },
-  "offline": 12
+  "offline": 12,
+  "kurz": "3D-Modell",
+  "fehlt": "Körperteilen",
+  "braucht": [
+   "koerperteile"
+  ],
+  "mit": [
+   "koerper"
+  ]
  },
  {
   "id": "lernen",
@@ -50,7 +83,15 @@
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#id={lernapp}/{kennung}",
    "quelle": "Lern-App"
   },
-  "offline": 3
+  "offline": 3,
+  "kurz": "bringt Texte mit",
+  "fehlt": "Texten der Lern-App",
+  "braucht": [
+   "lernapp"
+  ],
+  "mit": [
+   "lernapp"
+  ]
  },
  {
   "id": "molview",
@@ -62,7 +103,12 @@
    "muster": "https://embed.molview.org/v1/?mode=balls&cid={pubchem}",
    "quelle": "MolView"
   },
-  "netz": true
+  "netz": true,
+  "kurz": "Moleküle drehen",
+  "fehlt": "Molekülen",
+  "braucht": [
+   "pubchem"
+  ]
  },
  {
   "id": "karte",
@@ -74,7 +120,13 @@
    "muster": "https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}",
    "quelle": "OpenStreetMap"
   },
-  "netz": true
+  "netz": true,
+  "kurz": "OpenStreetMap",
+  "fehlt": "Orten",
+  "braucht": [
+   "laenge",
+   "breite"
+  ]
  },
  {
   "id": "elemente",
@@ -84,7 +136,12 @@
   "adresse": "quellen/datei.html",
   "einstellungen": {
    "datei": "inhalte/elemente.json"
-  }
+  },
+  "platte": "chemie",
+  "bringt": [
+   "teile",
+   "werte"
+  ]
  },
  {
   "id": "molekuele",
@@ -94,7 +151,30 @@
   "adresse": "quellen/datei.html",
   "einstellungen": {
    "datei": "inhalte/molekuele.json"
-  }
+  },
+  "platte": "chemie",
+  "bringt": [
+   "form",
+   "teile",
+   "werte",
+   "pubchem"
+  ]
+ },
+ {
+  "id": "koerper",
+  "name": "Namen der Körperteile",
+  "text": "Die Namen der Körperteile, die HumanMed zeigen kann.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/koerper.json"
+  },
+  "platte": "koerper",
+  "bringt": [
+   "koerperteile",
+   "teile"
+  ],
+  "ersatz": true
  },
  {
   "id": "lernapp",
@@ -102,7 +182,14 @@
   "text": "Texte zu Körper und Krankheiten, damit jede Ansicht sie zeigen kann.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
-  "offline": 3
+  "offline": 3,
+  "platte": "koerper",
+  "bringt": [
+   "koerperteile",
+   "lernapp",
+   "teile",
+   "verbindungen"
+  ]
  },
  {
   "id": "bruecken",
@@ -112,14 +199,26 @@
   "adresse": "quellen/datei.html",
   "einstellungen": {
    "datei": "inhalte/bruecken.json"
-  }
+  },
+  "platte": "chemie",
+  "bringt": [],
+  "verbindet": [
+   "koerper"
+  ]
  },
  {
   "id": "motor",
   "name": "Motor",
   "text": "Ein laufender Viertaktmotor zum Bedienen.",
   "art": "inhalt",
-  "adresse": "quellen/motor.html"
+  "adresse": "quellen/motor.html",
+  "platte": "motor",
+  "bringt": [
+   "form",
+   "teile",
+   "verbindungen",
+   "werte"
+  ]
  },
  {
   "id": "bestellung",
@@ -129,7 +228,13 @@
   "adresse": "quellen/ablauf.html",
   "einstellungen": {
    "datei": "inhalte/bestellung.json"
-  }
+  },
+  "platte": "ablauf",
+  "bringt": [
+   "teile",
+   "verbindungen",
+   "werte"
+  ]
  },
  {
   "id": "orte",
@@ -139,13 +244,26 @@
   "adresse": "quellen/datei.html",
   "einstellungen": {
    "datei": "inhalte/orte.json"
-  }
+  },
+  "platte": "orte",
+  "bringt": [
+   "laenge",
+   "breite",
+   "teile",
+   "werte"
+  ]
  },
  {
   "id": "zahlen",
   "name": "Zahlen",
   "text": "Eine Milliarde Zahlen und ihre Teiler, auf Nachfrage berechnet.",
   "art": "inhalt",
-  "adresse": "quellen/zahlen.html"
+  "adresse": "quellen/zahlen.html",
+  "platte": "zahlen",
+  "bringt": [
+   "teile",
+   "verbindungen",
+   "werte"
+  ]
  }
 ]

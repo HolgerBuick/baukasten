@@ -14,8 +14,8 @@ const reiter = (p, n) => p.locator('.reiter').first().getByRole('button', { name
 const aktiv = (p, n) => p.locator('.reiter').first().locator('[aria-pressed=true]').getByText(n, { exact:true }).waitFor();
 const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])');
 const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
-const klapp = (l, n) => l.locator('.klapp').filter({ hasText:n }).first().click();
-async function vonAdresse(p, url) { const l = await lager(p); await l.locator('input[type=url]').fill(url); await l.getByRole('button', { name:'Prüfen' }).click(); return l; }
+const taste = (l, n) => l.getByRole('button', { name:n, exact:true }).first(), platte = (l, n) => l.getByRole('region', { name:'Platte ' + n, exact:true });
+async function vonAdresse(p, url) { const l = await lager(p); if (!await l.locator('input[type=url]').count()) await l.getByRole('button', { name:'+ Neuer Inhalt' }).click(); await l.locator('input[type=url]').fill(url); await l.getByRole('button', { name:'Prüfen' }).click(); return l; }
 const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // ---------- Fünf Fachgebiete ----------
@@ -78,14 +78,39 @@ pruefe('Dunkel und wieder hell, Ansichten machen mit', async p => { await p.emul
   await p.emulateMedia({ colorScheme:'light' }); await p.waitForTimeout(300); assert.equal(await art(), 'light'); });
 
 // ---------- Bausteine laden ----------
-pruefe('Entfernen und Einstecken, wird gemerkt und lässt sich zurücksetzen', async p => {
-  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await klapp(l, 'Chemie'); await klapp(l, 'Städte auf der Landkarte'); await l.getByRole('button', { name:'Elemente entfernen' }).click(); await l.getByRole('button', { name:'Städte einstecken' }).click(); await l.getByRole('button', { name:'Schließen' }).click();
+pruefe('Wegnehmen und Einlegen, wird gemerkt und lässt sich zurücksetzen', async p => {
+  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await taste(l, 'Elemente').click(); await taste(l, 'Elemente entfernen').click(); await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Orte nehmen').click(); await platte(l, 'Orte').getByText('Landkarte').waitFor(); await taste(l, 'Schließen').click();
   await heisst(p, 'Chemie'); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor(); await p.goto(EIGEN + '?app=chemie#alles'); await p.reload(); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor();
-  l = await lager(p); await l.getByRole('button', { name:'Alles wie am Anfang' }).click(); await p.locator('#karte').getByRole('button', { name:'Periodensystem' }).first().waitFor(); });
-pruefe('Gruppen: als Ganzes einstecken, einzeln wegnehmen, Beispiele stehen dran', async p => {
-  await p.goto(EIGEN + '?app=eigen'); const l = p.locator('#lager'), g = l.locator('.gruppe').filter({ hasText:'Medizin' }).first(); await g.waitFor(); assert.equal(await l.locator('.gruppe').count(), 5); assert.equal(await l.locator('.gruppe .marke').count(), 3);
-  await l.getByRole('button', { name:'Gruppe Medizin einstecken' }).click(); await g.getByText('Alles eingesteckt').waitFor(); await klapp(l, 'Medizin'); await l.getByRole('button', { name:'HumanMed entfernen' }).click(); await g.getByText('2 von 3 eingesteckt').waitFor(); assert(await frei(p));
-  await p.reload(); await p.locator('#karte').getByRole('button', { name:'Skelett' }).waitFor(); await lager(p); await g.getByText('2 von 3 eingesteckt').waitFor(); await l.getByRole('button', { name:'Gruppe Medizin einstecken' }).click(); await l.getByRole('button', { name:'Gruppe Medizin entfernen' }).click(); await g.getByText('Nicht eingesteckt').waitFor(); assert.equal(await p.evaluate(() => JSON.parse(localStorage['baukasten:app:eigen']).length), 4); });
+  l = await lager(p); await taste(l, 'Alles wie am Anfang').click(); await p.locator('#karte').getByRole('button', { name:'Periodensystem' }).first().waitFor(); });
+pruefe('Grundplatten: HumanMed steht allein, die Lern-App bringt Texte mit und nimmt sie wieder mit', async p => {
+  await p.goto(EIGEN + '?app=eigen'); const l = p.locator('#lager'), k = platte(l, 'Körper'); await l.getByText('Hier fehlt noch ein Inhalt').waitFor(); assert.equal(await l.locator('.moeglich').count(), 6); assert.equal(await l.locator('.moeglich .marke').count(), 5); assert(await frei(p));
+  await taste(l, 'HumanMed dazustecken').click(); await k.getByText('Namen der Körperteile').waitFor(); await taste(k, 'Lern-App dazustecken').waitFor(); await taste(l, 'Schließen').click();
+  // Ohne Auswahl der ganze Körper, Antippen darin zeigt den Namen
+  await aktiv(p, 'HumanMed'); const innen = () => p.frames().find(f => f.url().includes('/humanmed/')); await p.waitForFunction(() => document.querySelector('#buehne iframe[data-platz="0"]:not([hidden])')); await sicht(p).locator('iframe').waitFor(); assert(innen().url().endsWith('/humanmed/#'));
+  await innen().evaluate(() => { parent.postMessage({ jsonrpc:'2.0', method:'bereit' }, '*'); parent.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id:'skeletal-system/femur' } }, '*'); }); await heisst(p, 'Oberschenkelknochen'); assert.equal(await p.getByText('Trägt.').count(), 0); await aktiv(p, 'HumanMed');
+  // Texte dazu, ohne dass die Stelle verloren geht, und wieder weg
+  await lager(p); await taste(k, 'Lern-App dazustecken').click(); await k.getByText('Inhalte der Lern-App').waitFor(); await taste(l, 'Schließen').click(); await p.locator('#karte').getByText('Trägt.').waitFor(); await heisst(p, 'Oberschenkelknochen'); assert(await p.locator('#bausteine i').isHidden());
+  await lager(p); await k.locator('.klotz').filter({ hasText:'Lern-App' }).click(); await taste(k, 'Lern-App entfernen').click(); await k.getByText('Namen der Körperteile').waitFor(); await taste(l, 'Schließen').click(); await p.getByText('Trägt.').waitFor({ state:'detached' }); await heisst(p, 'Oberschenkelknochen');
+  await p.reload(); await heisst(p, 'Oberschenkelknochen'); assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage['baukasten:app:eigen'])), ['raum', 'raster', 'fluss', 'werte', 'humanmed']); });
+pruefe('Grundplatten: loser Stein sagt, was fehlt; Nachfrage, wenn ein Stein den Inhalt braucht; Platte einklappen und entfernen', async p => {
+  await p.goto(EIGEN + '?app=eigen'); await p.evaluate(() => { localStorage['baukasten:app:eigen'] = '["raster","karte"]'; }); await p.reload(); const l = p.locator('#lager'), o = platte(l, 'Orte');
+  await l.getByText('Hier fehlt ein Inhalt mit Orten').waitFor(); await taste(l, 'Städte einlegen').click(); await o.getByText('Landkarte', { exact:true }).waitFor(); assert.equal(await l.locator('.lose').count(), 0);
+  await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Chemie nehmen').click(); const c = platte(l, 'Chemie'); await taste(c, 'Moleküle').click(); await c.getByText('MolView braucht das').waitFor(); await taste(c, 'Zusammen entfernen').click(); await taste(c, 'MolView dazustecken').waitFor({ state:'detached' }); await taste(c, 'Moleküle dazulegen').waitFor(); await taste(c, 'Raum dazustecken').waitFor({ state:'detached' });
+  await o.locator('.titel').click(); await o.getByText(/^\d Steine · Städte$/).waitFor(); assert.equal(await o.locator('.klotz').count(), 0);
+  await taste(l, 'Mehr zu Orte').click(); await o.getByText('Beim Entfernen gehen mit: Landkarte und Städte.').or(o.getByText('Beim Entfernen gehen mit: Städte und Landkarte.')).waitFor(); await taste(l, 'Platte Orte entfernen').click(); await o.waitFor({ state:'detached' }); assert.equal(await l.locator('.lose').getByText('Landkarte').count(), 0); await c.waitFor(); });
+pruefe('Grundplatten: Brücke verbindet zwei Platten, viele Platten sind eingeklappt, alte Auswahl gilt weiter', async p => {
+  await p.goto(EIGEN + '?app=alles#alles'); await p.locator('#karte h1').waitFor(); let l = await lager(p); await platte(l, 'Zahlen').waitFor(); assert.equal(await l.locator('.klotz').count(), 0); assert.equal(await l.locator('.platte').count(), 6); await platte(l, 'Körper').locator('.titel').click(); await platte(l, 'Körper').getByText('Verbunden mit Chemie').waitFor(); await platte(l, 'Chemie').locator('.titel').click(); await platte(l, 'Chemie').getByText('Verbunden mit Körper').waitFor();
+  await p.evaluate(() => { localStorage['baukasten:app:medizin'] = '["humanmed","fluss","raster","lernapp"]'; }); await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await p.getByText('Trägt.').waitFor({ state:'attached' }); l = await lager(p); await taste(l, 'Inhalte der Lern-App').click(); await taste(l, 'Inhalte der Lern-App entfernen').click(); await platte(l, 'Körper').getByText('Namen der Körperteile').waitFor(); });
+pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten zeigen, und nichts sonst', async p => {
+  await p.goto(EIGEN); const r = await p.evaluate(async () => {
+    const { Huelle } = await import('/kern.js'), k = await (await fetch('/katalog.json')).json(), aus = [];
+    for (const c of k.filter(k => k.bringt?.length)) { const h = new Huelle(); await Promise.all([c, ...k.filter(k => k.braucht)].map(async x => { (await h.stecke({ adresse:x.adresse, name:x.name, einstellungen:x.einstellungen })).k = x; }));
+      for (let n = 0; !h.pakete().length && n < 100; n++) await new Promise(j => setTimeout(j, 50)); const dinge = h.pakete().map(p => p.wurzel).filter(Boolean).slice(0, 12); for (let i = 0; i < dinge.length && dinge.length < 200; i++) dinge.push(...(await h.teile({ ids:[dinge[i]], anzahl:25 })).dinge.map(d => d.id));
+      const alle = await h.dinge(dinge); if (alle.length < 3) aus.push(c.id + " nur " + alle.length); for (const m of h.module.filter(m => m.k.braucht)) { const kann = (await Promise.all(alle.map(d => m.leitung.frage('kennt', { dinge:[d] }).then(a => a.ids?.length > 0)))).includes(true),
+        soll = m.k.braucht.every(b => c.bringt.includes(b)); if (kann !== soll) aus.push(`${c.id} × ${m.k.id}: Katalog ${soll}, wirklich ${kann}`); }
+      for (const m of [...h.module]) h.ziehe(m); }
+    return aus; });
+  assert.deepEqual(r.filter(x => !/^lernapp × (fluss)/.test(x)), []); });
 pruefe('Fremde Adresse nur nach Rückfrage, dann abgeschottet', async p => {
   await p.goto(EIGEN + '?app=eigen'); const u = FREMD + 'tests/module/probe.html'; await p.locator('#lager input[type=url]').fill(u); await p.locator('#lager').getByRole('button', { name:'Prüfen' }).click(); await p.getByText('Baustein von localhost:8812 laden?').waitFor(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
   await p.getByRole('button', { name:'Nicht laden' }).click(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
@@ -102,12 +127,12 @@ pruefe('Dateien: JSON ohne Paketangabe, HTML-Baustein, Unsinn', async p => {
   await datei('a.json', '{kaputt'); await p.locator('#toast').getByText('kein gültiges JSON').waitFor(); await datei('b.json', '{"x":1}'); await p.locator('#toast').getByText('keine Dinge').waitFor();
   await datei('c.json', JSON.stringify({ name:'Obst', dinge:[{ id:'obst/alle', name:'Obst' }, { id:'obst/apfel', name:'Apfel', teilVon:'obst/alle' }] }));
   await datei('uhr.html', `<!doctype html><script type="module">import { modul } from '${EIGEN}vertrag.js'; await modul({ name:'Uhr' }, { kennt:({ dinge }) => ({ ids:dinge.map(d => d.id) }), zeige:() => { document.body.textContent = 'Uhr läuft'; } });</script>`);
-  await p.locator('#lager').getByText('Ansicht · fremd, abgeschottet').waitFor(); await p.locator('#lager').getByRole('button', { name:'Schließen' }).click(); await p.locator('#karte').getByRole('button', { name:'Obst' }).click(); await heisst(p, 'Obst'); await reiter(p, 'uhr').click(); await sicht(p).getByText('Uhr läuft').waitFor(); });
+  await p.locator('#lager').getByText('fremd, abgeschottet').waitFor(); await p.locator('#lager').getByRole('button', { name:'Schließen' }).click(); await p.locator('#karte').getByRole('button', { name:'Obst' }).click(); await heisst(p, 'Obst'); await reiter(p, 'uhr').click(); await sicht(p).getByText('Uhr läuft').waitFor(); });
 
 // ---------- Störungen ----------
 pruefe('Kaputt, falsche Version: Rest läuft weiter, Lager sagt warum', async p => {
   await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await vonAdresse(p, EIGEN + 'tests/module/version.html'); await l.getByText('Spricht Vertrag 99').waitFor();
-  await l.locator('input[type=url]').fill(EIGEN + 'tests/module/kaputt.html'); await l.getByRole('button', { name:'Prüfen' }).click(); await l.getByText('Meldet sich nicht').waitFor({ timeout:15000 }); await l.getByRole('button', { name:'Schließen' }).click();
+  await l.getByRole('button', { name:'+ Neuer Inhalt' }).click(); await l.locator('input[type=url]').fill(EIGEN + 'tests/module/kaputt.html'); await l.getByRole('button', { name:'Prüfen' }).click(); await l.getByText('Meldet sich nicht').waitFor({ timeout:15000 }); await l.getByRole('button', { name:'Schließen' }).click();
   await sicht(p).getByRole('button', { name:/Helium/ }).click(); await heisst(p, 'Helium'); assert(await p.locator('#bausteine i').isVisible()); }, /absichtlich kaputt/);
 pruefe('Wirres Modul: Müll, fremde Kennungen, doppeltes Paket, HTML im Namen', async p => {
   p.on('dialog', () => assert.fail('Fremdes HTML wurde ausgeführt')); await p.goto(EIGEN + '?app=chemie#elemente/H'); await heisst(p, 'Wasserstoff'); const l = await vonAdresse(p, EIGEN + 'tests/module/wirr.html'); await l.getByText('gibt es schon von einem anderen Baustein').waitFor(); await l.getByRole('button', { name:'Schließen' }).click();

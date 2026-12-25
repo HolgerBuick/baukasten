@@ -89,3 +89,19 @@ if os.path.exists(H):
     nur = {}
     for k in sorted(json.load(open(H))): nur.setdefault(k.split('/')[0], []).append(k.split('/')[1])
     schreibe('humanmed.json', nur=nur)
+
+# ---- Namen der Körperteile, damit HumanMed auch ohne die Lern-App etwas zu sagen hat
+# Dieselben Kennungen wie in den Inhalten der Lern-App, deshalb passt beides ohne Übersetzung zusammen.
+L = '../../holgerbuick/colab-knowledge-graph/learning-app/datasets/'
+if os.path.exists(H) and os.path.exists(L):
+    paketname = {d['id'] if 'id' in d else d['file'].split('/')[-1][:-5]: d['de']['label'] for d in json.load(open(L + 'index.json'))['datasets'] if 'de' in d}
+    wurzeln, dinge, pakete = {'nervous-system': 'nervous_system', 'cell-biology': 'cell', 'common-diseases': 'diseases'}, [], []
+    for p, ks in nur.items():
+        alle = {n['id']: n for n in json.load(open(f'{L}de/{p}.json'))['nodes']}
+        wurzel, will = wurzeln.get(p, p.replace('-', '_')), {}
+        for k in [wurzel] + ks:
+            while k in alle and k not in will: will[k] = 1; k = alle[k].get('parent')
+        pakete.append({'id': p, 'name': paketname[p], 'wurzel': f'{p}/{wurzel}'})
+        for k, n in alle.items():
+            if k in will: dinge.append({'id': f'{p}/{k}', 'name': n['name'], **({'teilVon': f"{p}/{n['parent']}"} if n.get('parent') in will else {}), 'auch': [x for x in dict.fromkeys([n.get('en'), *(n.get('synonyms') or [])]) if x and x != n['name']], 'eigenschaften': {}})
+    schreibe('koerper.json', name='Namen der Körperteile', pakete=pakete, dinge=dinge)

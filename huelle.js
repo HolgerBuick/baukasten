@@ -2,12 +2,14 @@
 import { Huelle } from './kern.js';
 import { h, zeig, letzte } from './ansicht.js';
 import { bereich } from './mitnehmen.js';
+import { Platten } from './platten.js';
+import { lager } from './lager.js';
 const $ = id => document.getElementById(id), json = async p => (await fetch(new URL(p, import.meta.url))).json();
 const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('baukasten:' + k)); } catch { return null; } },
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
 let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => e.hidden = true, 5000); }
 
-const [katalog, apps, gruppen] = await Promise.all(['katalog.json', 'apps.json', 'gruppen.json'].map(json));
+const [katalog, apps, grund] = await Promise.all(['katalog.json', 'apps.json', 'platten.json'].map(json));
 const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'), app = einzeln.length
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
   : apps.find(a => a.id === adresse.get('app'));
@@ -29,10 +31,9 @@ function starteApp() {
   // ---------- Bausteine einstecken ----------
   const ablage = app.id && 'app:' + app.id;
   let teile = (ablage && merkeDir.lies(ablage)) ?? app.module;
-  const steckt = new Map();   // Eintrag → Modul
+  const steckt = new Map(), P = new Platten(katalog, grund);   // Eintrag → Modul
   function stecke(t) {
-    const k = typeof t === 'string' ? katalog.find(k => k.id === t) : null;
-    if (typeof t === 'string' && !k) return null;
+    const k = P.k(t);
     if (app.id === null && !k) { let u; try { u = new URL(t.adresse, document.baseURI); } catch {}   // ein Link darf nur eigene Bausteine öffnen
       if (!u || !/^https?:$/.test(u.protocol) || u.origin !== location.origin) { sag('Über einen Link lassen sich nur eigene Bausteine öffnen'); return null; } }
     const p = k?.art === 'inhalt' ? huelle.stecke(k) : k ? huelle.stecke(k, buehne) : t.daten ? huelle.stecke({ adresse:'quellen/datei.html', name:t.name, einstellungen:{ inhalt:t.daten } }) : huelle.stecke(t, buehne);
@@ -40,6 +41,22 @@ function starteApp() {
     steckt.set(t, m); return p;
   }
   function speichere() { if (ablage && !merkeDir.schreib(ablage, teile)) sag('Zu groß zum Merken: Der Baustein bleibt nur bis zum Schließen'); }
+  const modulVon = t => steckt.get(t), bereit = m => m?.wunsch.length || m?.fehler || m?.stoerung;
+  const kaputt = t => { const m = modulVon(t); return !!m && !!(m.fehler || m.stoerung) && !m.wunsch.length; };
+  /** Steckt, was gebraucht wird, und zieht, was keiner mehr braucht. Ein Inhalt geht erst, wenn sein Nachfolger auf derselben Platte bereit ist: So bleibt immer etwas stehen. */
+  let dabei = false, nochmal = false;
+  function gleicheAb() {
+    if (dabei) { nochmal = true; return []; } dabei = true; const neu = [];
+    do { nochmal = false; const soll = P.soll(teile, kaputt);
+      for (const t of soll) if (!steckt.has(t)) { const p = stecke(t); if (p) neu.push(p); else teile = teile.filter(x => x !== t); }
+      for (const [t, m] of [...steckt]) { if (soll.includes(t)) continue;
+        if (teile.length && P.k(t)?.art === 'inhalt' && !soll.every(u => u === t || P.k(u)?.art !== 'inhalt' || P.k(u).platte !== P.k(t).platte || bereit(steckt.get(u)))) continue;
+        steckt.delete(t); for (const p of plaetze) if (p.aktiv?.modul === m) p.aktiv = null; huelle.ziehe(m); }
+    } while (nochmal); dabei = false; return neu;
+  }
+  const imWechsel = () => { const soll = P.soll(teile, kaputt); return [...steckt.keys()].some(t => !soll.includes(t)); };
+  function tausche(weg, her = []) { teile = [...teile.filter(t => !weg.includes(t)), ...her.filter(t => !teile.includes(t) || weg.includes(t))]; speichere(); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); }
+  const dazu = (...her) => tausche([], her);
 
   // ---------- Ansichten ----------
   // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn man ihn will.
@@ -82,6 +99,12 @@ function starteApp() {
     p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
     try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
+  }
+  /** Übersicht einer App: Ansichten, die auch ohne ausgewähltes Ding etwas Ganzes zeigen, dürfen das */
+  function zeigeGanz() {
+    neueWahl(); const alt = plaetze.map(p => p.aktiv?.modul); treffer = huelle.module.filter(m => m.ganz && m.kannst('zeige')).map(modul => ({ modul, ids:[], wie:'genau' })); if (!treffer.length) return ohneAnsicht();
+    for (const p of plaetze) { const frei = treffer.filter(t => p.nr === 0 || t.modul !== plaetze[0].aktiv.modul); p.aktiv = p.nr && !zwei ? null : frei.find(t => t.modul === alt[p.nr]) ?? frei.find(t => t.modul.schluessel === wunsch[p.nr]) ?? frei[0] ?? null; }
+    zeigeAn(...plaetze);
   }
   function ohneAnsicht() { treffer = []; plaetze.forEach(p => p.aktiv = null); maleBuehne(); }
   /** Füllt die Plätze: zuerst, was von Hand gewählt wurde, sonst das Passendste. Wechselt nie von selbst, wenn schon etwas steht.
@@ -162,12 +185,12 @@ function starteApp() {
     return ds.map(d => ({ id:d.id, name:ober.has(d.teilVon) && ober.get(d.teilVon) !== d.name ? `${d.name} (${ober.get(d.teilVon)})` : d.name }));
   }
   function maleUebersicht() {
-    neueWahl(); karteGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
-    ohneAnsicht(); malePfad(); document.title = app.name + ' · Baukasten';
+    karteGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
+    zeigeGanz(); malePfad(); document.title = app.name + ' · Baukasten';
     const p = huelle.pakete(), bsp = (app.beispiele ?? []);
     $('karte').replaceChildren(app.beispiel ? h('span.marke', null, 'Beispiel') : '', h('h1', null, app.name), h('p', null, app.text ?? ''),
       bsp.length ? h('section', null, h('h2', null, 'Zum Ausprobieren'), einige(bsp)) : '',
-      p.length ? h('section', null, h('h2', null, 'Inhalte'), einige(p.filter(x => x.wurzel).map(x => ({ id:x.wurzel, name:x.name })), 30)) : h('p.leer', null, huelle.module.some(m => !m.kann.length && !m.fehler) ? 'Inhalte werden geladen …' : 'Noch kein Inhalt. Tippe oben rechts auf „Bausteine“ und stecke einen ein.'));
+      p.length ? h('section', null, h('h2', null, 'Inhalte'), einige(p.filter(x => x.wurzel).map(x => ({ id:x.wurzel, name:x.name })), 30)) : h('p.leer', null, huelle.module.some(m => !m.kann.length && !m.fehler) ? 'Inhalte werden geladen …' : 'Noch kein Inhalt. Tippe oben rechts auf „Bausteine“ und lege einen Inhalt ein.'));
   }
   const karteGilt = letzte();
 
@@ -176,7 +199,7 @@ function starteApp() {
   function folge() { const id = ausAdresse(); if (id.includes('/')) waehle(id, 0); else maleUebersicht(); }
   let erste = true, erstesPaket = location.hash === '';
   huelle.addEventListener('gewaehlt', async ev => {
-    const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ding && ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
+    const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
@@ -188,11 +211,12 @@ function starteApp() {
   huelle.addEventListener('wert', ev => { for (const w of ev.detail.werte) if (ding && w.id === ding.id) { ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; maleWerte(wertFelder); } });
   huelle.addEventListener('unbekannt', ev => { const { id, name } = ev.detail; if (name) { $('suche').value = name; suche(); } else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
   huelle.addEventListener('geaendert', ev => { if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
-  let warte; const stand = () => JSON.stringify([huelle.pakete().map(p => p.id), huelle.module.filter(m => m.kannst('kennt')).map(m => m.schluessel)]);
+  let warte; const stand = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz])]);
   huelle.addEventListener('module', () => {
-    $('bausteine').querySelector('i').hidden = !huelle.module.some(m => m.fehler || m.stoerung || m.doppelt.length); maleGriffe(); if ($('lager').open) maleLager();
-    clearTimeout(warte); warte = setTimeout(() => { const s = stand(); if (s === sichten) return; sichten = s;
-      if (ding) { if (!huelle.quelleVon(ding.id)) return geh('#alles'); maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
+    if (dabei) { nochmal = true; return; } gleicheAb();
+    $('bausteine').querySelector('i').hidden = !huelle.module.some(m => m.fehler || m.stoerung || m.doppelt.length && !imWechsel()); maleGriffe(); bausteine.male();
+    clearTimeout(warte); warte = setTimeout(async () => { const s = stand(); if (s === sichten) return; sichten = s;
+      if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) return geh('#alles'); ding = neu; maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
       else if (!erste || !startId) maleUebersicht(); }, 250);
   });
   addEventListener('popstate', folge);
@@ -211,49 +235,15 @@ function starteApp() {
   feld.onkeydown = e => { if (e.key === 'Escape') { aus.hidden = true; feld.blur(); } if (e.key === 'Enter') { const b = aus.querySelector('button'); if (!aus.hidden && b) b.click(); else suche(); } };
   addEventListener('pointerdown', e => { if (!aus.contains(e.target) && e.target !== feld) aus.hidden = true; }); addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME') aus.hidden = true; });
 
-  // ---------- Lager: Bausteine wählen, laden, entfernen ----------
-  let frage = null; const lager = $('lager');
-  function zustand(m) {
-    if (m.fehler) return [m.fehler.charAt(0).toUpperCase() + m.fehler.slice(1), true]; if (m.stoerung) return [m.stoerung, true];
-    if (m.doppelt.length) return [`„${m.doppelt.map(p => p.name).join('“, „')}“ gibt es schon von einem anderen Baustein`, true];
-    if (!m.kann.length) return ['Wird geladen …']; const art = [m.kannst('ding') && 'Inhalt', m.kannst('zeige') && 'Ansicht'].filter(Boolean).join(' und ');
-    return [art + (m.rahmen && !m.eigen ? ' · fremd, abgeschottet' : '') + (m.pakete.length > 1 ? ` · ${m.pakete.length} Pakete` : '')];
-  }
-  function dazu(...neu) { teile = [...teile, ...neu]; speichere(); for (const t of neu) stecke(t)?.then(m => m.fehler && sag(`${m.name}: ${m.fehler}`)); frage = null; maleLager(); }
-  function weg(...alt) { teile = teile.filter(t => !alt.includes(t)); speichere(); for (const t of alt) { const m = steckt.get(t); if (!m) continue; steckt.delete(t); for (const p of plaetze) if (p.aktiv?.modul === m) p.aktiv = null; huelle.ziehe(m); } maleLager(); }
-  const auf = new Set();   // aufgeklappte Gruppen
-  function zeile(t, name, text) {
-    const m = steckt.get(t); if (!m) return h('li', null, h('div', null, name, h('small', null, text)), h('button.knopf', { ariaLabel:name + ' einstecken', onclick:() => dazu(t) }, 'Einstecken'));
-    const [z, schlecht] = zustand(m); return h('li.drin', null, h('div', null, m.name, h('small' + (schlecht ? '.schlecht' : ''), null, schlecht || !text ? z : text)), h('button.knopf', { ariaLabel:m.name + ' entfernen', onclick:() => weg(t) }, 'Entfernen'));
-  }
-  /** Was zusammengehört: als Ganzes einstecken oder aufklappen und einzeln wählen */
-  function gruppe(g) {
-    const ks = g.module.map(id => katalog.find(k => k.id === id)).filter(Boolean), drin = ks.filter(k => steckt.has(k.id)), alle = drin.length === ks.length, offen = auf.has(g.id) || drin.some(k => zustand(steckt.get(k.id))[1]);
-    return h('section.gruppe', null, h('div.zeile', null,
-      h('button.klapp', { ariaExpanded:String(offen), onclick:() => { offen ? auf.delete(g.id) : auf.add(g.id); maleLager(); } }, bildchen('m9 5 7 7-7 7-1.5-1.5L13 12 7.5 6.5z'), h('span', null, h('b', null, g.name), g.beispiel && h('span.marke', null, 'Beispiel'), h('small', null, ks.map(k => k.name).join(', ')), h('small.stand', null, alle ? 'Alles eingesteckt' : drin.length ? `${drin.length} von ${ks.length} eingesteckt` : 'Nicht eingesteckt'))),
-      h('button.knopf', { ariaLabel:`Gruppe ${g.name} ${alle ? 'entfernen' : 'einstecken'}`, onclick:() => alle ? weg(...ks.map(k => k.id)) : dazu(...ks.filter(k => !steckt.has(k.id)).map(k => k.id)) }, alle ? 'Alle entfernen' : 'Alle einstecken')),
-      offen && h('ul', null, ks.map(k => zeile(k.id, k.name, k.text))));
-  }
-  function maleLager() {
-    const wo = lager.scrollTop, eigene = [...steckt].filter(([t]) => typeof t !== 'string'), lose = katalog.filter(k => !gruppen.some(g => g.module.includes(k.id))), url = lager.querySelector('input[type=url]')?.value ?? '';
-    const datei = h('input', { type:'file', accept:'.json,.html,.htm', hidden:true, onchange:async e => { const f = e.target.files[0]; if (!f) return; const text = await f.text();
-      if (/\.html?$/i.test(f.name)) return dazu({ inhalt:text, name:f.name.replace(/\.html?$/i, '') });
-      let d; try { d = JSON.parse(text); } catch { return sag('Die Datei ist kein gültiges JSON'); } if (!Array.isArray(d?.dinge ?? d?.verbindungen)) return sag('In der Datei stehen keine Dinge'); dazu({ daten:d, name:String(d.name ?? f.name) }); } });
-    lager.replaceChildren(...[
-      h('div.kopf', null, h('h2', null, 'Bausteine'), h('button.rund', { onclick:() => lager.close(), ariaLabel:'Schließen' }, bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z'))),
-      frage && h('div.frage', null, h('p', null, h('b', null, `Baustein von ${frage.host} laden?`)), h('p', null, 'Er kommt von einer fremden Adresse und läuft abgeschottet. Er kann aber alles lesen, was in dieser App steckt, und es weitergeben. Lade ihn nur, wenn du der Adresse vertraust.'),
-        h('div', null, h('button.knopf.haupt', { onclick:() => dazu({ adresse:frage.href }) }, 'Laden'), h('button.knopf', { onclick:() => { frage = null; maleLager(); } }, 'Nicht laden'))),
-      eigene.length && h('ul', null, eigene.map(([t]) => zeile(t))), gruppen.map(gruppe), lose.length && h('ul', null, lose.map(k => zeile(k.id, k.name, k.text))),
-      h('section', null, h('h3', null, 'Von einer Adresse'), h('form', { onsubmit:e => { e.preventDefault(); let u; try { u = new URL(e.target.elements[0].value.trim()); } catch {} if (!u || !/^https?:$/.test(u.protocol)) return sag('Das ist keine gültige Adresse'); e.target.reset(); if (u.origin === location.origin) dazu({ adresse:u.href }); else { frage = u; maleLager(); lager.scrollTop = 0; } } }, h('input', { type:'url', placeholder:'https://…', ariaLabel:'Adresse des Bausteins', value:url }), h('button.knopf', null, 'Prüfen'))),
-      h('div.unten', null, datei, h('button.knopf', { onclick:() => datei.click() }, 'Datei öffnen'), ablage && merkeDir.lies(ablage) && h('button.knopf', { onclick:() => { merkeDir.schreib(ablage, null); location.reload(); } }, 'Alles wie am Anfang')),
-    ].flat().filter(Boolean)); lager.scrollTop = wo;
-  }
-  $('bausteine').onclick = () => { frage = null; maleLager(); lager.showModal(); }; lager.onclick = e => { if (e.target === lager) lager.close(); };
+  // ---------- Meine Bausteine ----------
+  const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel,
+    anfang:() => ablage && merkeDir.lies(ablage) && (() => { merkeDir.schreib(ablage, null); location.reload(); }) });
+  $('bausteine').onclick = bausteine.oeffne;
 
   // ---------- Los ----------
-  const startId = ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
-  const alle = teile.map(stecke).filter(Boolean); malePfad();
-  if (!startId) { erste = false; maleUebersicht(); if (!teile.some(t => typeof t !== 'string' || katalog.find(k => k.id === t)?.art === 'inhalt')) $('bausteine').click(); }
+  const alle = gleicheAb(), leer = !P.soll(teile).some(t => P.k(t)?.art !== 'ansicht'); malePfad();
+  const startId = leer ? null : ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
+  if (!startId) { erste = false; maleUebersicht(); if (leer) bausteine.oeffne(); }
   else { $('karte').replaceChildren(h('p.leer', null, 'Wird geladen …')); $('app').classList.add('ohne');
     Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(() => waehle(startId, 15000)); }
 }

@@ -12,7 +12,7 @@
 
 ## Aufbau
 - `vertrag.js` Nachrichten und Anmeldung, `kern.js` Vermittlung ohne Fachwissen und ohne Oberfläche, `quelle.js` Hilfe für Datenquellen.
-- `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Bausteine, `gruppen.json` was zusammengehört, `apps.json` die Apps (`beispiel` kennzeichnet Beispiele); `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
+- `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Bausteine, `platten.json` die Grundplatten, `platten.js` rechnet aus, was wo steckt, `lager.js` malt „Meine Bausteine“, `apps.json` die Apps (`beispiel` kennzeichnet Beispiele); `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
 - `sw.js` Betrieb ohne Netz (speichert die Hülle und alles aus dem Katalog), `mitnehmen.js` Einrichten und große Inhalte laden.
 - `quellen/` Datenmodule, `ansichten/` Darstellungen, `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.

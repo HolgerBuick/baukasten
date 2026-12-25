@@ -6,7 +6,8 @@
 <script type="module">
 // Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie vom Baukasten weiß.
 // Weiß sie vom Baukasten, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
-// Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name})
+// Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name}),
+// ohne (Adresse für den Anfang, solange kein Ding gewählt ist)
 import { ansicht, h } from '../ansicht.js';
 let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false;
 const fuss = document.getElementById('fuss'), hinweis = h('span');
@@ -33,8 +34,8 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   kennt:async ({ dinge }) => { await bereit; const d = dinge.find(adresse); return { ids:d ? [d.id] : [] }; },
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids }) => {
-    await bereit; const [d] = (await l.frage('ding', { ids })).dinge, a = d && adresse(d); if (!a) throw Error('Dazu gibt es hier nichts');
-    document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d.name); if (a === zuletzt) return;
+    await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], a = ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!a) throw Error('Dazu gibt es hier nichts');
+    document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (a === zuletzt) return;
     if (!navigator.onLine && !await ohneNetz(a)) throw Error('Das braucht Internet'); zuletzt = a;
     if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
     folgt = false;
@@ -44,6 +45,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   },
 }, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },
   module:[{ adresse:'../quellen/datei.html?datei=../inhalte/orte.json' }], start:'orte/hamburg' });
+if (l?.umgebung.einstellungen.ohne) l.melde('karte', { ganz:true });
 addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;

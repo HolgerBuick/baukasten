@@ -106,6 +106,7 @@ export class Huelle extends EventTarget {
     if ('aktionen' in k) m.aktionen = liste(k.aktionen).filter(a => a?.id != null && AKTIONEN.includes(a.art)).map(alsAktion);
     if ('merkmale' in k) m.merkmale = Object.fromEntries(Object.entries(objekt(k.merkmale)).map(([s, w]) => [s, { ...objekt(w), name:text(w?.name) || s, einheit:text(w?.einheit) }]));
     if ('quelle' in k) m.quelle = text(k.quelle);
+    if ('ganz' in k) m.ganz = k.ganz === true;   // zeigt auch ohne ausgewähltes Ding etwas
     if ('stoerung' in k) m.stoerung = text(k.stoerung);
     if ('pakete' in k) {
       m.wunsch = liste(k.pakete).filter(p => typeof p?.id === 'string' && p.id && !p.id.includes('/'))

@@ -8,8 +8,7 @@
    "humanmed",
    "lernen",
    "fluss",
-   "raster",
-   "lernapp"
+   "raster"
   ],
   "beispiele": [
    {
@@ -53,7 +52,6 @@
   "module": [
    "raum",
    "raster",
-   "fluss",
    "werte",
    "molview",
    "elemente",
@@ -142,7 +140,6 @@
    "elemente",
    "molekuele",
    "bruecken",
-   "lernapp",
    "motor",
    "bestellung",
    "orte",

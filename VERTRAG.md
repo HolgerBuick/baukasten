@@ -67,6 +67,26 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 
 Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).
 
+Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu zeigen (HumanMed: den ganzen Körper). Der Rahmen meldet dann
+`karte {ganz:true}`; die Hülle bietet die Ansicht damit auch an, wenn nichts gewählt ist.
+
+## Grundplatten
+Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten stecken als Steine darauf. Das steht im Katalog, die Hülle rechnet nur (`platten.js`):
+
+| Feld | Bei | Bedeutung |
+|---|---|---|
+| `braucht` | Ansicht | Eigenschaften, die ein Inhalt alle bringen muss, damit die Ansicht passt. Ohne passenden Inhalt steht sie lose |
+| `fehlt` | Ansicht | womit der Satz „Hier fehlt ein Inhalt mit …“ endet |
+| `mit` | Ansicht | Inhalte, die beim Einstecken von selbst mitkommen |
+| `allgemein` | Ansicht | passt zu vielen Inhalten |
+| `bringt` | Inhalt | was er mitbringt: Eigenschaften, dazu `teile`, `verbindungen`, `werte` |
+| `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
+| `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
+| `verbindet` | Brücke | Platten, die sie mit ihrer eigenen verbindet |
+| `kurz` | beide | die kleine Zeile auf dem Stein |
+
+Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.
+
 ## Zwei Ansichten zugleich
 Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.

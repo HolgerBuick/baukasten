@@ -1,0 +1,37 @@
+[
+ {
+  "id": "koerper",
+  "name": "Körper",
+  "farbe": "#c8322b"
+ },
+ {
+  "id": "chemie",
+  "name": "Chemie",
+  "farbe": "#1f5fbf",
+  "beispiel": true
+ },
+ {
+  "id": "orte",
+  "name": "Orte",
+  "farbe": "#1f7a3d",
+  "beispiel": true
+ },
+ {
+  "id": "motor",
+  "name": "Motor",
+  "farbe": "#8a5a00",
+  "beispiel": true
+ },
+ {
+  "id": "ablauf",
+  "name": "Ablauf",
+  "farbe": "#5b3fb5",
+  "beispiel": true
+ },
+ {
+  "id": "zahlen",
+  "name": "Zahlen",
+  "farbe": "#0b6b75",
+  "beispiel": true
+ }
+]

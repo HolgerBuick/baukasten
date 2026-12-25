@@ -65,6 +65,21 @@ dialog form { display:flex; gap:8px; } .unten { padding-block:18px 28px; display
   #app.ohne { grid-template-columns:minmax(0, 1fr) 0; } #treffer { right:auto; width:700px; left:54px; } dialog { margin:auto; border-radius:12px; }
 }
 #lager form .knopf, #lager form button { white-space:nowrap; flex:none; }
-.gruppe { border-bottom:1px solid var(--linie); padding-block:6px; } .zeile { display:flex; align-items:center; gap:10px; } .zeile .knopf { flex:none; }
-.klapp { flex:1; min-width:0; display:flex; align-items:flex-start; gap:6px; padding:8px 0; border:0; background:none; color:inherit; text-align:left; line-height:1.35; margin-left:-6px; } .klapp svg { flex:none; width:22px; transition:rotate .15s; } .klapp[aria-expanded=true] svg { rotate:90deg; }
-.klapp small { display:block; color:var(--leise); font-size:14px; } .klapp b { margin-right:8px; } .klapp .marke { font-size:12px; padding:3px 6px; color:var(--leise); } .gruppe ul { padding:0 0 6px 22px; } .gruppe li:last-child { border:0; }
+
+/* Grundplatten: unten der Inhalt, darauf die Ansichten */
+.unter { color:var(--leise); padding-bottom:4px; } .neu { display:block; width:calc(100% - 36px); margin:30px 18px 0; }
+#neu section { padding:0; } #neu { padding-top:10px; } #neu .platte { margin-top:30px; }
+#lager .platte { margin-top:30px; }
+.steine { display:flex; flex-wrap:wrap-reverse; gap:12px 4px; padding:0 4px; margin-bottom:10px; }
+.klotz, .boden { position:relative; border:0; border-radius:4px; color:#fff; text-align:left; line-height:1.3; } .klotz small, .boden small { display:block; font-size:14px; }
+.klotz { --k:color-mix(in oklab, var(--s), #000 22%); flex:0 1 calc(50% - 2px); min-height:60px; padding:8px 12px; background:var(--k); } .klotz b { font-size:16px; } .boden b { font-size:17px; }
+.klotz:not(.leer)::before, .platte:not(.lose, .moeglich) > .boden::before { content:''; position:absolute; left:14px; right:14px; bottom:100%; height:8px; background:linear-gradient(90deg, transparent 25%, color-mix(in oklab, var(--k, var(--s)), #000 16%) 25% 75%, transparent 75%) 0 0 / 52px 100% round; pointer-events:none; }
+.klotz[aria-expanded=true], .inhalte [aria-expanded=true] { outline:3px solid var(--gelb); outline-offset:-3px; }
+.klotz.leer, .lose > .boden, .moeglich > .boden { background:none; color:var(--tinte); border:2px dashed var(--f0); } .klotz.leer b, .moeglich > .boden b { color:var(--blau); } .klotz.leer small, .moeglich small { color:var(--leise); }
+.klotz.schlecht small::before, dialog .schlecht::before { content:'! '; font-weight:700; } dialog .schlecht:not(.klotz) { color:var(--rot); }
+.platte > .boden { background:var(--s); display:flex; flex-wrap:wrap; align-items:center; width:100%; min-height:56px; } .lose > .boden, .moeglich > .boden { background:none; padding:10px 14px; }
+.titel { flex:1; border:0; background:none; text-align:left; padding:8px 4px 8px 14px; line-height:1.3; min-height:56px; } .boden .mehr { flex:none; width:48px; height:48px; border:0; background:none; display:grid; place-content:center; }
+.boden .marke { font-size:12px; padding:3px 6px; margin-left:8px; vertical-align:2px; } .moeglich .marke { color:var(--leise); }
+.inhalte { flex:none; width:100%; display:flex; flex-wrap:wrap; gap:8px; padding:0 14px 12px; } .inhalte button { min-height:40px; border:0; border-radius:4px; padding:6px 12px; background:color-mix(in oklab, var(--s), #000 22%); font-size:15px; line-height:1.2; text-align:left; } .inhalte .leer { background:none; border:2px dashed #fffc; }
+.wahl, .streifen > div { display:flex; flex-wrap:wrap; gap:10px; width:100%; margin-top:10px; }
+.streifen { margin-top:8px; padding:12px 14px; border-radius:4px; background:var(--flaeche); line-height:1.4; } .streifen p + p { margin-top:6px; } .streifen .knopf { background:var(--grund); }
