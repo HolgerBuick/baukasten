@@ -58,6 +58,64 @@
   ]
  },
  {
+  "id": "radioglobus",
+  "name": "Geschichte hören",
+  "text": "Dreh am Radio und sieh auf der Weltkugel, was in dem Jahr geschah.",
+  "farbe": "#7a4a12",
+  "module": [
+   "radio",
+   "globus"
+  ],
+  "beispiele": [
+   {
+    "id": "weltgeschichte-1900-1991/mondlandung",
+    "name": "Mondlandung"
+   },
+   {
+    "id": "weltgeschichte-1900-1991/mauerfall",
+    "name": "Mauerfall"
+   },
+   {
+    "id": "weltgeschichte-1900-1991/hindenburg",
+    "name": "Hindenburg"
+   }
+  ],
+  "start": "weltgeschichte-1900-1991/mondlandung",
+  "ansichten": [
+   "radio",
+   "globus"
+  ]
+ },
+ {
+  "id": "radiolernen",
+  "name": "Hören und lesen",
+  "text": "Hör das Radio von damals und lies in der Lern-App, was geschah.",
+  "farbe": "#7a4a12",
+  "module": [
+   "radio",
+   "lernen"
+  ],
+  "beispiele": [
+   {
+    "id": "weltgeschichte-1900-1991/wunder-von-bern",
+    "name": "Wunder von Bern"
+   },
+   {
+    "id": "weltgeschichte-1900-1991/kennedy",
+    "name": "Kennedy"
+   },
+   {
+    "id": "weltgeschichte-1900-1991/mauerbau",
+    "name": "Mauerbau"
+   }
+  ],
+  "start": "weltgeschichte-1900-1991/mauerbau",
+  "ansichten": [
+   "radio",
+   "lernen"
+  ]
+ },
+ {
   "id": "eigen",
   "name": "Frei bauen",
   "text": "Leer anfangen und jeden Baustein einzeln einstecken.",
@@ -159,6 +217,7 @@
    "humanmed",
    "lernen",
    "globus",
+   "radio",
    "karte",
    "raum",
    "raster",

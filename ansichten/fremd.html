@@ -6,10 +6,11 @@
 <script type="module">
 // Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie vom Baukasten weiß.
 // Weiß sie vom Baukasten, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
+// Kennt sie keine Dinge, meldet sie `gewaehlt {wert}`: den Wert, der im Muster an der Stelle der Klammer stünde. Der Rahmen sucht dann das Ding dazu.
 // Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name}),
-// ohne (Adresse für den Anfang, solange kein Ding gewählt ist)
-import { ansicht, h } from '../ansicht.js';
-let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false;
+// ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` gesucht wird)
+import { ansicht, h, letzte } from '../ansicht.js';
+let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false, verzeichnis;
 const fuss = document.getElementById('fuss'), hinweis = h('span');
 function adresse(d) {
   const [paket, ...k] = d.id.split('/'), kennung = k.join('/'), werte = { ...d.eigenschaften, kennung, paket, name:d.name };
@@ -26,6 +27,14 @@ function adresse(d) {
 const ohneRaute = a => a.split('#')[0];
 // Seiten unter derselben Adresse können sich selbst gespeichert haben
 const ohneNetz = async a => new URL(a).origin === location.origin && !!await navigator.serviceWorker?.getRegistration(ohneRaute(a));
+/** Alle Dinge unter `unter`, nach der Adresse, unter der die Seite sie zeigt. Zeigen mehrere dasselbe, gilt das erste. */
+async function sammle(id, nach = new Map()) {
+  for (let ab = 0, gesamt = 1; ab < gesamt;) {
+    const t = await l.frage('teile', { ids:[id], ab, anzahl:200 }); if (!t.dinge.length) break; gesamt = t.gesamt; ab += t.dinge.length;
+    for (const d of t.dinge) { const a = adresse(d); if (a && !nach.has(a)) nach.set(a, d.id); if (d.teile) await sammle(d.id, nach); }
+  }
+  return nach;
+}
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
@@ -40,19 +49,28 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
     folgt = false;
     // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
-    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
     rahmen?.remove(); fuss.before(rahmen = r);
   },
 }, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },
   module:[{ adresse:'../quellen/datei.html?datei=../inhalte/orte.json' }], start:'orte/hamburg' });
 if (l?.umgebung.einstellungen.ohne) l.melde('karte', { ganz:true });
+const neueMeldung = letzte();
 addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
-  if (method !== 'gewaehlt' || typeof id !== 'string') return;
-  const von = rahmen, [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
-  if (von !== rahmen) return;
+  if (method !== 'gewaehlt') return;
+  const von = rahmen, gilt = neueMeldung(), { muster, unter } = l.umgebung.einstellungen;
+  if (typeof id !== 'string') {
+    const wert = params?.wert; if (!unter || !['string', 'number'].includes(typeof wert)) return;
+    const a = muster.replace(/\{\w+\}/, () => encodeURIComponent(wert)); if (a === zuletzt) return;
+    zuletzt = a; verzeichnis ??= sammle(unter).catch(() => verzeichnis = null);
+    const ding = (await verzeichnis)?.get(a); if (ding && gilt() && von === rahmen) l.melde('gewaehlt', { id:ding });   // steht dazu nichts da, bleibt alles, wie es ist
+    return;
+  }
+  const [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
+  if (von !== rahmen || !gilt()) return;
   if (a) zuletzt = a;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
   l.melde('gewaehlt', { id });
 });

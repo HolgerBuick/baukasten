@@ -27,6 +27,11 @@ export class Platten {
   /** Die Platten, zu denen eine Ansicht von sich aus gehört. Zwei Apps passen zusammen, wenn sie eine davon teilen. */
   themen(k) { return [...new Set((k?.mit ?? []).map(id => this.k(id)?.platte))]; }
   passt(a, b) { const t = this.themen(this.k(b)); return this.themen(this.k(a)).some(p => t.includes(p)); }
+  /** Worüber man noch wählen kann, wenn diese Apps zusammen öffnen: je gemeinsamem Thema der Inhalt, der dafür mitkommt. Leer, wenn es schon feststeht. */
+  wahl(ids) {
+    const l = [...new Set(ids.flatMap(id => this.mitVon(this.k(id), ids)))].filter(id => ids.every(a => this.themen(this.k(a)).includes(this.k(id).platte)));
+    const je = [...Map.groupBy(l, id => this.k(id).platte)].map(([p, [id]]) => ({ id, name:this.platten.find(q => q.id === p)?.name ?? p })); return je.length > 1 ? je : [];
+  }
   apps() { return this.katalog.filter(k => k.app).map(k => k.id); }
   /** Die App, die zwischen zwei Apps ohne gemeinsames Thema vermittelt */
   vermittler(a, b) { return this.apps().find(c => c !== a && c !== b && this.passt(a, c) && this.passt(c, b)); }

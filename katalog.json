@@ -97,12 +97,17 @@
    "geschichte"
   ],
   "app": true,
-  "bild": "bilder/app-lernen.png"
+  "bild": "bilder/app-lernen.png",
+  "eigenes": {
+   "name": "Eigene Inhalte",
+   "text": "selbst eingeben",
+   "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own"
+  }
  },
  {
   "id": "globus",
   "name": "ChronoGlobe",
-  "text": "Die Weltkugel mit Ereignissen von 1347 bis 1789.",
+  "text": "Die Weltkugel mit Ereignissen aus der Geschichte.",
   "art": "ansicht",
   "app": true,
   "bild": "bilder/app-globus.png",
@@ -117,6 +122,30 @@
   "fehlt": "Ereignissen auf der Weltkugel",
   "braucht": [
    "globus"
+  ],
+  "mit": [
+   "geschichte"
+  ]
+ },
+ {
+  "id": "radio",
+  "name": "Radio",
+  "text": "Die Radio-Zeitmaschine: Dreh am Radio und hör, was in dem Jahr lief.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-radio.png",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/radiotimemachine/#{radio}",
+   "ohne": "https://holgerbuick.github.io/radiotimemachine/#1969",
+   "unter": "weltgeschichte-1900-1991/weltgeschichte_1900_1991",
+   "quelle": "Radio-Zeitmaschine"
+  },
+  "netz": true,
+  "kurz": "Radio von früher",
+  "fehlt": "Ereignissen aus der Radiozeit",
+  "braucht": [
+   "radio"
   ],
   "mit": [
    "geschichte"
@@ -218,12 +247,13 @@
    "lernapp",
    "teile",
    "verbindungen"
-  ]
+  ],
+  "anfang": "cardiovascular-system/heart"
  },
  {
   "id": "geschichte",
-  "name": "Weltgeschichte 1347–1789",
-  "text": "69 Ereignisse mit Ort, Jahr, Ursachen und Folgen, aus ChronoGlobe.",
+  "name": "Weltgeschichte",
+  "text": "134 Ereignisse von 1347 bis 1789 und von 1900 bis 1991: Ort, Jahr, Ursachen und Folgen, aus ChronoGlobe.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
   "einstellungen": {
@@ -236,12 +266,14 @@
   "platte": "geschichte",
   "bringt": [
    "globus",
+   "radio",
    "lernapp",
    "laenge",
    "breite",
    "teile",
    "verbindungen"
-  ]
+  ],
+  "anfang": "weltgeschichte-1900-1991/mondlandung"
  },
  {
   "id": "bruecken",

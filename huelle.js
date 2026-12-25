@@ -12,19 +12,20 @@ let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = f
 
 const [katalog, apps, grund] = await Promise.all(['katalog.json', 'apps.json', 'platten.json'].map(json));
 const P = new Platten(katalog, grund), stand = a => merkeDir.lies('app:' + a.id) ?? a.module, gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-/** Eigene Auswahl von Apps (?apps=a,b): die fertige App, wenn es genau diese gibt, sonst eine neue */
-function ausApps(ids) {
+/** Eigene Auswahl von Apps (?apps=a,b, mit &mit=inhalt nur dieser Inhalt): die fertige App, wenn es genau diese gibt, sonst eine neue */
+function ausApps(ids, mit) {
   ids = P.apps().filter(id => ids.includes(id)); if (!ids.length) return undefined;
-  const nurApps = a => stand(a).filter(t => P.k(t)?.app); return apps.find(a => a.ansichten && gleichViel(nurApps(a), ids))
-    ?? { id:'apps:' + ids.join(','), name:ids.map(id => P.k(id).name).join(' + '), text:ids.length > 1 ? 'Tippst du in der einen App etwas an, zeigt die andere es auch.' : P.k(ids[0]).text, module:ids, ansichten:ids.slice(0, 2), wahl:ids };
+  mit = mit.filter(id => P.k(id)?.art === 'inhalt'); const thema = [...new Set(mit.map(id => grund.find(p => p.id === P.k(id).platte)?.name))].join(' + ');
+  const nurApps = a => stand(a).filter(t => P.k(t)?.app); return !mit.length && apps.find(a => a.ansichten && gleichViel(nurApps(a), ids))
+    || { id:'apps:' + [...ids, ...mit].join(','), name:ids.map(id => P.k(id).name).join(' + ') + (thema && ': ' + thema), text:ids.length > 1 ? 'Tippst du in der einen App etwas an, zeigt die andere es auch.' : P.k(ids[0]).text, module:[...ids, ...mit], ansichten:ids.slice(0, 2), wahl:[...ids, ...mit], start:mit.map(id => P.k(id).anfang).find(Boolean) };
 }
 const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'), app = einzeln.length
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
-  : adresse.has('apps') ? ausApps(adresse.get('apps').split(',')) : apps.find(a => a.id === adresse.get('app'));
+  : adresse.has('apps') ? ausApps(adresse.get('apps').split(','), adresse.get('mit')?.split(',') ?? []) : apps.find(a => a.id === adresse.get('app'));
 
 if (app) starteApp(); else {
   $('start').hidden = false;
-  startseite($('start'), { P, apps, stand, oeffne:ids => location.href = '?apps=' + ids.join(','), unten:bereich(katalog) });
+  startseite($('start'), { P, apps, stand, oeffne:(ids, mit) => location.href = '?apps=' + ids.join(',') + (mit ? '&mit=' + mit : ''), unten:bereich(katalog) });
 }
 
 function starteApp() {

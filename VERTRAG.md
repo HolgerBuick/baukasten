@@ -63,6 +63,8 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 - `{jsonrpc:'2.0', method:'bereit'}`: Sie folgt einem neuen `#…` selbst, der Rahmen lädt sie dann nicht neu.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die Hülle zeigt den Text dazu.
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
+- `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
+  Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Gibt es keins, bleibt die andere Ansicht stehen.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
 Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).
@@ -84,6 +86,8 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
 | `verbindet` | Brücke | Platten, die sie mit ihrer eigenen verbindet |
+| `anfang` | Inhalt | das Ding, mit dem es losgeht, wenn man eine App nur mit diesem Inhalt öffnet |
+| `eigenes` | Ansicht | `{name, adresse}`: Dort gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist |
 | `kurz` | beide | die kleine Zeile auf dem Stein |
 
 Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.
@@ -92,6 +96,7 @@ Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was s
 Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
 `?app=kennung` öffnet eine App aus `apps.json`, `?apps=a,b` verbindet beliebige Bausteine; ihre Inhalte kommen über `mit` von selbst.
+`&mit=inhalt` nimmt nur diesen Inhalt: `?apps=lernen&mit=geschichte`. Die Startseite fragt danach, wenn das Thema sonst offen wäre.
 Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben an zwei von ihnen.
 
 ## Regeln

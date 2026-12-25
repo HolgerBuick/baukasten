@@ -48,6 +48,16 @@ Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In b
 Repository `HolgerBuick/chronoglobe`. Ansicht `globus` öffnet `#kennung` und meldet `gewaehlt`. Die Ereignisse (`geschichte`) kommen aus `chronoglobe/lernen/`, demselben Ordner, aus dem auch die Lern-App liest; `quellen/lernapp.html` bekommt ihn über `ort`.
 Themen wie „Seuchen & Natur“ haben keinen Ort; die Kugel zeigt dann ein Ereignis daraus.
 
+## Radio-Zeitmaschine
+Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschichtsdaten, nicht am Globus: Ereignisse von 1900 bis 1991 haben in `chronoglobe/lernen/` ein Feld `radio` (Jahr oder Anlass im Radio).
+- Hin: `#1930` oder `#mauerfall`. Zurück: Das Radio meldet beim Drehen `gewaehlt {wert}`, der Rahmen sucht das Ereignis dazu.
+- Im kleinen Fenster sitzt der Ein/Aus-Schalter über der Zeitwalze.
+- Hören braucht immer Internet. Ton ließ sich in der Arbeitsumgebung nicht prüfen (Quellen gesperrt).
+
+## Daten und Apps sind getrennt
+`geschichte` und `lernapp` sind Inhalte, `globus`, `lernen`, `radio`, `humanmed` Ansichten. Die Lern-App allein fragt auf der Startseite: Körper, Geschichte oder eigene Inhalte (`#own` in der Lern-App).
+Eigene Inhalte leben bisher nur in der Lern-App; sie auch anderen Ansichten zu geben, ist nur eine Idee.
+
 ## Lern-App
 Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).
 - Beide Apps liegen unter derselben Adresse, darum gilt im Baukasten derselbe Lernstand.
