@@ -4,9 +4,10 @@
 <p id="fuss" hidden></p>
 <script type="module">
 // Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie vom Baukasten weiß.
+// Weiß sie vom Baukasten, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
 // Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name})
 import { ansicht, h } from '../ansicht.js';
-let nur = null, bereit = Promise.resolve(), rahmen, zuletzt;
+let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false;
 const fuss = document.getElementById('fuss'), hinweis = h('span');
 function adresse(d) {
   const [paket, ...k] = d.id.split('/'), kennung = k.join('/'), werte = { ...d.eigenschaften, kennung, paket, name:d.name };
@@ -20,6 +21,7 @@ function adresse(d) {
   if (!da || !eigenes) return null;
   try { return new URL(a).protocol === 'https:' ? a : null; } catch { return null; }
 }
+const ohneRaute = a => a.split('#')[0];
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
@@ -29,10 +31,22 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   zeige:async ({ ids }) => {
     await bereit; const [d] = (await l.frage('ding', { ids })).dinge, a = d && adresse(d); if (!a) throw Error('Dazu gibt es hier nichts');
     document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d.name); if (a === zuletzt) return; zuletzt = a;
+    if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
+    folgt = false;
     // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
     const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
     rahmen?.remove(); fuss.before(rahmen = r);
   },
 }, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },
   module:[{ adresse:'../quellen/datei.html?datei=../inhalte/orte.json' }], start:'orte/hamburg' });
+addEventListener('message', async ev => {
+  if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
+  const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
+  if (method === 'bereit') folgt = true;
+  if (method !== 'gewaehlt' || typeof id !== 'string') return;
+  const von = rahmen, [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
+  if (von !== rahmen) return;
+  if (a) zuletzt = a;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
+  l.melde('gewaehlt', { id });
+});
 </script>

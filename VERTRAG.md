@@ -57,6 +57,12 @@ Diese kennen die mitgelieferten Ansichten, alle anderen werden überlesen:
 JSON mit `dinge` und `verbindungen`, dazu nach Wunsch `pakete`, `merkmale`, `quelle`. Fehlen die Pakete,
 entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 
+## Fremde Seiten
+`ansichten/fremd.html` zeigt jede Seite über ein Adressmuster. Kennt die Seite den Baukasten, darf sie ihrem Rahmen (`parent.postMessage`) sagen:
+- `{jsonrpc:'2.0', method:'bereit'}`: Sie folgt einem neuen `#…` selbst, der Rahmen lädt sie dann nicht neu.
+- `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die Hülle zeigt den Text dazu.
+  Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
+
 ## Regeln
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
 - Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.

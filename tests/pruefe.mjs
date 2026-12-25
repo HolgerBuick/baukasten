@@ -32,6 +32,14 @@ pruefe('Ablauf: Weiter bewegt die Marke', async p => { await p.goto(EIGEN + '?ap
 pruefe('Medizin: HumanMed bekommt die Kennung, sonst springt eine andere Ansicht ein', async p => {
   await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await p.waitForTimeout(500);
   const u = p.frames().map(f => f.url()).find(u => u.includes('/humanmed/')); assert(u?.endsWith('#s=skeletal-system/femur'), u); });
+pruefe('Medizin: Antippen in HumanMed zeigt den Text, ohne Neuladen und ohne Zurückspringen', async p => {
+  let geladen = 0; await p.route(/\/humanmed\//, r => { geladen++; return r.fulfill({ contentType:'text/html', body:`<button onclick="sag('gewaehlt', { id:'skeletal-system/hydroxyapatite' })">Tipp</button><button onclick="sag('gewaehlt', { id:'skeletal-system/skeletal_system' })">Skelett</button><i></i><script>
+    let n = 0; const sag = (method, params) => { if (params) history.replaceState(null, '', '#s=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => document.querySelector('i').textContent = ++n + location.hash; sag('bereit');</script>` }); });
+  await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); const f = sicht(p).frameLocator('iframe'); await f.getByText('Skelett').click(); await heisst(p, 'Skelett'); await aktiv(p, 'HumanMed');
+  await p.waitForTimeout(900); assert.equal(await f.locator('i').textContent(), '', 'springt nicht zurück');
+  await p.goBack(); await heisst(p, 'Oberschenkelknochen'); await f.getByText('1#s=skeletal-system/femur').waitFor(); assert.equal(geladen, 1, 'nicht neu geladen');
+  // Nachrichten von woanders zählen nicht
+  await p.evaluate(() => document.querySelector('#buehne iframe:not([hidden])').contentWindow.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id:'skeletal-system/skeletal_system' } }, '*')); await p.waitForTimeout(500); await heisst(p, 'Oberschenkelknochen'); });
 pruefe('Alles zusammen: Brücke von der Chemie zur Medizin', async p => { await p.goto(EIGEN + '?app=alles#elemente/Ca'); await p.locator('#karte').getByRole('button', { name:'Hydroxylapatit' }).click(); await heisst(p, 'Hydroxylapatit'); await p.locator('#karte').getByRole('button', { name:'Calcium' }).click(); await heisst(p, 'Calcium'); });
 pruefe('Fremdes Werkzeug: Landkarte bekommt den Ort', async p => { await p.goto(EIGEN + '?app=alles#orte/hamburg'); await aktiv(p, 'Landkarte'); await p.waitForFunction(() => true); await p.waitForTimeout(600); assert(p.frames().some(f => /openstreetmap.*marker=53\.\d+%2C(9|10)/.test(f.url())), p.frames().map(f => f.url()).join('\n')); });
 pruefe('Sehr großer Inhalt: Zahlen', async p => { await p.goto(EIGEN + '?app=alles#zahlen/999999937'); await heisst(p, '999999937').catch(async () => assert.fail(await offen(p).textContent())); });

@@ -29,14 +29,13 @@ Neuer Baustein: Datei anlegen, Eintrag in `katalog.json`, bei Bedarf in `apps.js
 - `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `modelle/verweise.json` von HumanMed (Ordner daneben).
 - Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
 
-## HumanMed anschließen (später)
-Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. Plan: Vertrag einbauen, `hallo` sofort, Modelle erst beim ersten
-`zeige` laden, `kennt` aus einer Zuordnungsdatei, Antippen meldet `gewaehlt`, eigene Infokarte in der Hülle ausblenden.
-Halbfertige frühere Verknüpfung: `vorarbeit/humanmed/` (Änderungen gegenüber Stand 21ead14, ungetestet; darin auch ein echter Fehler
-behoben: Namen mit j, o oder i am Ende in `build/modelle.mjs`). `vorarbeit/views.json`: ältere Zuordnung Lern-App zu HumanMed.
-Schon verbunden, eine Richtung: `ansichten/fremd.html` öffnet HumanMed mit `#s=paket/kennung`; HumanMed springt hin und hebt es hervor
-(seit 25.12.2026, dort Abschnitt „Link von außen“ in `src/app.js`, Zuordnung `modelle/verweise.json`). Es fehlt der Rückweg: Antippen in 3D zeigt den Text.
-`verknuepfung.patch` ist damit übernommen. Nach dem Anschluss `vorarbeit/` löschen.
+## HumanMed
+Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In beide Richtungen verbunden (seit 25.12.2026):
+- Hin: `ansichten/fremd.html` öffnet `#s=paket/kennung`, HumanMed springt hin und hebt hervor (dort „Link von außen“ in `src/app.js`).
+- Zurück: Antippen in HumanMed meldet `gewaehlt` (dort `sagWeiter`), der Baukasten zeigt den Text. Regeln für solche Seiten: `VERTRAG.md`, „Fremde Seiten“.
+- Zuordnung: `modelle/verweise.json` in HumanMed, erzeugt aus der Lern-App; danach hier `python3 inhalte/bau.py`. Etwa 300 kleine Teile, vor allem Hautstellen, haben noch keinen Text; HumanMed sagt das beim Antippen.
+
+`vorarbeit/` ist ein früherer, abgelöster Versuch derselben Verbindung und wird nicht mehr gebraucht.
 
 ## Veröffentlichung
 Das Repository ist öffentlich. Die App läuft über GitHub Pages direkt aus den Dateien auf `main` („Deploy from a branch“, Ordner `/ (root)`): https://holgerbuick.github.io/baukasten/
