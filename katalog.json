@@ -35,7 +35,6 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/humanmed/#s={paket}/{kennung}",
-   "hinweis": "Suche dort nach „{name}“.",
    "nur": "inhalte/humanmed.json",
    "quelle": "HumanMed"
   }

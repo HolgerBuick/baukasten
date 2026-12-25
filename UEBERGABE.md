@@ -26,7 +26,7 @@ Neuer Baustein: Datei anlegen, Eintrag in `katalog.json`, bei Bedarf in `apps.js
 - Fremde Werkzeuge bindet man über ein Adressmuster ein. MolView und OpenStreetMap waren in der Arbeitsumgebung vom Netz gesperrt.
 - Erklärungen müssen nicht nach HumanMed kopiert werden; sie kommen aus der Lern-App.
 - Alle Ziele in `inhalte/bruecken.json` gibt es in den Datensätzen der Lern-App (geprüft 25.12.2026).
-- `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `vorarbeit/views.json`; vor dem Löschen von `vorarbeit/` ersetzen.
+- `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `modelle/verweise.json` von HumanMed (Ordner daneben).
 - Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
 
 ## HumanMed anschließen (später)
@@ -34,10 +34,9 @@ Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. Plan
 `zeige` laden, `kennt` aus einer Zuordnungsdatei, Antippen meldet `gewaehlt`, eigene Infokarte in der Hülle ausblenden.
 Halbfertige frühere Verknüpfung: `vorarbeit/humanmed/` (Änderungen gegenüber Stand 21ead14, ungetestet; darin auch ein echter Fehler
 behoben: Namen mit j, o oder i am Ende in `build/modelle.mjs`). `vorarbeit/views.json`: ältere Zuordnung Lern-App zu HumanMed.
-Bis dahin zeigt `ansichten/fremd.html` die HumanMed-Seite über ihre Adresse, ohne Rückweg vom Antippen.
-Die veröffentlichte Fassung wertet `#s=datensatz/eintrag` noch nicht aus (geprüft 25.12.2026), sie öffnet immer am Anfang; darum der `hinweis` in `katalog.json`.
-Das Auswerten steht schon in `vorarbeit/humanmed/verknuepfung.patch`; danach den `hinweis` streichen.
-Nach dem Anschluss `vorarbeit/` löschen.
+Schon verbunden, eine Richtung: `ansichten/fremd.html` öffnet HumanMed mit `#s=paket/kennung`; HumanMed springt hin und hebt es hervor
+(seit 25.12.2026, dort Abschnitt „Link von außen“ in `src/app.js`, Zuordnung `modelle/verweise.json`). Es fehlt der Rückweg: Antippen in 3D zeigt den Text.
+`verknuepfung.patch` ist damit übernommen. Nach dem Anschluss `vorarbeit/` löschen.
 
 ## Veröffentlichung
 Das Repository ist öffentlich. Die App läuft über GitHub Pages direkt aus den Dateien auf `main` („Deploy from a branch“, Ordner `/ (root)`): https://holgerbuick.github.io/baukasten/

@@ -83,5 +83,9 @@ G = [('molekuele/harnstoff', 'urinary-system/urea'), ('molekuele/sauerstoff', 'r
 schreibe('bruecken.json', name='Brücken', pakete=[], dinge=[], verbindungen=[v(f'b{n}', *x) for n, x in enumerate(B)] + [v(f'g{n}', a, b, 'dasselbe wie', 'gleich') for n, (a, b) in enumerate(G)])
 
 # ---- Welche Dinge der Lern-App HumanMed zeigen kann (Kennungen sind dort dieselben)
-V = json.load(open('../vorarbeit/views.json'))[0] if os.path.exists('../vorarbeit/views.json') else None
-if V: schreibe('humanmed.json', nur={V['files'][t]: ids for t, ids in V['ids'].items()})
+# Quelle ist die Zuordnung aus dem Repository HumanMed, das dafür neben diesem Ordner liegen muss.
+H = '../../humanmed/modelle/verweise.json'
+if os.path.exists(H):
+    nur = {}
+    for k in sorted(json.load(open(H))): nur.setdefault(k.split('/')[0], []).append(k.split('/')[1])
+    schreibe('humanmed.json', nur=nur)
