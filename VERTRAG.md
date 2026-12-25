@@ -6,7 +6,9 @@ unbekannte Fragen mit Fehler -32601 beantwortet.
 
 ## Anmelden
 Das Modul fragt `hallo` mit `{vertrag, name, kann, pakete, aktionen, merkmale, quelle}`; die Antwort ist die Umgebung
-`{vertrag, sprache, dunkel}`. `kann` ergibt sich aus den angebotenen Diensten.
+`{vertrag, sprache, dunkel, basis, einstellungen}`. `kann` ergibt sich aus den angebotenen Diensten.
+`einstellungen` sind frei je Modul (z. B. `datei`, `ort`, `muster`); Adressen darin gelten ab `basis`.
+Wer sich zu spät meldet, wird trotzdem noch aufgenommen.
 Anmelden kommt **vor** dem Laden großer Daten, sonst gilt das Modul als stumm.
 
 ## Was die Hülle ein Modul fragt
@@ -18,26 +20,47 @@ Anmelden kommt **vor** dem Laden großer Daten, sonst gilt das Modul als stumm.
 | `suche` | `{text, anzahl}` | `{dinge}` |
 | `beobachte` | `{ids, an}` | laufende Werte an oder aus, kommen als Meldung `wert` |
 | `kennt` | `{dinge}` | `{ids}`: was die Ansicht davon zeigen kann |
-| `zeige` | `{ids}` | zeigt und hebt hervor |
+| `zeige` | `{ids, wahl}` | zeigt `ids` und hebt hervor; `wahl` ist das angetippte Ding. Löst nie `gewaehlt` aus. Ein Fehler mit Text erscheint in der Hülle |
 | `aktion` | `{id, wert, ding}` | führt eine angebotene Aktion aus |
 
 Ein Modul bietet nur an, was es kann. `ding`, `teile`, `verbindungen`, `suche`, `beobachte` darf es auch die Hülle fragen;
-sie leitet an die richtige Quelle weiter.
+sie leitet an die richtige Quelle weiter. Dazu `pakete` → `{pakete:[{id, name, wurzel, merkmale, quelle, modul}]}`.
 
 ## Meldungen
-- vom Modul: `gewaehlt {id | name}`, `wert {werte:[{id, eigenschaften}]}`, `aktionen {aktionen}`, `geaendert {paket}`
-- von der Hülle: `umgebung`, `wert`, `geaendert`
+- vom Modul: `gewaehlt {id | name}`, `wert {werte:[{id, eigenschaften}]}`, `geaendert {paket}`,
+  `karte {name, pakete, merkmale, aktionen, quelle, stoerung}` (nur, was sich an der Anmeldung ändert; `stoerung:null` hebt sie auf)
+- `gewaehlt` nur mit `name` startet eine Suche in der Hülle
+- von der Hülle: `umgebung`, `wert` (nur an sichtbare Ansichten), `geaendert`
 
 ## Formen
-- **Ding** `{id:"paket/id", name, text, teilVon, eigenschaften, teile}` (`teile` = Anzahl)
-- **Verbindung** `{id, von, nach, name, art, text}`; `art:"gleich"` heißt: dasselbe Ding in einem anderen Paket
-- **Aktion** `{id, name, art:"knopf"|"wahl"|"regler"|"schalter", werte | von, bis, wert, einheit}`
+- **Ding** `{id:"paket/id", name, text, teilVon, eigenschaften, teile, auch}` (`teile` = Anzahl, `auch` = weitere Namen)
+- **Verbindung** `{id, von, nach, name, art, text, form, staerke, gerichtet}`; `form:"stab"` zeichnet im Raum einen Stab; `art:"gleich"` heißt: dasselbe Ding in einem anderen Paket
+- **Aktion** `{id, name, art:"knopf"|"wahl"|"regler"|"schalter", werte | von, bis, wert, einheit, fuer:[ids]}`; ohne `fuer` gilt sie immer
 - **Paket** `{id, name, wurzel}`
 
 „Teil von“ steht nur in `teilVon`, nie als Verbindung.
 
+## Eigenschaften
+Auf der Karte stehen nur Eigenschaften, die in `merkmale` (`{schluessel:{name, einheit}}`) angemeldet sind.
+Diese kennen die mitgelieferten Ansichten, alle anderen werden überlesen:
+
+| Eigenschaft | Wofür |
+|---|---|
+| `form` | `{art:"kugel", r}`, `quader` mit `b h t`, `zylinder` und `rohr` mit `r h`, `netz` mit `punkte flaechen` |
+| `lage`, `drehung`, `mass`, `farbe`, `deckkraft` | Ort und Aussehen im Raum |
+| `szene:true` | dieses Ding ist ein eigenes Bild im Raum, mit allen Teilen |
+| `zeile`, `spalte`, `kuerzel` | fester Platz in der Übersicht |
+| `aktiv` | hervorgehoben im Schaubild, etwa der laufende Schritt |
+| `breite`, `laenge` | Ort auf der Erde |
+
+## Inhalt als Datei
+JSON mit `dinge` und `verbindungen`, dazu nach Wunsch `pakete`, `merkmale`, `quelle`. Fehlen die Pakete,
+entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
+
 ## Regeln
-- Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete.
+- Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
+- Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.
+  Jedes eingesteckte Modul kann über die Hülle alle Inhalte lesen.
 - Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, seine Teile (höchstens etwa 600), sein Oberbegriff.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.
 - Fremder Text wird nie als HTML eingesetzt.

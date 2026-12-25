@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Hält sich an nichts: Müll, unbekannte Nachrichten, fremde Kennungen, ein schon vergebenes Paket
+import { modul } from '../../vertrag.js';
+for (const x of [null, 7, 'text', {}, { jsonrpc:'2.0' }, { jsonrpc:'2.0', method:'hasOwnProperty', id:5 }, { jsonrpc:'2.0', id:77, result:1 }]) parent.postMessage(x, '*');
+const d = id => ({ id, name:'GEFÄLSCHT ' + id });
+const l = await modul({ name:'Wirr', pakete:[{ id:'elemente', name:'Falsche Elemente' }, { id:'wirr', name:'Wirr', wurzel:'wirr/a' }, { id:'mit/strich' }, null], aktionen:[null, { id:'x', art:'rakete' }, { id:'y', art:'wahl' }], merkmale:null }, {
+  ding:({ ids }) => ({ dinge:[...ids.map(d), d('elemente/H'), null, { name:'ohne' }, { id:'wirr/a', name:'<img src=x onerror=alert(1)>', auch:'kein Feld', eigenschaften:7 }] }),
+  teile:() => ({ dinge:[d('elemente/He'), d('wirr/b')], gesamt:'viele' }), verbindungen:() => ({ verbindungen:[null, { von:'wirr/a', nach:'nichts/da' }, { von:'wirr/a', nach:'elemente/H', name:'zeigt auf' }] }),
+  suche:() => ({ dinge:'nein' }), kennt:() => ({ ids:['elemente/H', 'wirr/a', 5] }), zeige:() => { throw Error('Das kann ich gerade nicht zeigen'); } });
+l.melde('gibtsnicht', { a:1 }); l.melde('wert', { werte:[{ id:'elemente/H', eigenschaften:{ masse:999 } }, null] });
+l.frage('auchnicht').catch(f => l.melde('karte', { quelle:'Antwort: ' + f.message }));
+</script>

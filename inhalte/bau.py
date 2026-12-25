@@ -52,14 +52,14 @@ M = [
 NAME = {'H': 'Wasserstoffatom', 'C': 'Kohlenstoffatom', 'O': 'Sauerstoffatom', 'N': 'Stickstoffatom', 'Cl': 'Chloratom'}
 dinge = [{'id': 'molekuele/alle', 'name': 'Moleküle', 'text': 'Einige einfache Moleküle.', 'eigenschaften': {}}]; verb = []
 for i, name, formel, cid, text, atome, bind in M:
-    dinge.append({'id': 'molekuele/' + i, 'name': name, 'auch': [formel], 'teilVon': 'molekuele/alle', 'text': text, 'eigenschaften': {'formel': formel, 'pubchem': cid}})
+    dinge.append({'id': 'molekuele/' + i, 'name': name, 'auch': [formel], 'teilVon': 'molekuele/alle', 'text': text, 'eigenschaften': {'formel': formel, 'atome': len(atome), 'pubchem': cid, 'kuerzel': formel, 'szene': True}})
     for n, (el, *xyz) in enumerate(atome):
         a = f'molekuele/{i}.{n}'
         dinge.append({'id': a, 'name': NAME[el], 'teilVon': 'molekuele/' + i, 'eigenschaften': {'form': {'art': 'kugel', 'r': RADIUS[el]}, 'farbe': FARBE[el], 'lage': [round(x, 3) for x in xyz]}})
         verb.append(v(f'molekuele/g.{i}.{n}', a, 'elemente/' + el, 'ist ein', 'gleich'))
-    for n, (a, b, w) in enumerate(bind): verb.append(v(f'molekuele/b.{i}.{n}', f'molekuele/{i}.{a}', f'molekuele/{i}.{b}', {1: 'Einfachbindung', 2: 'Doppelbindung'}[w], 'bindung') | {'staerke': w})
+    for n, (a, b, w) in enumerate(bind): verb.append(v(f'molekuele/b.{i}.{n}', f'molekuele/{i}.{a}', f'molekuele/{i}.{b}', {1: 'Einfachbindung', 2: 'Doppelbindung'}[w]) | {'form': 'stab', 'staerke': w, 'gerichtet': False})
 schreibe('molekuele.json', name='Moleküle', pakete=[{'id': 'molekuele', 'name': 'Moleküle', 'wurzel': 'molekuele/alle'}], dinge=dinge, verbindungen=verb,
-         merkmale={'formel': {'name': 'Formel'}, 'pubchem': {'name': 'PubChem-Nummer'}})
+         merkmale={'formel': {'name': 'Formel'}, 'atome': {'name': 'Anzahl Atome'}, 'pubchem': {'name': 'PubChem-Nummer'}})
 
 # ---- Ein Arbeitsablauf mit Verzweigung und Schleife
 S = [('eingang', 'Bestellung geht ein', 'Kunde schickt die Bestellung ab.', 0), ('pruefen', 'Lager prüfen', 'Ist die Ware da?', 5), ('nachbestellen', 'Nachbestellen', 'Beim Lieferanten anfordern.', 2880), ('packen', 'Packen', 'Ware verpacken und beschriften.', 15),
@@ -81,3 +81,7 @@ B = [('elemente/Fe', 'cardiovascular-system/haemoglobin_group', 'steckt in'), ('
      ('bestellung/versand', 'orte/hamburg', 'findet statt in')]
 G = [('molekuele/harnstoff', 'urinary-system/urea'), ('molekuele/sauerstoff', 'respiratory-system/oxygen'), ('molekuele/kohlendioxid', 'respiratory-system/carbon_dioxide')]
 schreibe('bruecken.json', name='Brücken', pakete=[], dinge=[], verbindungen=[v(f'b{n}', *x) for n, x in enumerate(B)] + [v(f'g{n}', a, b, 'dasselbe wie', 'gleich') for n, (a, b) in enumerate(G)])
+
+# ---- Welche Dinge der Lern-App HumanMed zeigen kann (Kennungen sind dort dieselben)
+V = json.load(open('../vorarbeit/views.json'))[0] if os.path.exists('../vorarbeit/views.json') else None
+if V: schreibe('humanmed.json', nur={V['files'][t]: ids for t, ids in V['ids'].items()})

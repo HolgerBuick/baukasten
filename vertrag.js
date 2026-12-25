@@ -27,7 +27,7 @@ export class Leitung {
     }
     const o = this.#offen.get(n.id); if (!o) return;
     this.#offen.delete(n.id); clearTimeout(o.uhr);
-    n.error ? o.nein(Error(n.error.message)) : o.ja(n.result);
+    n.error ? o.nein(Object.assign(Error(n.error.message ?? 'Fehler'), { abgelehnt:true })) : o.ja(n.result ?? {});
   }
 }
 
@@ -38,29 +38,34 @@ const MELDUNGEN = ['umgebung', 'wert', 'geaendert'];
  * Ein Modul anmelden. Steckt die Seite in einer Hülle, spricht es mit ihr.
  * Läuft sie allein, wird mit `allein` ({module, start}) eine kleine Hülle im selben Fenster gebaut:
  * Das Modul merkt keinen Unterschied. Ohne Hülle und ohne `allein` kommt null zurück.
+ * An der zurückgegebenen Leitung steht `umgebung`, darin auch die `einstellungen` für dieses Modul.
  */
 export async function modul(karte, dienste, { allein } = {}) {
+  let leitung;
+  const alle = { ...dienste, umgebung:u => { leitung.umgebung = u; dienste.umgebung?.(u); } };
   const hallo = { vertrag:VERTRAG, ...karte, kann:Object.keys(dienste).filter(d => !MELDUNGEN.includes(d)) };
-  const los = async leitung => {
-    const u = await leitung.frage('hallo', hallo, 5000);
-    dienste.umgebung?.(u);
-    return Object.assign(leitung, { umgebung:u });
-  };
+  const los = async frist => { alle.umgebung(await leitung.frage('hallo', hallo, frist)); return leitung; };
   if (parent !== window) {
-    const leitung = new Leitung(n => parent.postMessage(n, '*'), dienste);
-    addEventListener('message', ev => { if (ev.source === parent) leitung.empfange(ev.data); });
-    try { return await los(leitung); } catch { /* eingebettet, aber nicht in einer Hülle */ }
+    leitung = new Leitung(n => parent.postMessage(n, '*'), alle);
+    const hoere = ev => { if (ev.source === parent) leitung.empfange(ev.data); };
+    addEventListener('message', hoere);
+    try { return await los(8000); }
+    catch (f) { if (f.abgelehnt) throw f; removeEventListener('message', hoere); }   // eingebettet, aber nicht in einer Hülle
   }
   if (!allein) return null;
   const { Huelle } = await import('./kern.js');
   const huelle = new Huelle();
-  let innen;
-  const leitung = new Leitung(n => queueMicrotask(() => innen.leitung.empfange(n)), dienste);
-  innen = huelle.steckeLeitung(n => queueMicrotask(() => leitung.empfange(n)), karte.name);
-  await los(leitung);
+  let innen;   // structuredClone wie beim echten Nachrichtenweg: Beide Seiten sollen nie dasselbe Objekt halten
+  leitung = new Leitung(n => { n = structuredClone(n); queueMicrotask(() => innen.leitung.empfange(n)); }, alle);
+  innen = huelle.steckeLeitung(n => { n = structuredClone(n); queueMicrotask(() => leitung.empfange(n)); }, karte.name, allein.einstellungen);
+  await los(8000);
   leitung.huelle = huelle;
-  await Promise.allSettled((allein.module ?? []).map(m => huelle.stecke(m)));
-  huelle.addEventListener('gewaehlt', ev => innen.zeige([ev.detail.id]).catch(console.error));
-  if (allein.start) huelle.waehle(decodeURIComponent(location.hash.slice(1)) || allein.start);
+  huelle.addEventListener('gewaehlt', async ev => {
+    const t = (await huelle.ansichtenFuer(ev.detail.id))[0];
+    if (t) innen.zeige(t.ids, ev.detail.id).catch(console.error);
+  });
+  const start = decodeURIComponent(location.hash.slice(1)) || allein.start;
+  await Promise.all((allein.module ?? []).map(m => huelle.stecke(typeof m === 'string' ? { adresse:m } : m)));
+  if (start) setTimeout(() => huelle.waehle(start, null, 15000));   // erst wenn das Modul seine Leitung in der Hand hat
   return leitung;
 }

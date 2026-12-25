@@ -12,32 +12,31 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Vertrag, Vermittlung, fünf Inhalte und vier Datenmodule (Datei, Lern-App, unendliche Zahlen, laufender Motor mit Live-Werten).
-**Alles geschrieben, aber noch nie im Browser gelaufen und nicht getestet.** `inhalte/bau.py` lief durch.
-`quellen/lernapp.html` liest die veröffentlichten Datensätze der Lern-App; auch das ist ungeprüft.
+Die erste benutzbare Fassung: Startseite mit sechs Apps (`apps.json`), 15 Bausteine (`katalog.json`), Hülle fürs Handy und für
+breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
+Geprüft mit `node tests/pruefe.mjs` (32 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Neuer Baustein: Datei anlegen, Eintrag in `katalog.json`, bei Bedarf in `apps.json`.
 
 ## Was fehlt
-1. `index.html`: Hülle, zuerst fürs Handy: Suche, Pfad, Umschalten der Ansichten, Karte mit Eigenschaften (auch live), Teilen,
-   Verbindungen und Aktionen; Startseite mit Beispielen; Adresse merkt sich Auswahl.
-2. Module laden: auswählen aus einer Liste, per Adresse, per Datei. Fremde Adressen nur nach Nachfrage und abgeschottet
-   (`sandbox`); über `?module=` in einem Link nur eigene. `quelle.js` nutzt `index.html?module=…`, wenn ein Modul allein geöffnet wird.
-3. `ansichten/`: Raster (z. B. Periodensystem), Raum (3D: Moleküle, Motor), Fluss (Abläufe, Verbindungen), Werte (Verlauf, Tabelle), fremde Seite über Adressmuster (z. B. MolView).
-4. Beispiel-Apps, die Module zusammenstellen: Medizin, Chemie, Motor, Ablauf, alles zusammen.
-5. Tests mit Playwright, auch für Fehler: kaputtes, stummes, falsche Version, unbekannte Nachricht, doppeltes Paket, fremde ids. Dazu Handy-Bilder ansehen.
-6. Installierbar und offline. Danach Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
+- Installierbar und offline. Danach Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
 
 ## Erkenntnisse, die nicht verloren gehen sollen
 - „Abspielen“ braucht keine eigene Fähigkeit; Steuern geht über Aktionen, der Zustand einer Ansicht sind ihre Aktionswerte.
 - Wenige allgemeine Ansichten ersetzen viele spezielle.
 - Fremde Werkzeuge bindet man über ein Adressmuster ein. MolView und OpenStreetMap waren in der Arbeitsumgebung vom Netz gesperrt.
 - Erklärungen müssen nicht nach HumanMed kopiert werden; sie kommen aus der Lern-App.
-- `calcium_signal` in `inhalte/bruecken.json` (falls verwendet): Kennung in `cell-biology` noch nicht nachgeprüft; alle Brücken gegen die Datensätze testen.
+- Alle Ziele in `inhalte/bruecken.json` gibt es in den Datensätzen der Lern-App (geprüft 25.12.2026).
+- `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `vorarbeit/views.json`; vor dem Löschen von `vorarbeit/` ersetzen.
+- Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
 
 ## HumanMed anschließen (später)
 Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. Plan: Vertrag einbauen, `hallo` sofort, Modelle erst beim ersten
 `zeige` laden, `kennt` aus einer Zuordnungsdatei, Antippen meldet `gewaehlt`, eigene Infokarte in der Hülle ausblenden.
 Halbfertige frühere Verknüpfung: `vorarbeit/humanmed/` (Änderungen gegenüber Stand 21ead14, ungetestet; darin auch ein echter Fehler
 behoben: Namen mit j, o oder i am Ende in `build/modelle.mjs`). `vorarbeit/views.json`: ältere Zuordnung Lern-App zu HumanMed.
+Bis dahin zeigt `ansichten/fremd.html` die HumanMed-Seite über ihre Adresse, ohne Rückweg vom Antippen.
+Die veröffentlichte Fassung wertet `#s=datensatz/eintrag` noch nicht aus (geprüft 25.12.2026), sie öffnet immer am Anfang; darum der `hinweis` in `katalog.json`.
+Das Auswerten steht schon in `vorarbeit/humanmed/verknuepfung.patch`; danach den `hinweis` streichen.
 Nach dem Anschluss `vorarbeit/` löschen.
 
 ## Offene Entscheidung für Holger

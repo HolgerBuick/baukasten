@@ -1,0 +1,136 @@
+[
+ {
+  "id": "raum",
+  "name": "Raum",
+  "text": "Zeigt Dinge mit einer Form räumlich.",
+  "art": "ansicht",
+  "adresse": "ansichten/raum.html"
+ },
+ {
+  "id": "raster",
+  "name": "Übersicht",
+  "text": "Zeigt die Teile als Kacheln oder an ihrem festen Platz.",
+  "art": "ansicht",
+  "adresse": "ansichten/raster.html"
+ },
+ {
+  "id": "fluss",
+  "name": "Zusammenhänge",
+  "text": "Zeigt Verbindungen und Abläufe als Schaubild.",
+  "art": "ansicht",
+  "adresse": "ansichten/fluss.html"
+ },
+ {
+  "id": "werte",
+  "name": "Werte",
+  "text": "Zeigt Zahlen im Verlauf und als Tabelle.",
+  "art": "ansicht",
+  "adresse": "ansichten/werte.html"
+ },
+ {
+  "id": "humanmed",
+  "name": "HumanMed",
+  "text": "Zeigt Körperteile im 3D-Modell von HumanMed. Braucht Internet.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/humanmed/#s={paket}/{kennung}",
+   "hinweis": "Suche dort nach „{name}“.",
+   "nur": "inhalte/humanmed.json",
+   "quelle": "HumanMed"
+  }
+ },
+ {
+  "id": "molview",
+  "name": "MolView",
+  "text": "Zeigt Moleküle auf der Seite MolView. Braucht Internet.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://embed.molview.org/v1/?mode=balls&cid={pubchem}",
+   "quelle": "MolView"
+  }
+ },
+ {
+  "id": "karte",
+  "name": "Landkarte",
+  "text": "Zeigt Orte auf OpenStreetMap. Braucht Internet.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}",
+   "quelle": "OpenStreetMap"
+  }
+ },
+ {
+  "id": "elemente",
+  "name": "Elemente",
+  "text": "Alle 118 chemischen Elemente.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/elemente.json"
+  }
+ },
+ {
+  "id": "molekuele",
+  "name": "Moleküle",
+  "text": "Einfache Moleküle mit ihrer räumlichen Form.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/molekuele.json"
+  }
+ },
+ {
+  "id": "lernapp",
+  "name": "Lern-App Medizin",
+  "text": "Körper und Krankheiten aus der Lern-App. Braucht Internet.",
+  "art": "inhalt",
+  "adresse": "quellen/lernapp.html"
+ },
+ {
+  "id": "bruecken",
+  "name": "Brücken",
+  "text": "Verbindet Chemie und Medizin, zum Beispiel Eisen mit dem Blutfarbstoff.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/bruecken.json"
+  }
+ },
+ {
+  "id": "motor",
+  "name": "Motor",
+  "text": "Ein laufender Viertaktmotor zum Bedienen.",
+  "art": "inhalt",
+  "adresse": "quellen/motor.html"
+ },
+ {
+  "id": "bestellung",
+  "name": "Bestellung",
+  "text": "Ein Ablauf, durch den man Schritt für Schritt geht.",
+  "art": "inhalt",
+  "adresse": "quellen/ablauf.html",
+  "einstellungen": {
+   "datei": "inhalte/bestellung.json"
+  }
+ },
+ {
+  "id": "orte",
+  "name": "Städte",
+  "text": "Vier Städte mit ihrer Lage.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/orte.json"
+  }
+ },
+ {
+  "id": "zahlen",
+  "name": "Zahlen",
+  "text": "Eine Milliarde Zahlen und ihre Teiler, auf Nachfrage berechnet.",
+  "art": "inhalt",
+  "adresse": "quellen/zahlen.html"
+ }
+]

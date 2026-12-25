@@ -1,0 +1,73 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Übersicht</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+#feld { display:grid; gap:8px; padding:10px; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); }
+#feld button { position:relative; text-align:left; border:0; border-radius:6px; background:var(--flaeche); padding:10px 10px 10px 16px; min-height:52px; line-height:1.25; font-size:15px; }
+#feld button::before { content:''; position:absolute; inset:0 auto 0 0; width:6px; border-radius:6px 0 0 6px; background:var(--k, var(--linie)); }
+#feld b { display:block; font-weight:600; } #feld small { color:var(--leise); font-size:13px; }
+#feld button.an { box-shadow:0 0 0 2px var(--grund), 0 0 0 5px var(--blau); z-index:1; }
+#feld.platz { gap:2px; padding:8px; grid-template-columns:repeat(var(--spalten), minmax(var(--breit), 1fr)); width:max-content; min-width:100%; }
+#feld.platz button { grid-row:var(--z); grid-column:var(--s); min-height:0; aspect-ratio:1; padding:0; text-align:center; overflow:hidden; border-radius:4px; background:color-mix(in oklab, var(--k, var(--linie)) 34%, var(--grund)); font-size:15px; }
+#feld.platz button::before { inset:auto 0 0 0; width:auto; height:3px; border-radius:0; }
+#feld.platz b { font-size:15px; } #feld.platz small { display:block; font-size:9px; line-height:1; white-space:nowrap; overflow:hidden; color:var(--tinte); }
+#feld.platz.ganz { --breit:0; width:100%; gap:1px; padding:4px; } #feld.platz.ganz b { font-size:clamp(9px, 2.6vw, 17px); } 
+@media (max-width:760px) { #feld.platz.ganz small { display:none; } }
+#legende { display:flex; flex-wrap:wrap; gap:4px 12px; padding:6px 10px 12px; font-size:13px; color:var(--leise); position:sticky; left:0; width:100vw; }
+#legende i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; background:var(--k); }
+#mehr { margin:0 10px 14px; padding:10px 16px; border:0; border-radius:6px; background:var(--blau); color:var(--auf-blau); font-weight:600; }
+</style>
+<div id="feld"></div><div id="legende"></div><button id="mehr" hidden>Mehr laden</button>
+<script type="module">
+// Teile eines Dings als Kacheln. Haben sie „zeile“ und „spalte“, stehen sie an ihrem Platz, etwa im Periodensystem.
+import { ansicht, h, letzte, zeig } from '../ansicht.js';
+const feld = document.getElementById('feld'), legende = document.getElementById('legende'), mehr = document.getElementById('mehr');
+const neu = letzte(), SEITE = 200, platz = d => Number.isInteger(d.eigenschaften.zeile) && Number.isInteger(d.eigenschaften.spalte) && d.eigenschaften.zeile > 0 && d.eigenschaften.spalte > 0 && d.eigenschaften.spalte < 200 && d.eigenschaften.zeile < 1000;
+let ober = null, teile = [], gesamt = 0, an = new Set(), merkmale = {}, faerben = null, moegliche = [], ganz = true;
+function farben() {   // Merkmale mit wenigen verschiedenen Wörtern taugen zum Einfärben
+  moegliche = Object.keys(merkmale).filter(m => { const w = new Set(teile.map(d => d.eigenschaften[m]).filter(x => typeof x === 'string')); return w.size > 1 && w.size <= 12 && w.size < teile.length; });
+  if (!moegliche.includes(faerben)) faerben = moegliche[0] ?? null;
+  return new Map([...new Set(teile.map(d => d.eigenschaften[faerben]).filter(x => faerben && x != null))].map((w, i) => [w, `var(--f${i < 8 ? i + 1 : 0})`]));
+}
+function male() {
+  const f = farben(), p = teile.length > 0 && teile.every(platz);
+  feld.className = p ? 'platz' + (ganz ? ' ganz' : '') : '';
+  if (p) { feld.style.setProperty('--spalten', Math.max(...teile.map(d => d.eigenschaften.spalte))); feld.style.setProperty('--breit', ganz ? '0' : '44px'); }
+  feld.replaceChildren(...teile.map(d => { const e = d.eigenschaften;
+    const b = h('button', { onclick:() => l.melde('gewaehlt', { id:d.id }), title:d.name, ariaLabel:d.name }, h('b', null, p ? zeig(e.kuerzel) ?? d.name.slice(0, 3) : d.name),
+      p ? h('small', null, d.name) : h('small', null, [e.kuerzel !== d.name && zeig(e.kuerzel), d.teile ? `${d.teile} ${d.teile === 1 ? 'Teil' : 'Teile'}` : null].filter(Boolean).join(' · ')));
+    b.dataset.id = d.id; const k = typeof e.farbe === 'string' && !faerben ? e.farbe : f.get(e[faerben]); if (k) b.style.setProperty('--k', k);
+    if (p) { b.style.setProperty('--z', e.zeile); b.style.setProperty('--s', e.spalte); }
+    return b; }));
+  legende.replaceChildren(...[...f].map(([w, k]) => { const x = h('span', null, h('i'), String(w)); x.style.setProperty('--k', k); return x; }));
+  mehr.hidden = teile.length >= gesamt; mehr.textContent = `Mehr laden (${teile.length.toLocaleString('de-DE')} von ${gesamt.toLocaleString('de-DE')})`;
+  l.melde('karte', { aktionen:[...(p ? [{ id:'ganz', name:'Alles auf einen Blick', art:'schalter', wert:ganz }] : []),
+    ...(moegliche.length > 1 ? [{ id:'farbe', name:'Farbe nach', art:'wahl', wert:faerben, werte:moegliche.map(m => ({ wert:m, name:merkmale[m].name })) }] : [])] });
+  hebe();
+}
+function hebe() { let erstes; for (const b of feld.children) { const x = an.has(b.dataset.id); b.classList.toggle('an', x); if (x) erstes ??= b; } erstes?.scrollIntoView({ block:'center', inline:'center' }); }
+async function lade(von, gilt) { const r = await l.frage('teile', { ids:[von.id], ab:teile.length, anzahl:SEITE }); if (!gilt()) return; teile.push(...r.dinge); gesamt = r.dinge.length ? r.gesamt : teile.length; }
+mehr.onclick = async () => { const g = neu(); mehr.disabled = true; try { await lade(ober, g); } finally { mehr.disabled = false; } if (g()) male(); };
+async function zeige({ ids }) {
+  const gilt = neu(), [d] = (await l.frage('ding', { ids:[ids[0]] })).dinge; if (!d) throw Error('Dieses Ding gibt es nicht');
+  let o = d; if (!d.teile) { [o] = d.teilVon ? (await l.frage('ding', { ids:[d.teilVon] })).dinge : []; o ??= d; }
+  if (!gilt()) return;
+  an = new Set(ids);
+  if (ober?.id !== o.id) {
+    const p = (await l.frage('pakete')).pakete.find(p => p.id === o.id.split('/')[0]);
+    if (!gilt()) return;
+    ober = o; teile = []; gesamt = 0; merkmale = p?.merkmale ?? {}; await lade(o, gilt); if (!gilt()) return;
+    scrollTo(0, 0); male();
+  } else hebe();
+  if (!d.teile && !teile.some(t => t.id === d.id)) { teile.unshift(d); male(); }   // steht auf einer späteren Seite
+}
+const l = await ansicht({ name:'Übersicht' }, {
+  kennt:async ({ dinge }) => {   // einzelne Dinge, nie die Sammlung aller Unterteile
+    if (dinge.length > 1) return { ids:[] }; const d = dinge[0];
+    if (d.teile === undefined) d.teile = (await l.frage('teile', { ids:[d.id], anzahl:1 })).gesamt;
+    return { ids:d.teile || d.teilVon ? [d.id] : [] };
+  },
+  zeige,
+  geaendert:() => { ober = null; },
+  aktion:({ id, wert }) => { if (id === 'ganz') ganz = !!wert; else if (id === 'farbe') faerben = wert; else throw Error('kenne ich nicht'); male(); },
+}, { module:[{ adresse:'../quellen/datei.html?datei=../inhalte/elemente.json' }], start:'elemente/alle' });
+</script>

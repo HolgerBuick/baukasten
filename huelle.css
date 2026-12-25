@@ -1,0 +1,57 @@
+h1, h2, h3, p { margin:0; } a { color:inherit; }
+svg { width:24px; height:24px; fill:currentColor; display:block; }
+.rund { position:relative; flex:none; display:grid; place-content:center; width:44px; height:44px; border:0; border-radius:6px; background:none; }
+.rund i { position:absolute; right:5px; top:5px; width:11px; height:11px; border-radius:50%; background:var(--rot); border:2px solid var(--grund); }
+input[type=search], input[type=url] { width:100%; height:44px; border:0; border-radius:6px; background:var(--flaeche); padding:0 14px; font-size:16px; }
+.knopf { min-height:44px; padding:8px 16px; border:0; border-radius:6px; background:var(--flaeche); font-weight:600; } .knopf.haupt { background:var(--blau); color:var(--auf-blau); }
+
+/* Startseite */
+#start { max-width:980px; margin:0 auto; padding:28px 16px 48px; }
+#start h1 { font-size:36px; line-height:1.1; letter-spacing:-.02em; } #start > p { color:var(--leise); margin:8px 0 34px; max-width:34em; }
+#start ul { list-style:none; margin:0; padding:0; display:grid; gap:30px 18px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+/* Jede App ist ein Baustein: Noppen oben, Farbe je App */
+.stein { position:relative; display:block; height:100%; border-radius:5px; padding:18px 18px 20px; background:var(--s); color:#fff; text-decoration:none; }
+.stein::before { content:''; position:absolute; left:20px; right:20px; bottom:100%; height:11px; background:linear-gradient(90deg, transparent 20%, color-mix(in oklab, var(--s), #000 14%) 20% 80%, transparent 80%) 0 0 / 64px 100% round; }
+.stein h2 { font-size:22px; line-height:1.2; } .stein p { margin-top:6px; line-height:1.4; }
+.stein.hell { color:#191c24; }
+
+/* App */
+#app { height:100dvh; display:grid; grid-template:auto auto minmax(0, 47%) minmax(0, 1fr) / minmax(0, 1fr); position:relative; }
+#app.ohne { grid-template-rows:auto auto 0 minmax(0, 1fr); } #app.gross { grid-template-rows:auto auto minmax(0, 1fr) 0; }
+header { display:flex; gap:4px; padding:6px; } 
+#pfad { display:flex; overflow-x:auto; scrollbar-width:none; padding:0 10px 4px; font-size:14px; white-space:nowrap; color:var(--leise); }
+#pfad button { border:0; background:none; padding:6px 4px; flex:none; color:inherit; } #pfad button:last-child { color:var(--tinte); font-weight:600; } #pfad button + button::before { content:'›'; content:'›' / ''; margin-right:7px; color:var(--leise); font-weight:400; }
+#sicht { grid-area:3 / 1; display:flex; flex-direction:column; border-block:1px solid var(--linie); }
+#reiter { display:flex; overflow-x:auto; scrollbar-width:none; flex:none; background:var(--flaeche); padding:0 4px; }
+#reiter button { flex:none; border:0; background:none; min-height:42px; padding:0 12px; font-size:15px; color:var(--leise); border-bottom:3px solid transparent; } #reiter button[aria-pressed=true] { color:var(--tinte); font-weight:600; border-color:var(--blau); }
+#reiter .weit { margin-left:auto; position:sticky; right:-4px; background:var(--flaeche); color:var(--tinte); } #reiter .weit svg { width:20px; height:20px; }
+#buehne { flex:1; min-height:0; position:relative; } #buehne iframe { position:absolute; inset:0; width:100%; height:100%; border:0; } 
+#meldung { position:absolute; inset:0; z-index:1; display:grid; place-content:center; padding:20px; text-align:center; color:var(--leise); background:var(--grund); }
+#fuss { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; padding:0 10px; font-size:14px; } #wie { color:var(--leise); padding:5px 0; flex:1 1 auto; min-width:150px; line-height:1.3; } #wie:empty, #griffe:empty { display:none; }
+.griffe, #griffe { display:flex; gap:8px 14px; align-items:center; } #griffe { white-space:nowrap; margin-left:auto; flex:none; max-width:100%; overflow-x:auto; scrollbar-width:none; } .griffe { flex-wrap:wrap; }
+#griffe .knopf { min-height:36px; padding:4px 12px; margin:4px 0; font-weight:500; }
+label.griff { display:flex; align-items:center; gap:8px; min-height:44px; } label.griff select { height:36px; border:1px solid var(--linie); border-radius:6px; background:var(--grund); } label.griff.regler { flex:1 1 100%; flex-wrap:wrap; column-gap:12px; } .regler input { flex:1 1 160px; height:36px; accent-color:var(--blau); } .regler output { font-weight:600; font-variant-numeric:tabular-nums; }
+.griff input[type=checkbox] { appearance:none; width:44px; height:26px; flex:none; margin:0; border-radius:13px; background:var(--f0); position:relative; transition:background .15s; } .griff input[type=checkbox]::before { content:''; position:absolute; inset:3px auto 3px 3px; width:20px; border-radius:50%; background:#fff; transition:translate .15s; } .griff input[type=checkbox]:checked { background:var(--blau); } .griff input[type=checkbox]:checked::before { translate:18px; }
+
+#karte { grid-area:4 / 1; overflow-y:auto; padding:14px 16px 40px; } #app.gross #karte { display:none; }
+#karte h1 { font-size:26px; line-height:1.2; letter-spacing:-.01em; } #karte .auch { color:var(--leise); } #karte > * + * { margin-top:14px; } #karte .auch, #karte h1 + p { margin-top:4px; } #karte p { max-width:40em; }
+#karte h2 { font-size:15px; margin-bottom:6px; } #karte h2 span { font-weight:400; color:var(--leise); }
+dl { margin:0; display:grid; grid-template-columns:auto 1fr; } dt, dd { padding:6px 0; border-bottom:1px solid var(--linie); margin:0; } dt { color:var(--leise); padding-right:20px; } dd { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; } .chips button { min-height:40px; border:0; border-radius:6px; background:var(--flaeche); padding:6px 12px; text-align:left; line-height:1.2; font-size:15px; } .chips button.mehr { background:none; color:var(--blau); font-weight:600; }
+.quelle { font-size:13px; color:var(--leise); }
+.bind { display:grid; gap:4px; margin-bottom:12px; } .bind small { font-size:14px; color:var(--leise); }
+
+#treffer { position:absolute; z-index:5; top:54px; left:6px; right:6px; max-height:calc(100dvh - 70px); overflow-y:auto; background:var(--grund); border-radius:6px; box-shadow:0 0 0 1px var(--linie), 0 12px 34px #0004; }
+#treffer button { display:block; width:100%; border:0; border-bottom:1px solid var(--linie); background:none; text-align:left; padding:10px 14px; line-height:1.3; } #treffer small { display:block; color:var(--leise); font-size:13px; } #treffer p { padding:16px; color:var(--leise); }
+
+dialog { border:0; padding:0; background:var(--grund); color:var(--tinte); width:min(560px, 100%); max-width:none; max-height:88dvh; margin:auto auto 0; border-radius:12px 12px 0 0; } dialog::backdrop { background:#0008; }
+dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; background:var(--grund); display:flex; align-items:center; justify-content:space-between; padding-block:8px; } dialog h2 { font-size:22px; } dialog h3 { font-size:16px; margin:22px 0 6px; } dialog ul { list-style:none; margin:0; } dialog li { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--linie); } dialog li > div { flex:1; line-height:1.35; } dialog li small { display:block; color:var(--leise); font-size:14px; } dialog li small.schlecht { color:var(--rot); }
+dialog form { display:flex; gap:8px; } .unten { padding-block:18px 28px; display:flex; flex-wrap:wrap; gap:10px; } .frage { margin:14px 18px 0; padding:14px; border-radius:6px; background:var(--flaeche); } .frage div { display:flex; gap:10px; margin-top:12px; } .frage .knopf:not(.haupt) { background:var(--grund); }
+#toast { position:fixed; z-index:20; left:12px; right:12px; bottom:16px; margin:auto; width:fit-content; max-width:calc(100% - 24px); padding:11px 16px; border-radius:6px; background:var(--tinte); color:var(--grund); }
+
+@media (min-width:860px) {
+  #app, #app.ohne, #app.gross { grid-template:auto auto minmax(0, 1fr) / 400px minmax(0, 1fr); } #app.gross { grid-template-columns:0 minmax(0, 1fr); }
+  header, #pfad { grid-column:1 / -1; } header { max-width:760px; } #sicht { grid-area:3 / 2; border-width:1px 0 0 1px; border-style:solid; border-color:var(--linie); } #karte { grid-area:3 / 1; border-top:1px solid var(--linie); }
+  #app.ohne { grid-template-columns:minmax(0, 1fr) 0; } #treffer { right:auto; width:700px; left:54px; } dialog { margin:auto; border-radius:12px; }
+}
+#lager form .knopf, #lager form button { white-space:nowrap; flex:none; }

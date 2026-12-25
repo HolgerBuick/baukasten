@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Eine Quelle, die alles nutzt, was die anderen nicht brauchen: eigene Körper, Aktionen nur für ein Ding, jede Art Bedienung
+import { Vorrat, quelle } from '../../quelle.js';
+const v = new Vorrat(); let farbe = 'rot';
+v.fuege({ dinge:[{ id:'probe/a', name:'Probestück', text:'Ein Körper aus einzelnen Punkten.', eigenschaften:{ szene:true, geheim:5 } },
+  { id:'probe/b', name:'Pyramide', teilVon:'probe/a', eigenschaften:{ form:{ art:'netz', punkte:[[0,0,0],[2,0,0],[1,0,2],[1,2,1]], flaechen:[[0,1,2],[0,3,1],[1,3,2],[2,3,0]] }, farbe:'#c33', farbname:farbe } },
+  { id:'probe/c', name:'Allein', teilVon:'probe/a' }], verbindungen:[{ von:'probe/b', nach:'probe/c', name:'neben', gerichtet:false }] });
+const aktionen = () => [{ id:'nur', name:'Nur Pyramide', art:'knopf', fuer:['probe/b'] }, { id:'farbe', name:'Farbe', art:'wahl', werte:['rot', { wert:'blau', name:'Blau' }], wert:farbe }];
+const l = await quelle({ name:'Probe', pakete:[{ id:'probe', name:'Probe', wurzel:'probe/a' }], merkmale:{ farbname:{ name:'Farbname' } }, aktionen:aktionen() }, { ...v.dienste(), beobachte:() => {},
+  aktion:({ id, wert }) => { if (id === 'nur') throw Error('Klemmt'); farbe = wert; l.melde('karte', { aktionen:aktionen() }); v.dinge.get('probe/b').eigenschaften.farbname = wert; l.melde('wert', { werte:[{ id:'probe/b', eigenschaften:{ farbname:wert } }] }); } });
+</script>

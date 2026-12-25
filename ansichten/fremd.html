@@ -1,0 +1,38 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fremdes Werkzeug</title>
+<link rel="stylesheet" href="../stil.css">
+<style>body { display:flex; flex-direction:column; } iframe { flex:1; width:100%; border:0; background:#fff; } p { margin:0; padding:7px 12px; font-size:13px; color:var(--leise); } a { color:var(--blau); }</style>
+<p id="fuss" hidden></p>
+<script type="module">
+// Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie vom Baukasten weiß.
+// Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name})
+import { ansicht, h } from '../ansicht.js';
+let nur = null, bereit = Promise.resolve(), rahmen, zuletzt;
+const fuss = document.getElementById('fuss'), hinweis = h('span');
+function adresse(d) {
+  const [paket, ...k] = d.id.split('/'), kennung = k.join('/'), werte = { ...d.eigenschaften, kennung, paket, name:d.name };
+  if (nur && !nur[paket]?.includes(kennung)) return null;
+  let da = true, eigenes = false;
+  const a = String(l.umgebung.einstellungen.muster ?? '').replace(/\{(\w+)(?:([+-])([\d.]+))?\}/g, (_, n, z, um) => {
+    const w = Object.hasOwn(werte, n) ? werte[n] : null; eigenes ||= n !== 'paket';
+    if (w == null || typeof w === 'object' || z && typeof w !== 'number') { da = false; return ''; }
+    return encodeURIComponent(z ? +(w + (z === '+' ? 1 : -1) * um).toFixed(6) : w);
+  });
+  if (!da || !eigenes) return null;
+  try { return new URL(a).protocol === 'https:' ? a : null; } catch { return null; }
+}
+const l = await ansicht({ name:'Fremdes Werkzeug' }, {
+  umgebung:u => {
+    const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
+    if (e.nur && !nur) bereit = fetch(new URL(e.nur, u.basis)).then(r => r.json()).then(j => nur = j.nur, () => nur = {});
+  },
+  kennt:async ({ dinge }) => { await bereit; const d = dinge.find(adresse); return { ids:d ? [d.id] : [] }; },
+  zeige:async ({ ids }) => {
+    await bereit; const [d] = (await l.frage('ding', { ids })).dinge, a = d && adresse(d); if (!a) throw Error('Dazu gibt es hier nichts');
+    document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d.name); if (a === zuletzt) return; zuletzt = a;
+    // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
+    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    rahmen?.remove(); fuss.before(rahmen = r);
+  },
+}, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },
+  module:[{ adresse:'../quellen/datei.html?datei=../inhalte/orte.json' }], start:'orte/hamburg' });
+</script>

@@ -1,0 +1,103 @@
+// Prüft die App im Browser: node tests/pruefe.mjs [Suchwort]. Jede Prüfung läuft in einem eigenen Browserfenster, mehrere zugleich.
+import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { starte } from './server.mjs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const EIGEN = 'http://localhost:8811/', FREMD = 'http://localhost:8812/', server = [await starte(8811), await starte(8812)];
+const browser = await chromium.launch({ args:['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), pruefungen = [];
+const pruefe = (name, tu, erlaubt) => pruefungen.push({ name, tu, erlaubt });
+const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', de:{ file:'de/cell-biology.json', label:'Zelle' } }] },
+  'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
+  'de/cell-biology.json':{ meta:{ label:'Zelle' }, nodes:[{ id:'cell', name:'Zelle', parent:null }], edges:[] } };
+
+const offen = p => p.locator('#karte h1');
+const heisst = (p, n) => p.waitForFunction(n => document.querySelector('#karte h1')?.textContent === n, n);
+const reiter = (p, n) => p.locator('#reiter').getByRole('button', { name:n, exact:true });
+const aktiv = (p, n) => p.locator('#reiter [aria-pressed=true]').getByText(n, { exact:true }).waitFor();
+const sicht = p => p.frameLocator('#buehne iframe:not([hidden])');
+const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
+async function vonAdresse(p, url) { const l = await lager(p); await l.locator('input[type=url]').fill(url); await l.getByRole('button', { name:'Prüfen' }).click(); return l; }
+const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+// ---------- Fünf Fachgebiete ----------
+pruefe('Startseite zeigt die Apps, Tippen öffnet eine', async p => { await p.goto(EIGEN); await p.locator('.stein').first().waitFor(); assert.equal(await p.locator('.stein').count(), 6); assert(await frei(p)); await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); });
+pruefe('Chemie: Element antippen, Molekül sehen, zurück', async p => {
+  await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
+  await aktiv(p, 'Übersicht'); await p.locator('#karte').getByRole('button', { name:/\(Wasser\)/ }).click(); await heisst(p, 'Sauerstoffatom');
+  await p.locator('#pfad').getByRole('button', { name:'Wasser', exact:true }).click(); await heisst(p, 'Wasser'); await reiter(p, 'Raum').waitFor();
+  await p.goBack(); await heisst(p, 'Sauerstoffatom'); await p.goBack(); await heisst(p, 'Sauerstoff'); assert(await frei(p)); });
+pruefe('Motor: Werte laufen, Regler und Schalter wirken', async p => {
+  await p.goto(EIGEN + '?app=motor'); await aktiv(p, 'Raum'); await p.locator('#karte input[type=range]').fill('3000');
+  await p.waitForFunction(() => [...document.querySelectorAll('#karte dd')].some(d => d.textContent.startsWith('3.000'))); await reiter(p, 'Werte').click(); await sicht(p).getByText('Drehzahl').first().waitFor();
+  await p.getByText('Motor läuft').click(); await p.waitForFunction(() => !document.querySelector('#karte input[type=checkbox]').checked); });
+pruefe('Ablauf: Weiter bewegt die Marke', async p => { await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); const dd = p.locator('#karte dd').first(), vor = await dd.textContent(); await p.getByRole('button', { name:'Weiter' }).click(); await p.waitForFunction(v => document.querySelector('#karte dd').textContent !== v, vor); });
+pruefe('Medizin: HumanMed bekommt die Kennung, sonst springt eine andere Ansicht ein', async p => {
+  await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await p.waitForTimeout(500);
+  const u = p.frames().map(f => f.url()).find(u => u.includes('/humanmed/')); assert(u?.endsWith('#s=skeletal-system/femur'), u); });
+pruefe('Alles zusammen: Brücke von der Chemie zur Medizin', async p => { await p.goto(EIGEN + '?app=alles#elemente/Ca'); await p.locator('#karte').getByRole('button', { name:'Hydroxylapatit' }).click(); await heisst(p, 'Hydroxylapatit'); await p.locator('#karte').getByRole('button', { name:'Calcium' }).click(); await heisst(p, 'Calcium'); });
+pruefe('Fremdes Werkzeug: Landkarte bekommt den Ort', async p => { await p.goto(EIGEN + '?app=alles#orte/hamburg'); await aktiv(p, 'Landkarte'); await p.waitForFunction(() => true); await p.waitForTimeout(600); assert(p.frames().some(f => /openstreetmap.*marker=53\.\d+%2C(9|10)/.test(f.url())), p.frames().map(f => f.url()).join('\n')); });
+pruefe('Sehr großer Inhalt: Zahlen', async p => { await p.goto(EIGEN + '?app=alles#zahlen/999999937'); await heisst(p, '999999937').catch(async () => assert.fail(await offen(p).textContent())); });
+
+// ---------- Oberfläche ----------
+pruefe('Suche über alle Quellen, Eingabetaste nimmt den ersten Treffer', async p => { await p.goto(EIGEN + '?app=alles#alles'); await p.locator('#suche').fill('eisen'); await p.locator('#treffer button').first().waitFor(); await p.waitForTimeout(400); await p.locator('#suche').press('Enter'); await heisst(p, 'Eisen'); await p.locator('#suche').fill('sauerstoffatom'); await p.locator('#treffer').getByText('Sauerstoffatom (Wasser)').waitFor();
+  await p.locator('#suche').fill('gibtesnichtxyz'); await p.getByText('Nichts gefunden.').waitFor(); });
+pruefe('Ansicht groß und wieder klein', async p => { await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await p.getByRole('button', { name:'Ansicht groß' }).click(); assert(!await p.locator('#karte').isVisible()); await p.getByRole('button', { name:'Karte wieder zeigen' }).click(); assert(await p.locator('#karte').isVisible()); });
+pruefe('Selbst gewählte Ansicht bleibt', async p => { await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Raum'); await reiter(p, 'Werte').click(); await p.locator('#suche').fill('methan'); await p.locator('#treffer button').first().click(); await heisst(p, 'Methan'); await aktiv(p, 'Werte'); });
+pruefe('Unbekannte Adresse wird freundlich beantwortet', async p => { await p.goto(EIGEN + '?app=ablauf#bestellung/nix'); await p.locator('#toast').getByText('Das gibt es hier nicht').waitFor({ timeout:20000 }); await heisst(p, 'Ablauf'); });
+
+pruefe('Dunkel und wieder hell, Ansichten machen mit', async p => { await p.emulateMedia({ colorScheme:'dark' }); await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); const art = () => sicht(p).locator('html').getAttribute('data-theme'); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); assert.equal(await art(), 'dark');
+  await p.emulateMedia({ colorScheme:'light' }); await p.waitForTimeout(300); assert.equal(await art(), 'light'); });
+
+// ---------- Bausteine laden ----------
+pruefe('Entfernen und Einstecken, wird gemerkt und lässt sich zurücksetzen', async p => {
+  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await l.getByRole('button', { name:'Elemente entfernen' }).click(); await l.getByRole('button', { name:'Städte einstecken' }).click(); await l.getByRole('button', { name:'Schließen' }).click();
+  await heisst(p, 'Chemie'); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor(); await p.goto(EIGEN + '?app=chemie#alles'); await p.reload(); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor();
+  l = await lager(p); await l.getByRole('button', { name:'Alles wie am Anfang' }).click(); await p.locator('#karte').getByRole('button', { name:'Periodensystem' }).first().waitFor(); });
+pruefe('Fremde Adresse nur nach Rückfrage, dann abgeschottet', async p => {
+  await p.goto(EIGEN + '?app=eigen'); const u = FREMD + 'tests/module/probe.html'; await p.locator('#lager input[type=url]').fill(u); await p.locator('#lager').getByRole('button', { name:'Prüfen' }).click(); await p.getByText('Baustein von localhost:8812 laden?').waitFor(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
+  await p.getByRole('button', { name:'Nicht laden' }).click(); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
+  await p.locator('#lager input[type=url]').fill(u); await p.locator('#lager').getByRole('button', { name:'Prüfen' }).click(); await p.locator('#lager').getByRole('button', { name:'Laden', exact:true }).click(); await p.locator('#lager').getByText('fremd, abgeschottet').waitFor();
+  assert(!(await p.locator(`iframe[src="${u}"]`).getAttribute('sandbox')).includes('top-navigation')); });
+pruefe('Ein Link lädt nur eigene Bausteine', async p => { await p.goto(EIGEN + '?module=' + encodeURIComponent(FREMD + 'tests/module/probe.html')); await p.locator('#toast').getByText('nur eigene').waitFor(); await p.waitForTimeout(500); assert(!p.frames().some(f => f.url().startsWith(FREMD)));
+  await p.goto(EIGEN + '?module=' + encodeURIComponent('javascript:alert(1)')); await p.locator('#toast').getByText('nur eigene').waitFor(); });
+pruefe('Quelle allein geöffnet zeigt sich in der Hülle; eigene Körper, Aktion nur für ein Ding, Auswahl', async p => {
+  await p.goto(EIGEN + 'tests/module/probe.html'); await heisst(p, 'Probestück'); await aktiv(p, 'Raum'); assert.equal(await p.getByRole('button', { name:'Nur Pyramide' }).count(), 0); assert.equal(await p.locator('#karte dt').count(), 0);
+  await p.locator('#karte').getByRole('button', { name:'Pyramide' }).click(); await heisst(p, 'Pyramide'); await p.getByRole('button', { name:'Nur Pyramide' }).click(); await p.locator('#toast').getByText('Klemmt').waitFor();
+  await p.locator('#karte select').selectOption('Blau'); await p.locator('#karte dd').getByText('blau').waitFor(); });
+pruefe('Dateien: JSON ohne Paketangabe, HTML-Baustein, Unsinn', async p => {
+  await p.goto(EIGEN + '?app=eigen'); const datei = (name, t) => p.locator('#lager input[type=file]').setInputFiles({ name, mimeType:'text/plain', buffer:Buffer.from(t) });
+  await datei('a.json', '{kaputt'); await p.locator('#toast').getByText('kein gültiges JSON').waitFor(); await datei('b.json', '{"x":1}'); await p.locator('#toast').getByText('keine Dinge').waitFor();
+  await datei('c.json', JSON.stringify({ name:'Obst', dinge:[{ id:'obst/alle', name:'Obst' }, { id:'obst/apfel', name:'Apfel', teilVon:'obst/alle' }] }));
+  await datei('uhr.html', `<!doctype html><script type="module">import { modul } from '${EIGEN}vertrag.js'; await modul({ name:'Uhr' }, { kennt:({ dinge }) => ({ ids:dinge.map(d => d.id) }), zeige:() => { document.body.textContent = 'Uhr läuft'; } });</script>`);
+  await p.locator('#lager').getByText('Ansicht · fremd, abgeschottet').waitFor(); await p.locator('#lager').getByRole('button', { name:'Schließen' }).click(); await p.locator('#karte').getByRole('button', { name:'Obst' }).click(); await heisst(p, 'Obst'); await reiter(p, 'uhr').click(); await sicht(p).getByText('Uhr läuft').waitFor(); });
+
+// ---------- Störungen ----------
+pruefe('Kaputt, falsche Version: Rest läuft weiter, Lager sagt warum', async p => {
+  await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await vonAdresse(p, EIGEN + 'tests/module/version.html'); await l.getByText('Spricht Vertrag 99').waitFor();
+  await l.locator('input[type=url]').fill(EIGEN + 'tests/module/kaputt.html'); await l.getByRole('button', { name:'Prüfen' }).click(); await l.getByText('Meldet sich nicht').waitFor({ timeout:15000 }); await l.getByRole('button', { name:'Schließen' }).click();
+  await sicht(p).getByRole('button', { name:/Helium/ }).click(); await heisst(p, 'Helium'); assert(await p.locator('#bausteine i').isVisible()); }, /absichtlich kaputt/);
+pruefe('Wirres Modul: Müll, fremde Kennungen, doppeltes Paket, HTML im Namen', async p => {
+  p.on('dialog', () => assert.fail('Fremdes HTML wurde ausgeführt')); await p.goto(EIGEN + '?app=chemie#elemente/H'); await heisst(p, 'Wasserstoff'); const l = await vonAdresse(p, EIGEN + 'tests/module/wirr.html'); await l.getByText('gibt es schon von einem anderen Baustein').waitFor(); await l.getByRole('button', { name:'Schließen' }).click();
+  await p.waitForTimeout(600); await heisst(p, 'Wasserstoff'); assert(!(await p.locator('#karte').textContent()).includes('999')); await p.evaluate(() => location.hash = '#wirr/a'); await heisst(p, '<img src=x onerror=alert(1)>'); await reiter(p, 'Wirr').click(); await p.getByText('Das kann ich gerade nicht zeigen').first().waitFor();
+  assert(!(await p.locator('#karte').textContent()).includes('GEFÄLSCHT elemente')); assert((await p.locator('#karte').textContent()).includes('Wasserstoff')); });
+pruefe('Vermittlung: spätes Modul, Nachrücken bei doppeltem Paket, Fähigkeit fehlt', async p => {
+  await p.goto(EIGEN + 'tests/leer.html'); const r = await p.evaluate(async () => { const { Huelle } = await import('/kern.js'), h = new Huelle(), aus = {};
+    const s = await h.stecke({ adresse:'module/spaet.html' }, null, 600); aus.vorher = s.fehler; await new Promise(j => setTimeout(j, 1500)); aus.nachher = [s.fehler, h.pakete().map(p => p.id)];
+    const a = await h.stecke({ adresse:'module/probe.html' }), b = await h.stecke({ adresse:'module/probe.html' }); aus.doppelt = [a.pakete.length, b.pakete.length, b.doppelt.length]; h.ziehe(a); aus.danach = [b.pakete.length, (await h.dinge(['probe/b']))[0]?.name];
+    aus.kannNicht = await b.leitung.frage('fliegen').catch(f => f.message); aus.wer = [await h.waehle('probe/b'), await h.waehle('nix/da')]; return aus; });
+  assert.deepEqual(r, { vorher:'meldet sich nicht', nachher:[undefined, ['spaet']], doppelt:[1, 0, 1], danach:[1, 'Pyramide'], kannNicht:'„fliegen“ kann ich nicht', wer:[true, false] }); });
+pruefe('Kein Netz: Lern-App meldet Störung, der Rest geht', async p => { await p.route(/colab-knowledge-graph/, r => r.abort()); await p.goto(EIGEN + '?app=alles#elemente/Fe'); await heisst(p, 'Eisen'); await p.locator('#bausteine i').waitFor(); }, /Failed to load|ERR_FAILED/);
+for (const [a, was] of Object.entries({ raster:'Fe', raum:null, fluss:'Lager prüfen', werte:'Drehzahl', fremd:null })) pruefe(`Ansicht allein: ${a}`, async p => {
+  await p.goto(EIGEN + `ansichten/${a}.html`); if (was) await p.getByText(was, { exact:true }).first().waitFor(); else if (a === 'fremd') await p.locator('iframe[src*="openstreetmap"]').waitFor();
+  else { await p.waitForTimeout(1500); const b = await p.locator('canvas').screenshot(); assert(b.length > 6000, 'Bild leer: ' + b.length); }
+  assert(await frei(p)); });
+for (const q of ['motor', 'zahlen', 'ablauf.html?datei=../inhalte/bestellung.json', 'datei.html?datei=../inhalte/elemente.json', 'lernapp']) pruefe(`Quelle allein: ${q}`, async p => { await p.goto(EIGEN + 'quellen/' + (q.includes('.') ? q : q + '.html')); await p.locator(q === 'lernapp' ? '#karte .chips button' : '#sicht').first().waitFor(); });
+
+// ---------- Ausführen ----------
+const wahl = pruefungen.filter(x => !process.argv[2] || x.name.includes(process.argv[2])); let schlecht = 0; const schlange = [...wahl];
+await Promise.all(Array.from({ length:5 }, async () => { for (let x; x = schlange.shift();) {
+  const k = await browser.newContext({ viewport:{ width:390, height:800 }, isMobile:true, hasTouch:true, locale:'de-DE' }), p = await k.newPage(), fehler = []; p.setDefaultTimeout(8000);
+  p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => m.type() === 'error' && fehler.push(m.text()));
+  await k.route(/^https:/, r => { const n = r.request().url().split('/datasets/')[1]; return LERN[n] ? r.fulfill({ json:LERN[n], headers:{ 'access-control-allow-origin':'*' } }) : r.fulfill({ contentType:'text/html', body:'Fremde Seite' }); });
+  const t = Date.now(); try { await x.tu(p); const f = fehler.filter(f => !x.erlaubt?.test(f)); assert.deepEqual(f, [], 'Fehler im Browser'); console.log('gut     ', x.name, `${Date.now() - t} ms`); }
+  catch (f) { schlecht++; console.log('SCHLECHT', x.name, '\n   ', String(f.message).slice(0, 700), fehler.join('\n    ')); }
+  await k.close(); } }));
+await browser.close(); server.forEach(s => s.close()); console.log(schlecht ? `${schlecht} von ${wahl.length} schlecht` : `Alle ${wahl.length} gut`); process.exit(schlecht ? 1 : 0);

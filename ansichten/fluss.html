@@ -1,0 +1,116 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Zusammenhänge</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+#blatt { position:relative; margin:0 auto; } svg { position:absolute; inset:0; overflow:visible; }
+path { fill:none; stroke:var(--f0); stroke-width:1.8; } marker path { fill:var(--f0); stroke:none; }
+#blatt button { position:absolute; display:grid; place-content:center; padding:4px 8px; border:0; border-radius:6px; background:var(--flaeche); box-shadow:inset 0 0 0 1.5px var(--linie); font-size:14px; line-height:1.2; text-align:center; overflow:hidden; transition:background .25s; }
+#blatt button.aktiv { background:var(--gelb); color:#191c24; box-shadow:none; }
+#blatt button.an { box-shadow:0 0 0 3px var(--blau); font-weight:600; }
+#blatt span { position:absolute; transform:translate(-50%, -50%); font-size:12px; line-height:1.15; color:var(--leise); background:var(--grund); padding:0 3px; white-space:nowrap; max-width:130px; overflow:hidden; text-overflow:ellipsis; }
+#hinweis { text-align:center; font-size:13px; color:var(--leise); padding:0 12px 12px; margin:0; }
+</style>
+<div id="blatt"></div><p id="hinweis"></p>
+<script type="module">
+// Dinge und ihre Verbindungen als Schaubild von oben nach unten: Abläufe, Wirkungen, Nachbarn.
+import { ansicht, h, s, letzte } from '../ansicht.js';
+const blatt = document.getElementById('blatt'), hinweis = document.getElementById('hinweis'), neu = letzte();
+const VIELE = 40, HOCH = 46;
+let bild = null, kaesten = new Map(), beob = [], an = new Set();
+const zaehlt = v => v.art !== 'gleich' && v.form !== 'stab' && v.von !== v.nach;
+const kanten = async ids => [...new Map((await l.frage('verbindungen', { ids })).verbindungen.filter(zaehlt).map(v => [v.id + '\n' + v.von + '\n' + v.nach, v])).values()];
+const innerhalb = (v, ids) => { const da = new Set(ids); return v.filter(k => da.has(k.von) && da.has(k.nach)); };
+const enden = v => [...new Set(v.flatMap(k => [k.von, k.nach]))];
+const teile = async id => (await l.frage('teile', { ids:[id], anzahl:300 })).dinge;
+
+/** Was gehört ins Bild? Die Teile untereinander, sonst das Umfeld im selben Oberbegriff, sonst die direkten Nachbarn. */
+async function auswahl(ids) {
+  if (ids.length > 1) { const v = innerhalb(await kanten(ids), ids); return { v, name:'' }; }
+  const [d] = (await l.frage('ding', { ids })).dinge; if (!d) return null;
+  if (d.teile !== 0) { const t = await teile(d.id), v = t.length ? innerhalb(await kanten(t.map(x => x.id)), t.map(x => x.id)) : []; if (v.length) return { v }; }
+  const eigene = await kanten(ids); if (!eigene.length) return null;
+  if (d.teilVon) { const t = (await teile(d.teilVon)).map(x => x.id), v = innerhalb(await kanten(t), t); if (innerhalb(eigene, t).length && enden(v).length <= VIELE) return { v:[...v, ...eigene.filter(k => !v.some(x => x.id === k.id))] }; }
+  return { v:eigene };
+}
+function kuerze(v, mitte) {   // zu viele: die am besten verbundenen behalten
+  const zahl = new Map(); for (const k of v) for (const e of [k.von, k.nach]) zahl.set(e, (zahl.get(e) ?? 0) + 1);
+  if (zahl.size <= VIELE) return { v, alle:zahl.size };
+  const gut = new Set([...mitte, ...[...zahl].sort((a, b) => b[1] - a[1]).map(x => x[0])].slice(0, VIELE));
+  return { v:v.filter(k => gut.has(k.von) && gut.has(k.nach)), alle:zahl.size };
+}
+
+// ---------- Anordnen ----------
+function ordne(ids, v, breite) {
+  const raus = new Map(ids.map(i => [i, []])), rein = new Map(ids.map(i => [i, 0])); for (const k of v) { raus.get(k.von).push(k.nach); rein.set(k.nach, rein.get(k.nach) + 1); }
+  // Gruppen, die nichts miteinander zu tun haben, stehen untereinander
+  const nachbar = new Map(ids.map(i => [i, []])); for (const k of v) { nachbar.get(k.von).push(k.nach); nachbar.get(k.nach).push(k.von); }
+  const gruppen = [], weg = new Set(); for (const i of ids) if (!weg.has(i)) { const g = [i]; weg.add(i); for (const x of g) for (const n of nachbar.get(x)) if (!weg.has(n)) { weg.add(n); g.push(n); } gruppen.push(ids.filter(x => g.includes(x))); }
+  gruppen.sort((a, b) => b.length - a.length);
+  const je = Math.max(2, Math.min(5, Math.floor((breite - 40) / 112))), reihen = [];
+  for (const g of gruppen) {
+    const zurueck = new Set(), stand = new Map(), folge = [];
+    const geh = i => { stand.set(i, 1); for (const n of raus.get(i)) { if (stand.get(n) === 1) zurueck.add(i + '\n' + n); else if (!stand.has(n)) geh(n); } stand.set(i, 2); folge.unshift(i); };
+    for (const i of [...g.filter(i => !rein.get(i)), ...g]) if (!stand.has(i)) geh(i);
+    const tiefe = new Map(g.map(i => [i, 0])); for (const i of folge) for (const n of raus.get(i)) if (!zurueck.has(i + '\n' + n)) tiefe.set(n, Math.max(tiefe.get(n), tiefe.get(i) + 1));
+    for (const i of [...folge].reverse()) { const unter = raus.get(i).filter(n => !zurueck.has(i + '\n' + n)).map(n => tiefe.get(n)); if (unter.length && !rein.get(i)) tiefe.set(i, Math.min(...unter) - 1); }
+    const stufen = []; for (const i of folge) (stufen[tiefe.get(i)] ??= []).push(i);
+    const platz = new Map(), merke = st => st.forEach((i, n) => platz.set(i, (n + .5) / st.length)); stufen.forEach(merke);
+    for (let r = 0; r < 4; r++) for (const st of r % 2 ? [...stufen].reverse() : stufen) { const m = new Map(st.map(i => { const n = nachbar.get(i).filter(x => tiefe.get(x) !== tiefe.get(i)).map(x => platz.get(x)); return [i, n.length ? n.reduce((a, b) => a + b) / n.length : platz.get(i)]; })); st.sort((a, b) => m.get(a) - m.get(b)); merke(st); }
+    for (const st of stufen) { const n = Math.ceil(st.length / je), gross = Math.ceil(st.length / n); for (let i = 0; i < st.length; i += gross) reihen.push(st.slice(i, i + gross)); }
+  }
+  return reihen;
+}
+function zeichne() {
+  if (!bild || !innerWidth) return;
+  const { v, dinge } = bild, breite = Math.min(innerWidth, 900), reihen = ordne([...dinge.keys()], v, breite), reihe = new Map(reihen.flatMap((r, n) => r.map(i => [i, n])));
+  // Wer nur eine Reihe weiter will, geht direkt; alle anderen am Rand entlang, je Ziel eine Spur
+  const spuren = [], spur = (seite, id) => { let i = spuren.findIndex(s => s.seite === seite && s.id === id); if (i < 0) i = spuren.push({ seite, id }) - 1; return spuren.slice(0, i).filter(s => s.seite === seite).length; };
+  const wege = v.map(k => { const a = reihe.get(k.von), b = reihe.get(k.nach); return { k, a, b, direkt:b === a + 1, seite:b > a ? 'l' : 'r' }; });
+  for (const w of wege) if (!w.direkt) w.spur = spur(w.seite, w.b > w.a ? w.k.von : w.k.nach);
+  const rand = z => 14 + 9 * spuren.filter(s => s.seite === z).length, li = rand('l'), re = rand('r'), platz = breite - li - re;
+  const einlauf = new Map(), auslauf = new Map(); for (const w of wege) { (einlauf.get(w.k.nach) ?? einlauf.set(w.k.nach, []).get(w.k.nach)).push(w); (auslauf.get(w.k.von) ?? auslauf.set(w.k.von, []).get(w.k.von)).push(w); }
+  const ort = new Map(); let y = 10;
+  reihen.forEach((r, n) => {
+    const schilder = Math.max(0, ...r.map(i => (einlauf.get(i) ?? []).filter(w => w.k.name).length)); if (n || schilder) y += 26 + 15 * Math.min(4, schilder);
+    const b = Math.min(190, platz / r.length - 10); r.forEach((i, x) => ort.set(i, { x:li + platz * (x + .5) / r.length, y, b })); y += HOCH;
+  });
+  const hoch = y + (spuren.some(s => s.seite === 'r') || spuren.length ? 26 : 12);
+  const e = s('svg', { width:breite, height:hoch }), schilder = [];
+  e.append(s('defs', {}, s('marker', { id:'pf', viewBox:'0 0 8 8', refX:7, refY:4, markerWidth:8, markerHeight:8, markerUnits:'userSpaceOnUse', orient:'auto' }, s('path', { d:'M0 0L8 4L0 8z' }))));
+  const mitteX = w => ort.get(w.direkt ? w.k.von : w.k.nach).x;
+  for (const w of wege) {
+    const A = ort.get(w.k.von), B = ort.get(w.k.nach), aus = auslauf.get(w.k.von).slice().sort((p, q) => ort.get(p.k.nach).x - ort.get(q.k.nach).x), ein = einlauf.get(w.k.nach).slice().sort((p, q) => ort.get(p.k.von).x - ort.get(q.k.von).x);
+    const nr = ein.indexOf(w), ax = A.x + A.b * .7 * ((aus.indexOf(w) + 1) / (aus.length + 1) - .5), bx = B.x + B.b * .7 * ((nr + 1) / (ein.length + 1) - .5), ay = A.y + HOCH, by = B.y - 2;
+    let d; const r = 7;
+    if (w.direkt) d = `M${ax} ${ay}C${ax} ${ay + (by - ay) * .55} ${bx} ${by - (by - ay) * .55} ${bx} ${by}`;
+    else { const x = w.seite === 'l' ? li - 9 - 9 * w.spur : breite - re + 9 + 9 * w.spur, z = Math.sign(x - ax), z2 = Math.sign(bx - x), u = ay + 9, o = by - 13, hin = Math.sign(o - u);
+      d = `M${ax} ${ay}V${u - r + 5}Q${ax} ${u + 3} ${ax + z * r} ${u + 3}H${x - z * r}Q${x} ${u + 3} ${x} ${u + 3 + hin * r}V${o - hin * r}Q${x} ${o} ${x + z2 * r} ${o}H${bx - z2 * r}Q${bx} ${o} ${bx} ${o + r}V${by}`; }
+    const p = s('path', { d }); if (w.k.gerichtet !== false) p.setAttribute('marker-end', 'url(#pf)'); e.append(p);
+    if (w.k.name) { const n = ein.filter(x => x.k.name).indexOf(w); schilder.push(h('span', { style:`left:${w.direkt && ein.length < 2 ? (ax + bx * 2) / 3 : B.x}px;top:${by - 22 - 15 * Math.min(3, n)}px`, title:w.k.text ?? w.k.name }, w.k.name)); }
+  }
+  kaesten = new Map([...dinge.values()].map(d => { const o = ort.get(d.id); return [d.id, h('button', { title:d.name, onclick:() => l.melde('gewaehlt', { id:d.id }), style:`left:${o.x - o.b / 2}px;top:${o.y}px;width:${o.b}px;height:${HOCH}px` }, d.name)]; }));
+  blatt.style.cssText = `width:${breite}px;height:${hoch}px`; blatt.replaceChildren(e, ...schilder, ...kaesten.values()); male(true);
+}
+function male(hin) { for (const [id, k] of kaesten) { k.classList.toggle('an', an.has(id)); const vorher = k.classList.contains('aktiv'), jetzt = bild.dinge.get(id).eigenschaften.aktiv === true; k.classList.toggle('aktiv', jetzt); if (jetzt && !vorher || hin && an.has(id)) k.scrollIntoView({ block:'nearest', behavior:hin ? 'auto' : 'smooth' }); } }
+async function zeige({ ids, wahl }) {
+  const gilt = neu(); an = new Set(ids.length > 1 ? [wahl] : ids);
+  if (!(ids.length === 1 && kaesten.has(ids[0]) && bild && bild.v.filter(k => k.von === ids[0] || k.nach === ids[0]).length >= (await kanten(ids)).length)) {
+    const w = await auswahl(ids); if (!gilt()) return; if (!w) throw Error('Dazu gibt es keine Verbindungen');
+    const { v, alle } = kuerze(w.v, ids.length > 1 ? [] : ids), dinge = new Map((await l.frage('ding', { ids:enden(v) })).dinge.map(d => [d.id, d])); if (!gilt()) return;
+    bild = { v:v.filter(k => dinge.has(k.von) && dinge.has(k.nach)), dinge };
+    hinweis.textContent = alle > dinge.size ? `Gezeigt werden die ${dinge.size} am besten verbundenen von ${alle}.` : '';
+    scrollTo(0, 0); zeichne();
+    if (beob.length) l.frage('beobachte', { ids:beob, an:false }).catch(() => {});
+    beob = [...dinge.keys()]; l.frage('beobachte', { ids:beob, an:true }).catch(() => {});
+  } else { const d = (await l.frage('ding', { ids:[...bild.dinge.keys()] })).dinge; if (!gilt()) return; for (const x of d) bild.dinge.set(x.id, x); if (!blatt.children.length) zeichne(); male(true); }
+}
+let breit = 0; new ResizeObserver(() => { if (innerWidth && innerWidth !== breit) { breit = innerWidth; zeichne(); } }).observe(document.documentElement);
+const l = await ansicht({ name:'Zusammenhänge' }, {
+  kennt:async ({ dinge }) => {
+    const ids = dinge.map(d => d.id);
+    if (ids.length === 1) return { ids:await auswahl(ids) ? ids : [] };
+    const v = innerhalb(await kanten(ids), ids); return { ids:v.length > 1 ? enden(v) : [] };
+  },
+  zeige, geaendert:() => { bild = null; kaesten.clear(); },
+  wert:({ werte }) => { if (!bild) return; for (const w of werte) { const d = bild.dinge.get(w.id); if (d) d.eigenschaften = { ...d.eigenschaften, ...w.eigenschaften }; } male(); },
+}, { module:[{ adresse:'../quellen/ablauf.html', einstellungen:{ datei:'../inhalte/bestellung.json' } }], start:'bestellung/ablauf' });
+</script>

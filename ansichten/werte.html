@@ -1,0 +1,77 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Werte</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+#uhren { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px 24px; padding:12px 14px; } #uhren:empty { display:none; }
+#uhren h2 { margin:0; font-size:14px; font-weight:400; color:var(--leise); } #uhren strong { font-size:28px; line-height:1.2; font-weight:600; } #uhren strong small { font-size:15px; font-weight:400; color:var(--leise); }
+#uhren svg { display:block; width:100%; height:96px; touch-action:pan-y; } .netz { stroke:var(--linie); } .kurve { fill:none; stroke:var(--f1); stroke-width:2; stroke-linejoin:round; } text { font-size:11px; fill:var(--leise); }
+.zeiger line { stroke:var(--leise); } .zeiger circle { fill:var(--f1); stroke:var(--grund); stroke-width:2; } .zeiger text { fill:var(--tinte); font-size:12px; paint-order:stroke; stroke:var(--grund); stroke-width:4px; }
+#rahmen { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:15px; } th, td { padding:0; text-align:right; border-bottom:1px solid var(--linie); } th:first-child, td:first-child { text-align:left; }
+th { position:sticky; top:0; background:var(--grund); } button { width:100%; border:0; background:none; text-align:inherit; padding:9px 14px; } th button { font-size:13px; font-weight:600; color:var(--leise); } th button[aria-pressed=true] { color:var(--tinte); }
+td:not(:first-child) { padding:9px 14px; font-variant-numeric:tabular-nums; background:linear-gradient(color-mix(in oklab, var(--f1) 24%, transparent) 0 0) right / var(--b, 0%) 100% no-repeat; }
+tr.an td:first-child { box-shadow:inset 4px 0 0 var(--blau); } tr.an { font-weight:600; }
+</style>
+<div id="uhren"></div><div id="rahmen"></div>
+<script type="module">
+// Zahlen eines Dings mit Verlauf, solange sie sich ändern, und seine Teile (oder Geschwister) als Tabelle zum Ordnen.
+import { ansicht, h, s, letzte, zeig } from '../ansicht.js';
+const uhren = document.getElementById('uhren'), rahmen = document.getElementById('rahmen'), neu = letzte(), DAUER = 60000, VIELE = 300;
+let ding = null, merkmale = {}, verlauf = {}, felder = new Map(), zeilen = [], an = '', nach = null, ab = true, oben = null, beob = [], gesamt = 0, alt = false;
+const zahlen = d => Object.keys(merkmale).filter(m => Number.isFinite(d.eigenschaften[m]));
+const merkmaleVon = async id => (await l.frage('pakete')).pakete.find(p => p.id === id.split('/')[0])?.merkmale ?? {};
+async function tabelle(d) {   // erst die Teile, sonst die Geschwister: Vergleichen geht nur mit mehreren
+  for (const o of [d.id, d.teilVon]) { if (!o) continue; const r = await l.frage('teile', { ids:[o], anzahl:VIELE }), z = r.dinge.filter(x => zahlen(x).length); if (z.length > 1) return { oben:o, z, gesamt:r.gesamt }; }
+  return { oben:null, z:[], gesamt:0 };
+}
+// ---------- Verlauf ----------
+function merke(e) { const t = Date.now(); for (const m of felder.keys()) if (Number.isFinite(e[m])) { const v = verlauf[m] ??= []; v.push([t, e[m]]); while (v[0][0] < t - DAUER) v.shift(); } alt = true; }
+function male() {
+  if (!alt || !innerWidth || !ding) return; alt = false;
+  for (const [m, f] of felder) {
+    const w = ding.eigenschaften[m]; f.zahl.replaceChildren(w.toLocaleString('de-DE', { maximumFractionDigits:3 }), ' ', h('small', null, merkmale[m].einheit ?? ''));
+    const v = verlauf[m] ?? []; f.bild.style.display = v.length > 2 && f.lebt ? '' : 'none'; if (v.length < 3 || !f.lebt) continue;
+    const b = f.bild.clientWidth || 300, ho = 96, jetzt = Date.now(), weit = Math.max(10000, jetzt - v[0][0]);
+    let lo = Math.min(...v.map(p => p[1])), hi = Math.max(...v.map(p => p[1])); if (hi - lo < Math.abs(hi) * .02 + 1e-9) { const d = Math.abs(hi) * .01 || 1; lo -= d; hi += d; }
+    const X = t => 2 + (b - 4) * (1 - (jetzt - t) / weit), Y = y => 80 - 66 * (y - lo) / (hi - lo);
+    let pfad = '', vor = -1e9; for (const [t, y] of v) { pfad += `${t - vor > 3000 ? 'M' : 'L'}${X(t).toFixed(1)} ${Y(y).toFixed(1)}`; vor = t; }
+    const kurz = x => x.toLocaleString('de-DE', { maximumSignificantDigits:4 });
+    f.bild.setAttribute('viewBox', `0 0 ${b} ${ho}`);
+    f.bild.replaceChildren(...[hi, lo].flatMap(y => [s('line', { class:'netz', x1:0, x2:b, y1:Y(y), y2:Y(y) }), s('text', { x:0, y:Y(y) - 3 }, kurz(y))]), s('path', { class:'kurve', d:pfad }), s('text', { x:0, y:94 }, `vor ${Math.round(weit / 1000)} s`), s('text', { x:b, y:94, 'text-anchor':'end' }, 'jetzt'));
+    if (f.x != null) { const p = v.reduce((a, q) => Math.abs(X(q[0]) - f.x) < Math.abs(X(a[0]) - f.x) ? q : a), x = X(p[0]), rechts = x > b / 2;
+      f.bild.append(s('g', { class:'zeiger' }, s('line', { x1:x, x2:x, y1:12, y2:80 }), s('circle', { cx:x, cy:Y(p[1]), r:5 }), s('text', { x:x + (rechts ? -9 : 9), y:Math.max(24, Y(p[1]) - 6), 'text-anchor':rechts ? 'end' : 'start' }, `${zeig(p[1], merkmale[m])}, vor ${Math.round((jetzt - p[0]) / 1000)} s`))); }
+  }
+}
+setInterval(() => { if (!ding) return; if ([...felder.values()].some(f => f.lebt) && innerWidth) merke(ding.eigenschaften); male(); }, 250);
+function baueUhren() {
+  verlauf = {}; felder = new Map(zahlen(ding).map(m => { const f = { zahl:h('strong'), bild:s('svg', { role:'img', 'aria-label':`Verlauf ${merkmale[m].name}` }), lebt:false, x:null };
+    f.bild.onpointermove = f.bild.onpointerdown = e => { f.x = e.offsetX; alt = true; male(); }; f.bild.onpointerleave = () => { f.x = null; alt = true; }; return [m, f]; }));
+  uhren.replaceChildren(...[...felder].map(([m, f]) => h('section', null, h('h2', null, merkmale[m].name), f.zahl, f.bild))); merke(ding.eigenschaften); male();
+}
+// ---------- Tabelle ----------
+function baueTabelle() {
+  if (!zeilen.length) return rahmen.replaceChildren();
+  const sp = Object.keys(merkmale).filter(m => zeilen.some(z => Number.isFinite(z.eigenschaften[m]))), w = (d, m) => m ? d.eigenschaften[m] ?? -Infinity : d.name; if (nach && !sp.includes(nach)) nach = null;
+  if (nach !== undefined) zeilen.sort((a, b) => (nach ? w(a, nach) - w(b, nach) : a.name.localeCompare(b.name, 'de')) * (ab ? -1 : 1));
+  const kopf = (m, name) => h('th', null, h('button', { onclick:() => { ab = nach === m ? !ab : !!m; nach = m; baueTabelle(); }, ariaPressed:String(nach === m) }, name + (nach === m ? ab ? ' ↓' : ' ↑' : '')));
+  const grenze = Object.fromEntries(sp.map(m => { const z = zeilen.map(d => d.eigenschaften[m]).filter(Number.isFinite); return [m, Math.min(...z) >= 0 ? Math.max(...z) : 0]; }));
+  rahmen.replaceChildren(h('table', null, h('thead', null, h('tr', null, kopf(null, 'Name'), sp.map(m => kopf(m, merkmale[m].name + (merkmale[m].einheit ? ` (${merkmale[m].einheit})` : ''))))),
+    h('tbody', null, zeilen.map(d => { const r = h('tr', { className:d.id === an ? 'an' : '' }, h('td', null, h('button', { onclick:() => l.melde('gewaehlt', { id:d.id }) }, d.name)), sp.map(m => { const x = d.eigenschaften[m], t = h('td', null, Number.isFinite(x) ? zeig(x) : ''); if (m === nach && grenze[m] && x > 0) t.style.setProperty('--b', `${100 * x / grenze[m]}%`); return t; })); r.dataset.id = d.id; return r; }))),
+    gesamt > VIELE ? h('p.leer', null, `Die ersten ${VIELE} von ${gesamt.toLocaleString('de-DE')}.`) : '');
+}
+async function zeige({ ids }) {
+  const gilt = neu(), [d] = (await l.frage('ding', { ids })).dinge; if (!d) throw Error('Dieses Ding gibt es nicht');
+  const mm = await merkmaleVon(d.id); if (!gilt()) return; const fremd = ding?.id.split('/')[0] !== d.id.split('/')[0]; merkmale = mm; if (fremd) { nach = undefined; }
+  const t = await tabelle(d); if (!gilt()) return;
+  const wechsel = ding?.id !== d.id; ding = d; an = d.id; if (wechsel) baueUhren();
+  if (oben !== t.oben) { oben = t.oben; zeilen = t.z; gesamt = t.gesamt; baueTabelle(); scrollTo(0, 0); }
+  for (const r of rahmen.querySelectorAll('tbody tr')) { const x = r.dataset.id === an; r.classList.toggle('an', x); if (x && wechsel && !felder.size) r.scrollIntoView({ block:'center' }); }
+  if (wechsel) { if (beob.length) l.frage('beobachte', { ids:beob, an:false }).catch(() => {}); beob = [d.id]; l.frage('beobachte', { ids:beob, an:true }).catch(() => {}); }
+}
+const l = await ansicht({ name:'Werte' }, {
+  kennt:async ({ dinge }) => { if (dinge.length > 1) return { ids:[] }; const [d] = dinge, mm = await merkmaleVon(d.id), hat = x => Object.keys(mm).some(m => Number.isFinite(x.eigenschaften[m]));
+    return { ids:hat(d) || d.teile !== 0 && (await l.frage('teile', { ids:[d.id], anzahl:50 })).dinge.filter(hat).length > 1 ? [d.id] : [] }; },
+  zeige, geaendert:() => { oben = undefined; },
+  wert:({ werte }) => { for (const w of werte) if (w.id === ding?.id) {
+    for (const [m, f] of felder) if (m in w.eigenschaften && w.eigenschaften[m] !== ding.eigenschaften[m]) f.lebt = true;
+    ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; if (zahlen(ding).some(m => !felder.has(m))) baueUhren(); } },
+}, { module:['../quellen/motor.html'], start:'motor/motor' });
+</script>

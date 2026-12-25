@@ -1,0 +1,166 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Raum</title>
+<link rel="stylesheet" href="../stil.css">
+<style>
+body { overflow:hidden; } canvas { display:block; touch-action:none; outline:none; }
+#namen button { position:absolute; left:0; top:0; max-width:120px; padding:5px 8px; border:0; background:none; font-size:14px; line-height:1.15; border-radius:6px; }
+#namen button.an { background:var(--blau); color:var(--auf-blau); }
+#hinweis { position:absolute; inset:auto 0 6px; text-align:center; font-size:13px; color:var(--leise); pointer-events:none; }
+</style>
+<script type="importmap">{ "imports":{ "three":"../lib/three.module.min.js" } }</script>
+<div id="namen"></div><div id="hinweis"></div>
+<script type="module">
+// Zeigt Dinge, die eine Form haben, im Raum. Ein Ding mit „szene“ ist der gemeinsame Raum seiner Teile.
+// Mehrere Räume stehen nebeneinander. Laufende Werte (Lage, Drehung, Maß, Farbe) bewegen die Teile.
+import { ansicht, h, letzte } from '../ansicht.js';
+const VIELE = 12, HOECHSTENS = 3000, neu = letzte(), namen = document.getElementById('namen'), hinweis = document.getElementById('hinweis');
+let T, bild, kamera, welt, steuer, raeume = [], koerper = new Map(), beob = [], wahl = [], drehen = false, faellig = true, bewegt = false, laedt = null;
+const zahl = (x, sonst) => Number.isFinite(x) ? x : sonst, drei = (x, s) => Array.isArray(x) ? [0, 1, 2].map(i => zahl(x[i], s)) : Number.isFinite(x) ? [x, x, x] : [s, s, s];
+const akzent = () => getComputedStyle(document.documentElement).getPropertyValue('--blau').trim();
+
+function richteEin() { return laedt ??= (async () => {
+  T = await import('three'); const { OrbitControls } = await import('../lib/OrbitControls.js');
+  try { bild = new T.WebGLRenderer({ antialias:true, alpha:true }); } catch { laedt = null; throw Error('Dieses Gerät kann keine räumlichen Bilder zeigen'); }
+  bild.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.prepend(bild.domElement);
+  welt = new T.Scene(); kamera = new T.PerspectiveCamera(35, 1, .01, 5000); welt.add(kamera, new T.HemisphereLight('#ffffff', '#8894a8', 1.7));
+  const licht = new T.DirectionalLight('#ffffff', 2.1); licht.position.set(-3, 5, 4); kamera.add(licht);
+  steuer = new OrbitControls(kamera, bild.domElement); steuer.addEventListener('change', () => faellig = true); steuer.addEventListener('start', () => bewegt = true);
+  finger(); new ResizeObserver(groesse).observe(document.body); requestAnimationFrame(takt);
+})(); }
+
+function form(f) {
+  const r = zahl(f?.r, .5), ho = zahl(f?.h, 1);
+  switch (f?.art) {
+    case 'quader': return new T.BoxGeometry(zahl(f.b, 1), ho, zahl(f.t, 1));
+    case 'zylinder': return new T.CylinderGeometry(r, r, ho, 40);
+    case 'rohr': return new T.CylinderGeometry(r, r, ho, 48, 1, true);
+    case 'netz': { const g = new T.BufferGeometry(), p = (f.punkte ?? []).flat(), i = (f.flaechen ?? []).flat(), n = p.length / 3;
+      if (!p.length || !p.every(Number.isFinite) || !i.every(x => Number.isInteger(x) && x >= 0 && x < n)) return new T.SphereGeometry(r, 16, 12);
+      g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); if (i.length) g.setIndex(i); g.computeVertexNormals(); return g; }
+    default: return new T.SphereGeometry(r, 32, 20);   // auch für Formen, die es heute noch nicht gibt
+  }
+}
+function setze(k, e) {
+  if ('lage' in e) k.position.set(...drei(e.lage, 0));
+  if ('drehung' in e) k.rotation.set(...drei(e.drehung, 0));
+  if ('mass' in e) k.scale.set(...drei(e.mass, 1).map(x => Math.max(1e-4, x)));
+  if (typeof e.farbe === 'string' && T.Color) k.material.color.setStyle(CSS.supports('color', e.farbe) ? e.farbe : '#8b919d');
+  if ('deckkraft' in e) { const d = Math.min(1, Math.max(.05, zahl(e.deckkraft, 1))); Object.assign(k.material, { opacity:d, transparent:d < 1, depthWrite:d === 1, side:d < 1 || k.userData.offen ? T.DoubleSide : T.FrontSide }); }
+}
+function baue(d) {
+  const e = d.eigenschaften, k = new T.Mesh(form(e.form), new T.MeshStandardMaterial({ color:'#8b919d', roughness:.45, metalness:.05 }));
+  k.userData = { id:d.id, offen:['rohr', 'netz'].includes(e.form.art) }; if (k.userData.offen) k.material.side = T.DoubleSide;
+  setze(k, e); return k;
+}
+function staebe(raum) {   // Verbindungen mit der Form „stab“; die Stärke ist die Zahl der Stäbe nebeneinander
+  const hoch = new T.Vector3(0, 1, 0), quer = new T.Vector3();
+  for (const { von, nach, teile } of raum.staebe) {
+    const a = koerper.get(von).position, b = koerper.get(nach).position, richtung = b.clone().sub(a), l = richtung.length() || 1e-4; richtung.normalize();
+    quer.crossVectors(richtung, Math.abs(richtung.z) > .9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 0, 1)).normalize();
+    teile.forEach((s, i) => { s.position.copy(a).add(b).multiplyScalar(.5).addScaledVector(quer, (i - (teile.length - 1) / 2) * .2); s.quaternion.setFromUnitVectors(hoch, richtung); s.scale.set(1, l, 1); });
+  }
+}
+function hebe() {
+  for (const k of koerper.values()) { const an = wahl.includes(k.userData.id) || wahl.some(w => k.userData.ahnen.has(w));
+    if (an && !k.userData.rand) { const m = new T.MeshBasicMaterial({ color:akzent(), side:T.BackSide });
+      m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * .07;'); };
+      const r = new T.Mesh(k.geometry, m); r.raycast = () => {}; k.add(r); k.userData.rand = r; }
+    else if (!an && k.userData.rand) { k.remove(k.userData.rand); k.userData.rand.material.dispose(); k.userData.rand = null; } }
+  raeume.forEach(r => r.name.classList.toggle('an', wahl.includes(r.ding.id))); faellig = true;
+}
+function raeumeAuf() {
+  for (const r of raeume) { r.fuss.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); welt.remove(r.fuss); }
+  raeume = []; koerper = new Map(); namen.replaceChildren();
+}
+
+// ---------- Anordnen und Blick ----------
+function groesse() { const b = innerWidth, ho = innerHeight; if (!b || !ho || !bild) return; bild.setSize(b, ho); kamera.aspect = b / ho; if (!bewegt) blick(); kamera.updateProjectionMatrix(); faellig = true; }
+function blick() {
+  if (!raeume.length || !innerWidth) return;
+  const n = raeume.length, a = innerWidth / innerHeight, rx = Math.max(...raeume.map(r => r.rx)), ry = Math.max(...raeume.map(r => r.ry));
+  const zelleB = rx * 2.3, zelleH = ry * 2 + (n > 1 ? Math.max(rx, ry) * .75 : 0);
+  let spalten = 1, best = 0; for (let s = 1; s <= n; s++) { const m = Math.min(a / (s * zelleB), 1 / (Math.ceil(n / s) * zelleH)); if (m > best) { best = m; spalten = s; } }
+  const zeilen = Math.ceil(n / spalten);
+  raeume.forEach((r, i) => { const z = Math.floor(i / spalten), inZeile = Math.min(spalten, n - z * spalten); r.fuss.position.set((i % spalten - (inZeile - 1) / 2) * zelleB, ((zeilen - 1) / 2 - z) * zelleH, 0); });
+  const t = Math.tan(kamera.fov * Math.PI / 360), hb = spalten * zelleB / 2, hh = zeilen * zelleH / 2, weit = Math.max(hh * 1.08 / t, hb * 1.02 / (t * a)) + rx;
+  const richtung = new T.Vector3(n > 1 ? 0 : .45, n > 1 ? 0 : .22, 1).normalize();
+  steuer.target.set(0, 0, 0); kamera.position.copy(richtung.multiplyScalar(weit)); kamera.near = weit / 200; kamera.far = weit * 20; steuer.maxDistance = weit * 4; kamera.updateProjectionMatrix();
+  // Nebeneinander dreht der Finger jedes an seinem Platz, sonst verdecken sie sich
+  steuer.enableRotate = n === 1; steuer.update(); bewegt = false; faellig = true;
+}
+function takt() {
+  requestAnimationFrame(takt);
+  if (drehen) { raeume.forEach(r => r.fuss.rotation.y += .008); faellig = true; }
+  if (!faellig || !innerWidth) return; faellig = false;
+  bild.render(welt, kamera);
+  const viele = raeume.length > 1; namen.hidden = !viele; if (!viele) return;
+  const p = new T.Vector3(); for (const r of raeume) { p.copy(r.fuss.position); p.y -= r.ry * 1.04; p.project(kamera); r.name.style.transform = `translate(${((p.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - p.y) / 2 * innerHeight).toFixed(1)}px) translateX(-50%)`; }
+}
+function finger() {
+  const f = bild.domElement; let start = null, x, y;
+  f.addEventListener('pointerdown', e => { start = start ? { viele:true } : { x:e.clientX, y:e.clientY, t:e.timeStamp }; x = e.clientX; y = e.clientY; });
+  addEventListener('pointermove', e => { if (!start || start.viele || raeume.length < 2) return; for (const r of raeume) { r.fuss.rotation.y += (e.clientX - x) * .01; r.fuss.rotation.x += (e.clientY - y) * .01; } x = e.clientX; y = e.clientY; faellig = true; });
+  addEventListener('pointercancel', () => start = null);
+  addEventListener('pointerup', e => { const s = start; start = null; if (!s || s.viele || e.target !== f || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 8 || e.timeStamp - s.t > 600) return;
+    const strahl = new T.Raycaster(); strahl.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), kamera);
+    const t = strahl.intersectObjects([...koerper.values()], false), k = t.find(k => !k.object.material.transparent) ?? t[0];   // durch Glas hindurch
+    if (k) l.melde('gewaehlt', { id:k.object.userData.id }); });
+}
+
+// ---------- Daten ----------
+const ding = async ids => (await l.frage('ding', { ids })).dinge;
+async function raumVon(d) {   // der nächste Oberbegriff, der ein gemeinsamer Raum ist, sonst der direkte
+  const gesehen = new Set(); let x = d, erster;
+  while (x && !gesehen.has(x.id)) { if (x.eigenschaften.szene) return x; gesehen.add(x.id); [x] = x.teilVon ? await ding([x.teilVon]) : []; erster ??= x; }
+  return erster ?? d;
+}
+async function fuelle(ding0, gilt) {
+  const alle = new Map([[ding0.id, ding0]]), ahnen = new Map([[ding0.id, new Set()]]);
+  for (let stufe = [ding0.id]; stufe.length && alle.size < HOECHSTENS;) {
+    const unten = [];
+    for (let ab = 0;;) { const r = await l.frage('teile', { ids:stufe, ab, anzahl:500 }); if (!gilt()) return; unten.push(...r.dinge); ab += r.dinge.length; if (!r.dinge.length || ab >= r.gesamt || ab >= HOECHSTENS) break; }
+    const frisch = unten.filter(d => !alle.has(d.id));
+    for (const d of frisch) { alle.set(d.id, d); ahnen.set(d.id, new Set([...(ahnen.get(d.teilVon) ?? []), d.teilVon])); }
+    stufe = frisch.filter(d => d.teile !== 0 && !d.eigenschaften.szene).map(d => d.id);
+  }
+  const geformt = [...alle.values()].filter(d => d.eigenschaften.form), da = new Set(geformt.map(d => d.id));
+  const v = geformt.length ? (await l.frage('verbindungen', { ids:[...da] })).verbindungen.filter(v => v.form === 'stab' && da.has(v.von) && da.has(v.nach)) : [];
+  return { ding:ding0, geformt, ahnen, v:[...new Map(v.map(x => [x.id, x])).values()] };
+}
+async function zeige({ ids, wahl:w }) {
+  const gilt = neu(); await richteEin();
+  const gemeint = await ding(ids), soll = new Map();
+  for (const d of gemeint) { const r = await raumVon(d); if (r) soll.set(r.id, r); if (soll.size >= VIELE) break; }
+  if (!gilt()) return;
+  const gleich = soll.size === raeume.length && raeume.every(r => soll.has(r.ding.id));
+  if (!gleich) {
+    const inhalte = (await Promise.all([...soll.values()].map(r => fuelle(r, gilt)))).filter(i => i?.geformt.length); if (!gilt()) return;
+    if (!inhalte.length) throw Error('Hier hat nichts eine Form');
+    raeumeAuf();
+    for (const i of inhalte) {
+      const fuss = new T.Group(), innen = new T.Group(), raum = { ding:i.ding, fuss, staebe:[], name:h('button', { onclick:() => l.melde('gewaehlt', { id:i.ding.id }) }, i.ding.name) };
+      for (const d of i.geformt) { const k = baue(d); k.userData.ahnen = i.ahnen.get(d.id); innen.add(k); koerper.set(d.id, k); }
+      for (const v of i.v) { const teile = Array.from({ length:Math.min(4, Math.max(1, Math.round(zahl(v.staerke, 1)))) }, (_, n, r = zahl(v.staerke, 1) > 1 ? .06 : .09) => new T.Mesh(new T.CylinderGeometry(r, r, 1, 14), new T.MeshStandardMaterial({ color:'#8b919d', roughness:.5 })));
+        innen.add(...teile); raum.staebe.push({ von:v.von, nach:v.nach, teile }); }
+      staebe(raum); fuss.add(innen); welt.add(fuss);
+      const kasten = new T.Box3().setFromObject(innen), mitte = kasten.getCenter(new T.Vector3()), g = kasten.getSize(new T.Vector3());
+      innen.position.copy(mitte).negate(); raum.rx = Math.hypot(g.x, g.z) / 2 || .5; raum.ry = Math.max(g.y / 2, .1); raeume.push(raum); namen.append(raum.name);
+    }
+    if (raeume.length > 1) { const r = Math.max(...raeume.map(r => Math.max(r.rx, r.ry))); raeume.forEach(x => x.rx = r); }
+    hinweis.textContent = ids.length > soll.size && soll.size >= VIELE ? `Gezeigt werden die ersten ${VIELE}.` : ''; bewegt = false; groesse(); blick();
+    if (beob.length) l.frage('beobachte', { ids:beob, an:false }).catch(() => {});
+    beob = [...koerper.keys()]; l.frage('beobachte', { ids:beob, an:true }).catch(() => {});
+  } else for (const d of await ding([...koerper.keys()])) { const k = koerper.get(d.id); if (k) setze(k, d.eigenschaften); }
+  if (!gilt()) return;
+  wahl = [...new Set([...ids, w])].filter(i => i && !soll.has(i) || raeume.length > 1 && i); hebe();
+}
+const sagAktionen = () => l.melde('karte', { aktionen:[{ id:'drehen', name:'Langsam drehen', art:'schalter', wert:drehen }, { id:'mitte', name:'Ganz zeigen', art:'knopf' }] });
+const l = await ansicht({ name:'Raum' }, {
+  kennt:({ dinge }) => ({ ids:dinge.filter(d => d.eigenschaften.form || d.eigenschaften.szene).map(d => d.id) }),
+  zeige,
+  umgebung:() => { if (T) { koerper.forEach(k => k.userData.rand?.material.color.setStyle(akzent())); faellig = true; } },
+  wert:({ werte }) => { let da = false; for (const w of werte) { const k = koerper.get(w.id); if (k) { setze(k, w.eigenschaften); da = true; } } if (da) { raeume.forEach(staebe); faellig = true; } },
+  geaendert:() => { if (T) raeumeAuf(); },
+  aktion:({ id, wert }) => { if (id === 'drehen') { drehen = !!wert; sagAktionen(); } else if (id === 'mitte') { raeume.forEach(r => r.fuss.rotation.set(0, 0, 0)); blick(); } else throw Error('kenne ich nicht'); },
+}, { module:['../quellen/motor.html'], start:'motor/motor' });
+if (l) sagAktionen();
+</script>

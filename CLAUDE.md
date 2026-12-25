@@ -12,6 +12,8 @@
 
 ## Aufbau
 - `vertrag.js` Nachrichten und Anmeldung, `kern.js` Vermittlung ohne Fachwissen und ohne Oberfläche, `quelle.js` Hilfe für Datenquellen.
-- `quellen/` Datenmodule, `ansichten/` Darstellungen (fehlen noch), `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
+- `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Bausteine, `apps.json` die Beispiel-Apps; `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
+- `quellen/` Datenmodule, `ansichten/` Darstellungen, `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
+- Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
 - Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.

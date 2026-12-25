@@ -1,11 +1,10 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Inhalte der Lern-App</title>
 <script type="module">
 // Übersetzt die Datensätze der Lern-App in den Vertrag. Jeder Datensatz ist ein Paket und wird erst bei Bedarf geladen.
-import { Vorrat, quelle } from '../quelle.js';
-const ORT = new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
-const lies = async p => { const r = await fetch(new URL(p, ORT)); if (!r.ok) throw Error(p + ': ' + r.status); return r.json(); };
-const liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file }));
-const paket = new Map(liste.map(p => [p.id, p])), nachTitel = new Map(liste.map(p => [p.titel, p.id])), v = new Vorrat();
+import { Vorrat, quelle, liesJson } from '../quelle.js';
+const v = new Vorrat(), paket = new Map(), nachTitel = new Map();
+let ort, liste = [], fertig; const bereit = new Promise(ja => fertig = ja);
+const lies = p => liesJson(new URL(p, ort));
 const lade = p => p.da ??= lies(p.datei).then(d => {
   if (!d.nodes) return;
   const a = id => p.id + '/' + id;
@@ -15,12 +14,18 @@ const lade = p => p.da ??= lies(p.datei).then(d => {
     verbindungen:[...d.edges.map(e => ({ id:a(e.id), von:a(e.from), nach:a(e.to), name:e.name, text:e.function })),
       ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft' })))],
   });
-}).catch(f => { p.da = undefined; throw f; });
+}).catch(f => { p.da = undefined; l.melde('karte', { stoerung:'Die Lern-App ist gerade nicht erreichbar' }); throw f; });
 // Krankheiten verweisen in andere Pakete: Fragt jemand nach Verbindungen, müssen sie mit da sein.
-const vor = ids => Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade));
+const vor = async ids => { await bereit; await Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade)); };
 const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
-dienste.verbindungen = async p => { if (p.ids.some(i => paket.has(i.split('/')[0]))) await lade(paket.get('common-diseases')); return verbindungen(p); };
+dienste.verbindungen = async p => { await bereit; const k = paket.get('common-diseases'); if (k && p.ids.some(i => paket.has(i.split('/')[0]))) await lade(k).catch(() => {}); return verbindungen(p); };
 const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
-quelle({ name:'Lern-App', merkmale:{ herkunft:{ name:'Wortherkunft' } }, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft',
-  pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) })) }, dienste);
+const l = await quelle({ name:'Lern-App', merkmale:{ herkunft:{ name:'Wortherkunft' } }, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
+if (l) try {
+  const e = l.umgebung.einstellungen.ort;   // anderer Ort der Datensätze, etwa eine Kopie zum Mitnehmen
+  ort = e ? new URL(e, l.umgebung.basis) : new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
+  liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file }));
+  for (const p of liste) { paket.set(p.id, p); nachTitel.set(p.titel, p.id); }
+  l.melde('karte', { stoerung:null, pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) })) });
+} catch { l.melde('karte', { stoerung:'Die Lern-App ist gerade nicht erreichbar' }); } finally { fertig(); }
 </script>

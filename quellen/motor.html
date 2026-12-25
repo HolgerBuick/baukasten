@@ -5,7 +5,7 @@ import { Vorrat, quelle } from '../quelle.js';
 const v = new Vorrat(), R = 1.2, L = 3.4;   // Kurbelradius, Pleuellänge
 const t = (id, name, teilVon, text, eigenschaften = {}) => ({ id:'motor/' + id, name, teilVon:teilVon && 'motor/' + teilVon, text, eigenschaften });
 v.fuege({ dinge:[
-  t('motor', 'Viertaktmotor', null, 'Verwandelt die Wärme verbrennenden Kraftstoffs in Drehung. Gezeigt ist ein Zylinder, stark verlangsamt.', { drehzahl:900, temperatur:20 }),
+  t('motor', 'Viertaktmotor', null, 'Verwandelt die Wärme verbrennenden Kraftstoffs in Drehung. Gezeigt ist ein Zylinder, stark verlangsamt.', { drehzahl:900, temperatur:20, szene:true }),
   t('kurbeltrieb', 'Kurbeltrieb', 'motor', 'Macht aus dem Auf und Ab des Kolbens eine Drehung.'),
   t('kolben', 'Kolben', 'kurbeltrieb', 'Wird vom brennenden Gas nach unten gedrückt.', { form:{ art:'zylinder', r:1.15, h:1.1 }, farbe:'#c9ced6' }),
   t('pleuel', 'Pleuelstange', 'kurbeltrieb', 'Verbindet Kolben und Kurbelwelle.', { form:{ art:'quader', b:.42, h:L, t:.3 }, farbe:'#8f98a5' }),
@@ -30,7 +30,7 @@ v.fuege({ dinge:[
 const TAKTE = ['ansaugen', 'verdichten', 'arbeiten', 'ausstossen'];
 let soll = 900, dreh = 900, temp = 20, an = true, w = 0, zuletzt = performance.now(), takt = -1, langsam = 0;
 const beob = new Set();
-const aktionen = () => [{ id:'an', name:'Motor läuft', art:'schalter', wert:an }, { id:'gas', name:'Gas', art:'regler', von:700, bis:6000, wert:soll, einheit:'U/min' }];
+const aktionen = () => [{ id:'an', name:'Motor läuft', art:'schalter', wert:an }, { id:'gas', name:'Gas geben', art:'regler', von:700, bis:6000, wert:soll, einheit:'U/min' }];
 function schritt() {
   const jetzt = performance.now(), dt = Math.min(.2, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
   dreh += ((an ? soll : 0) - dreh) * Math.min(1, dt * 1.5); if (dreh < 1) dreh = 0;
@@ -53,7 +53,7 @@ l = await quelle({ name:'Motor', aktionen:aktionen(), pakete:[{ id:'motor', name
   merkmale:{ drehzahl:{ name:'Drehzahl', einheit:'U/min' }, temperatur:{ name:'Temperatur', einheit:'°C' }, aktiv:{ name:'Gerade aktiv' } }, quelle:'Rechenmodell, keine echte Maschine' }, {
   ...v.dienste(),
   beobachte:({ ids, an }) => { ids.forEach(i => an ? beob.add(i) : beob.delete(i)); takt = -1; },
-  aktion:({ id, wert }) => { if (id === 'an') an = !!wert; else if (id === 'gas') soll = Math.min(6000, Math.max(700, +wert || 700)); else throw Error('kenne ich nicht'); l.melde('aktionen', { aktionen:aktionen() }); },
+  aktion:({ id, wert }) => { if (id === 'an') an = !!wert; else if (id === 'gas') soll = Math.min(6000, Math.max(700, +wert || 700)); else throw Error('kenne ich nicht'); l.melde('karte', { aktionen:aktionen() }); },
 });
 setInterval(schritt, 50);
 </script>

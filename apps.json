@@ -1,0 +1,160 @@
+[
+ {
+  "id": "chemie",
+  "name": "Chemie",
+  "text": "Vom Periodensystem zum Molekül und zurück.",
+  "farbe": "#1f5fbf",
+  "start": "elemente/alle",
+  "module": [
+   "raum",
+   "raster",
+   "fluss",
+   "werte",
+   "molview",
+   "elemente",
+   "molekuele"
+  ],
+  "beispiele": [
+   {
+    "id": "elemente/alle",
+    "name": "Periodensystem"
+   },
+   {
+    "id": "molekuele/wasser",
+    "name": "Wasser"
+   },
+   {
+    "id": "elemente/O",
+    "name": "Wo steckt Sauerstoff?"
+   }
+  ]
+ },
+ {
+  "id": "medizin",
+  "name": "Medizin",
+  "text": "Die Inhalte der Lern-App, dazu das 3D-Modell von HumanMed.",
+  "farbe": "#c8322b",
+  "module": [
+   "humanmed",
+   "raster",
+   "fluss",
+   "lernapp"
+  ],
+  "beispiele": [
+   {
+    "id": "cardiovascular-system/heart",
+    "name": "Herz"
+   },
+   {
+    "id": "skeletal-system/femur",
+    "name": "Oberschenkelknochen"
+   },
+   {
+    "id": "common-diseases/iron_deficiency",
+    "name": "Eisenmangel"
+   }
+  ]
+ },
+ {
+  "id": "motor",
+  "name": "Motor",
+  "text": "Eine laufende Maschine: ansehen, Gas geben, Werte verfolgen.",
+  "farbe": "#ffc93c",
+  "hell": true,
+  "start": "motor/motor",
+  "module": [
+   "raum",
+   "raster",
+   "fluss",
+   "werte",
+   "motor"
+  ],
+  "beispiele": [
+   {
+    "id": "motor/motor",
+    "name": "Der ganze Motor"
+   },
+   {
+    "id": "motor/takte",
+    "name": "Die vier Takte"
+   },
+   {
+    "id": "motor/kolben",
+    "name": "Kolben"
+   }
+  ]
+ },
+ {
+  "id": "ablauf",
+  "name": "Ablauf",
+  "text": "Eine Bestellung vom Eingang bis zur Zustellung, Schritt für Schritt.",
+  "farbe": "#1f7a3d",
+  "start": "bestellung/ablauf",
+  "module": [
+   "fluss",
+   "raster",
+   "werte",
+   "bestellung"
+  ],
+  "beispiele": [
+   {
+    "id": "bestellung/ablauf",
+    "name": "Ablauf einer Bestellung"
+   }
+  ]
+ },
+ {
+  "id": "alles",
+  "name": "Alles zusammen",
+  "text": "Alle Inhalte und alle Ansichten in einer App, miteinander verbunden.",
+  "farbe": "#5b3fb5",
+  "module": [
+   "humanmed",
+   "karte",
+   "raum",
+   "raster",
+   "fluss",
+   "werte",
+   "molview",
+   "elemente",
+   "molekuele",
+   "bruecken",
+   "lernapp",
+   "motor",
+   "bestellung",
+   "orte",
+   "zahlen"
+  ],
+  "beispiele": [
+   {
+    "id": "elemente/Fe",
+    "name": "Eisen: vom Element zum Blut"
+   },
+   {
+    "id": "motor/motor",
+    "name": "Motor"
+   },
+   {
+    "id": "orte/hamburg",
+    "name": "Hamburg"
+   },
+   {
+    "id": "zahlen/360",
+    "name": "Die Zahl 360"
+   }
+  ]
+ },
+ {
+  "id": "eigen",
+  "name": "Selbst zusammenstecken",
+  "text": "Leer anfangen und eigene Bausteine einstecken.",
+  "farbe": "#5d6472",
+  "module": [
+   "raum",
+   "raster",
+   "fluss",
+   "werte"
+  ],
+  "beispiele": []
+ }
+]
