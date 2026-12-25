@@ -1,0 +1,9 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Inhalt aus einer Datei</title>
+<script type="module">
+// Inhalte ohne Programmieren: ?datei=../inhalte/….json im Format des Vertrags
+import { Vorrat, quelle } from '../quelle.js';
+const adresse = new URL(new URLSearchParams(location.search).get('datei'), location.href);
+if (adresse.origin !== location.origin) throw Error('Nur eigene Dateien');
+const d = await (await fetch(adresse)).json(), v = new Vorrat(); v.fuege(d);
+quelle({ name:d.name, pakete:d.pakete, merkmale:d.merkmale, quelle:d.quelle }, v.dienste());
+</script>

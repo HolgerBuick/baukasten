@@ -1,0 +1,59 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Viertaktmotor</title>
+<script type="module">
+// Eine laufende Maschine: Teile mit Form, Arbeitstakte als Ablauf, laufende Werte, Bedienung.
+import { Vorrat, quelle } from '../quelle.js';
+const v = new Vorrat(), R = 1.2, L = 3.4;   // Kurbelradius, Pleuellänge
+const t = (id, name, teilVon, text, eigenschaften = {}) => ({ id:'motor/' + id, name, teilVon:teilVon && 'motor/' + teilVon, text, eigenschaften });
+v.fuege({ dinge:[
+  t('motor', 'Viertaktmotor', null, 'Verwandelt die Wärme verbrennenden Kraftstoffs in Drehung. Gezeigt ist ein Zylinder, stark verlangsamt.', { drehzahl:900, temperatur:20 }),
+  t('kurbeltrieb', 'Kurbeltrieb', 'motor', 'Macht aus dem Auf und Ab des Kolbens eine Drehung.'),
+  t('kolben', 'Kolben', 'kurbeltrieb', 'Wird vom brennenden Gas nach unten gedrückt.', { form:{ art:'zylinder', r:1.15, h:1.1 }, farbe:'#c9ced6' }),
+  t('pleuel', 'Pleuelstange', 'kurbeltrieb', 'Verbindet Kolben und Kurbelwelle.', { form:{ art:'quader', b:.42, h:L, t:.3 }, farbe:'#8f98a5' }),
+  t('kurbelwelle', 'Kurbelwelle', 'kurbeltrieb', 'Dreht sich und gibt die Kraft weiter.', { form:{ art:'zylinder', r:1.7, h:.35 }, farbe:'#5d6b7d', lage:[0, 0, -.55], drehung:[Math.PI / 2, 0, 0] }),
+  t('kurbelzapfen', 'Kurbelzapfen', 'kurbelwelle', 'Hier greift die Pleuelstange an.', { form:{ art:'zylinder', r:.3, h:.9 }, farbe:'#e0a43a', drehung:[Math.PI / 2, 0, 0] }),
+  t('brennraum', 'Brennraum', 'motor', 'Raum über dem Kolben, in dem das Gemisch brennt.'),
+  t('zylinder', 'Zylinder', 'brennraum', 'Führt den Kolben.', { form:{ art:'rohr', r:1.3, h:4.4 }, farbe:'#7fa7c9', lage:[0, 4.3, 0], deckkraft:.22 }),
+  t('zuendkerze', 'Zündkerze', 'brennraum', 'Zündet das Gemisch mit einem Funken.', { form:{ art:'zylinder', r:.16, h:1.1 }, farbe:'#f2f2f2', lage:[0, 6.9, 0] }),
+  t('gas', 'Gasfüllung', 'brennraum', 'Erst Luft mit Kraftstoff, nach der Zündung heißes Abgas.', { form:{ art:'zylinder', r:1.13, h:1 }, farbe:'#5aa9e6', deckkraft:.5 }),
+  t('ventile', 'Ventile', 'motor', 'Lassen Frischgas ein und Abgas aus.'),
+  t('einlass', 'Einlassventil', 'ventile', 'Öffnet beim Ansaugen.', { form:{ art:'zylinder', r:.42, h:.14 }, farbe:'#4c9be8' }),
+  t('auslass', 'Auslassventil', 'ventile', 'Öffnet beim Ausstoßen.', { form:{ art:'zylinder', r:.42, h:.14 }, farbe:'#d9674a' }),
+  t('takte', 'Die vier Takte', 'motor', 'Der Ablauf, der sich ständig wiederholt.'),
+  t('ansaugen', 'Ansaugen', 'takte', 'Der Kolben geht nach unten, das Einlassventil ist offen: Gemisch strömt ein.'),
+  t('verdichten', 'Verdichten', 'takte', 'Der Kolben geht nach oben, beide Ventile sind zu: Das Gemisch wird zusammengedrückt.'),
+  t('arbeiten', 'Arbeiten', 'takte', 'Der Funke zündet, das heiße Gas drückt den Kolben nach unten.'),
+  t('ausstossen', 'Ausstoßen', 'takte', 'Der Kolben geht nach oben, das Auslassventil ist offen: Abgas strömt aus.'),
+], verbindungen:[
+  ...[['ansaugen','verdichten','danach'],['verdichten','arbeiten','Zündung'],['arbeiten','ausstossen','danach'],['ausstossen','ansaugen','von vorn'],
+    ['gas','kolben','drückt'],['kolben','pleuel','schiebt'],['pleuel','kurbelwelle','dreht'],['zuendkerze','gas','zündet']]
+    .map(([a, b, name], i) => ({ id:'motor/v' + i, von:'motor/' + a, nach:'motor/' + b, name })) ] });
+const TAKTE = ['ansaugen', 'verdichten', 'arbeiten', 'ausstossen'];
+let soll = 900, dreh = 900, temp = 20, an = true, w = 0, zuletzt = performance.now(), takt = -1, langsam = 0;
+const beob = new Set();
+const aktionen = () => [{ id:'an', name:'Motor läuft', art:'schalter', wert:an }, { id:'gas', name:'Gas', art:'regler', von:700, bis:6000, wert:soll, einheit:'U/min' }];
+function schritt() {
+  const jetzt = performance.now(), dt = Math.min(.2, (jetzt - zuletzt) / 1000); zuletzt = jetzt;
+  dreh += ((an ? soll : 0) - dreh) * Math.min(1, dt * 1.5); if (dreh < 1) dreh = 0;
+  temp += ((an ? 60 + dreh / 100 : 20) - temp) * dt * .05;
+  w = (w + dt * dreh / 60 * 2 * Math.PI / 40) % (4 * Math.PI);   // 40-fach verlangsamt
+  const x = Math.sin(w) * R, y = Math.cos(w) * R, k = y + Math.sqrt(L * L - x * x), oben = k + .55, dach = 6.4, nr = Math.floor(w / Math.PI);
+  const werte = [
+    ['kolben', { lage:[0, k, 0] }], ['pleuel', { lage:[x / 2, (y + k) / 2, 0], drehung:[0, 0, Math.asin(x / L)] }],
+    ['kurbelwelle', { drehung:[Math.PI / 2, w, 0] }], ['kurbelzapfen', { lage:[x, y, -.1] }],
+    ['gas', { lage:[0, (oben + dach) / 2, 0], mass:[1, dach - oben, 1], farbe:['#5aa9e6', '#7a86d8', '#ff7a2f', '#8a8a8a'][nr] }],
+    ['einlass', { lage:[-.55, nr === 0 ? 6 : 6.4, 0] }], ['auslass', { lage:[.55, nr === 3 ? 6 : 6.4, 0] }]];
+  if (nr !== takt) { takt = nr; TAKTE.forEach((n, i) => werte.push([n, { aktiv:i === nr }])); }
+  if (++langsam % 10 === 0) werte.push(['motor', { drehzahl:Math.round(dreh), temperatur:Math.round(temp * 10) / 10 }]);
+  for (const [id, e] of werte) Object.assign(v.dinge.get('motor/' + id).eigenschaften, e);
+  const raus = werte.filter(([id]) => beob.has('motor/' + id)).map(([id, eigenschaften]) => ({ id:'motor/' + id, eigenschaften }));
+  if (raus.length) l?.melde('wert', { werte:raus });
+}
+let l; schritt();
+l = await quelle({ name:'Motor', aktionen:aktionen(), pakete:[{ id:'motor', name:'Viertaktmotor', wurzel:'motor/motor' }],
+  merkmale:{ drehzahl:{ name:'Drehzahl', einheit:'U/min' }, temperatur:{ name:'Temperatur', einheit:'°C' }, aktiv:{ name:'Gerade aktiv' } }, quelle:'Rechenmodell, keine echte Maschine' }, {
+  ...v.dienste(),
+  beobachte:({ ids, an }) => { ids.forEach(i => an ? beob.add(i) : beob.delete(i)); takt = -1; },
+  aktion:({ id, wert }) => { if (id === 'an') an = !!wert; else if (id === 'gas') soll = Math.min(6000, Math.max(700, +wert || 700)); else throw Error('kenne ich nicht'); l.melde('aktionen', { aktionen:aktionen() }); },
+});
+setInterval(schritt, 50);
+</script>

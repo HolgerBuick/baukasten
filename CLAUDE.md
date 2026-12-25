@@ -1,0 +1,17 @@
+# Baukasten: Arbeitsregeln
+
+## Mit wem du arbeitest
+- Holger, kein Programmierer, schreibt Deutsch, meist am Handy (Android). Deutsch antworten, kurz, ohne Fachjargon.
+- Er will fertige, geprüfte Ergebnisse und eigene Vorschläge für nächste Schritte. Er kopiert nichts von Hand.
+- „Nicht nur zusammenfrickeln“: erst saubere Architektur, von Anfang an breit angelegt, damit Erweiterungen später keinen Umbau brauchen.
+- Texte der App: einfaches Deutsch.
+
+## Git
+- Direkt auf `main` committen und pushen, keine Zweige, kein Pull Request, nie Force-Push; vorher `git pull --rebase origin main`.
+- Nur Getestetes veröffentlichen.
+
+## Aufbau
+- `vertrag.js` Nachrichten und Anmeldung, `kern.js` Vermittlung ohne Fachwissen und ohne Oberfläche, `quelle.js` Hilfe für Datenquellen.
+- `quellen/` Datenmodule, `ansichten/` Darstellungen (fehlen noch), `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
+- Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
+- Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.

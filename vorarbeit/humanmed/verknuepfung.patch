@@ -1,0 +1,224 @@
+diff --git a/README.md b/README.md
+index 5ee9af4..50692e7 100644
+--- a/README.md
++++ b/README.md
+@@ -4,6 +4,7 @@ Der menschliche Körper in 3D: https://holgerbuick.github.io/humanmed/
+ 
+ - Skelett, Muskeln, Kreislauf, Nerven, Organe, Lymphe, Bänder und Haut einzeln oder zusammen
+ - drehen, vergrößern, antippen (Name deutsch, lateinisch, englisch), suchen, ausblenden
++- beim Antippen die Erklärung aus der [Lern-App](https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html), mit Link dorthin und zurück
+ - Gelenke bewegen, Gehen, Winken, Kniebeuge, Herzschlag und Atmung
+ - als App installierbar (läuft dann ohne Netz), als einzelne HTML-Datei herunterladbar, teilbar
+ 
+@@ -20,4 +21,7 @@ Die Dateien unter `modelle/` entstehen aus den FBX-Dateien von
+ 
+     npm run modelle -- /pfad/zu/FBX
+ 
++Die Erklärungen erzeugt `node build/texte.mjs` aus den Datensätzen der Lern-App (`modelle/texte.json`;
++schreibt dort auch `datasets/views.json`). Nach Änderungen an den Datensätzen neu ausführen.
++
+ Lizenzen der 3D-Modelle: [LIZENZEN.md](LIZENZEN.md)
+diff --git a/build/modelle.mjs b/build/modelle.mjs
+index 780779f..dc72530 100644
+--- a/build/modelle.mjs
++++ b/build/modelle.mjs
+@@ -187,7 +187,8 @@ function benenne(roh) {
+   const m = roh.match(/^(.*?)([lr])$/);
+   if (m && !namen.has(norm(roh))) kern = m[1], seite = m[2];
+   kern = kern.replace(/_/g, ' ').replace(/[()*]/g, '').trim();
+-  const e = namen.get(norm(kern));
++  // manche FBX-Namen tragen am Ende ein überzähliges j, o oder i
++  const e = namen.get(norm(kern)) || (/[joi]$/.test(kern) ? namen.get(norm(kern.slice(0, -1))) : undefined);
+   return { en:e?.en.replace(/[()]/g,'') || kern, la:e?.la.replace(/[()]/g,'') || '', s:seite };
+ }
+ 
+diff --git a/build/test.mjs b/build/test.mjs
+index b621d83..e7f6c91 100644
+--- a/build/test.mjs
++++ b/build/test.mjs
+@@ -26,6 +26,10 @@ for (const e of ['muskeln','kreislauf','nerven','organe','lymphe','baender','hau
+ }
+ await s.fill('#suche', 'femur'); await s.locator('#funde button').first().click();
+ assert.match(await s.locator('#kName').innerText(), /Oberschenkelknochen/);
++await s.locator('#kLern').waitFor();
++assert.match(await s.locator('#kLern').getAttribute('href'), /#node=skeletal-system\/femur$/);
++assert.ok((await s.locator('#kText').innerText()).length > 20);
++await s.screenshot({ path:(process.env.BILD || '/tmp/durchsicht.png').replace('.png', '-karte.png') });
+ await s.click('#kZu'); await s.click('[data-blick="0,0,1"]'); await s.waitForTimeout(1500);
+ let getroffen = false;
+ for (let y = 150; y < 600 && !getroffen; y += 12) { await s.mouse.click(195, y); getroffen = await s.locator('#karte').isVisible(); }
+@@ -38,10 +42,22 @@ await s.locator('[data-deck="muskeln"]').fill('15');
+ assert.equal(await s.evaluate(() => humanmed.ebenen.muskeln.mesh.material.opacity), .15);
+ await s.screenshot({ path:process.env.BILD || '/tmp/durchsicht.png' });
+ await s.click('[data-ebene="muskeln"]'); await s.click('[data-blatt="durchsicht"]');
+-await s.waitForFunction(async () => (await (await caches.open('humanmed-2')).keys()).length >= 14, null, { timeout:120000, polling:1000 });
++await s.waitForFunction(async () => (await (await caches.open('humanmed-3')).keys()).length >= 14, null, { timeout:120000, polling:1000 });
+ await kontext.setOffline(true);
+ await s.reload(); await bereit();
+ await s.click('[data-ebene="nerven"]'); await s.waitForFunction(() => humanmed.ebenen.nerven.mesh?.visible, null, { timeout:120000 });
++// Aus der Lern-App kommend: Eintrag wird im Körper gezeigt
++await s.goto(url + '#s=muscular-system/biceps_brachii'); await bereit();
++await s.locator('#kLern').waitFor({ timeout:120000 });
++assert.match(await s.locator('#kName').innerText(), /bizeps|bicep|bicip/i);
++await s.waitForTimeout(1500);
++await s.screenshot({ path:(process.env.BILD || '/tmp/durchsicht.png').replace('.png', '-link.png') });
++// Oberbegriff: das Herz hat keinen eigenen 3D-Teil, zeigt aber seine Teile
++await s.goto(url + '#s=cardiovascular-system/heart'); await bereit();
++await s.waitForFunction(() => document.querySelector('#kGruppe')?.textContent.includes('Gehört zu') || document.querySelector('#kText')?.textContent, null, { timeout:120000 });
++assert.equal(await s.evaluate(() => !!humanmed.ebenen.kreislauf.an), true);
++await s.waitForTimeout(1500);
++await s.screenshot({ path:(process.env.BILD || '/tmp/durchsicht.png').replace('.png', '-herz.png') });
+ assert.deepEqual(fehler, []);
+ console.log('Alles in Ordnung');
+ await browser.close(); server.close();
+diff --git a/src/app.js b/src/app.js
+index b72cdf5..74bbe45 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -73,7 +73,9 @@ const auswahlModus = { value:0 };
+ const ebenen = {};
+ let deck = {};
+ try { deck = JSON.parse(localStorage.getItem('humanmed-deckkraft')) || {}; } catch {}
+-const deckVon = id => deck[id] ?? (id === 'haut' ? 35 : 100);
++// geliehen: nur für den Augenblick durchsichtig, wird nicht gespeichert
++const geliehen = {};
++const deckVon = id => geliehen[id] ?? deck[id] ?? (id === 'haut' ? 35 : 100);
+ 
+ function material(e) {
+   const m = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.62, metalness:0, side:THREE.DoubleSide });
+@@ -187,7 +189,7 @@ function einpassen() {
+ }
+ $('#deckregler').oninput = ev => {
+   const id = ev.target.dataset.deck;
+-  deck[id] = +ev.target.value; ev.target.previousElementSibling.textContent = deck[id] + ' %';
++  delete geliehen[id]; deck[id] = +ev.target.value; ev.target.previousElementSibling.textContent = deck[id] + ' %';
+   if (ebenen[id]) deckkraft(ebenen[id]);
+   try { localStorage.setItem('humanmed-deckkraft', JSON.stringify(deck)); } catch {}
+ };
+@@ -205,6 +207,7 @@ const seite = t => t.s === 'l' ? 'links' : t.s === 'r' ? 'rechts' : '';
+ function waehle(e, nr) {
+   if (e) for (const id of ['bewegen','durchsicht']) if (!$('#' + id).hidden) $(`[data-blatt="${id}"]`).click();
+   if (gewaehlt) setze(gewaehlt.e, gewaehlt.nr, 1, false);
++  entmarkiere();
+   gewaehlt = e ? { e, nr } : null;
+   $('#karte').hidden = !e;
+   if (!e) return;
+@@ -214,7 +217,62 @@ function waehle(e, nr) {
+   $('#kLatein').textContent = t.la && t.la !== h ? t.la : '';
+   $('#kEnglisch').textContent = t.en !== h ? t.en : '';
+   $('#kSystem').textContent = EBENEN[e.nr][1];
++  erklaere(e.id, t.en);
+ }
++
++// ---------- Erklärungen aus der Lern-App ----------
++const LERNAPP = 'https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html';
++let texte;
++const ladeTexte = () => texte ??= json('texte.json').catch(f => { texte = undefined; throw f; });
++async function erklaere(ebene, en) {
++  $('#kInfo').hidden = true;
++  let T; try { T = await ladeTexte(); } catch { return; }
++  const g = gewaehlt;
++  if (!g || g.e.id !== ebene || g.e.teile[g.nr].en !== en) return;   // inzwischen etwas anderes angetippt
++  const z = T.teile[ebene]?.[en]; if (!z) return;
++  const key = Array.isArray(z) ? z[0] : z, [name, text] = T.texte[key];
++  $('#kGruppe').textContent = Array.isArray(z) ? 'Gehört zu: ' + name : '';
++  $('#kText').textContent = text;
++  $('#kLern').href = LERNAPP + '#node=' + key;
++  $('#kInfo').hidden = false;
++}
++// Von der Lern-App kommend (#s=datensatz/eintrag): die passenden Teile zeigen und hervorheben.
++let markiert = [];
++function entmarkiere() {
++  for (const [e, nr] of markiert) setze(e, nr, 1, false); markiert = [];
++  for (const id in geliehen) { delete geliehen[id]; if (ebenen[id]?.mesh) deckkraft(ebenen[id]); }
++  if (ebenen.skelett) regler();
++}
++async function vonLink() {
++  const key = decodeURIComponent(location.hash.match(/^#s=(.+)$/)?.[1] || '');
++  if (!key) return;
++  let T; try { T = await ladeTexte(); } catch { return melde('Konnte nicht laden.', 5000); }
++  const schluessel = new Set([key, ...(T.gruppen?.[key] || [])]);
++  const passt = ([, z]) => schluessel.has(Array.isArray(z) ? z[0] : z);
++  // die Ebene mit den meisten passenden Teilen
++  const [ebene, namen] = EBENEN.map(([id]) => [id, new Set(Object.entries(T.teile[id] || {}).filter(passt).map(x => x[0]))])
++    .sort((a, b) => b[1].size - a[1].size)[0];
++  if (!namen.size) return melde('Dazu gibt es noch nichts im 3D-Modell.', 5000);
++  await zeige(ebene, true);
++  const e = ebenen[ebene]; if (!e.mesh) return;
++  // Skelett bleibt als Orientierung, alles andere aus
++  for (const [id] of EBENEN) if (id !== ebene && id !== 'skelett' && ebenen[id]?.an) await zeige(id, false);
++  const teile = e.teile.filter(t => namen.has(t.en));
++  waehle(e, teile[0].nr);
++  for (const t of teile) { setze(e, t.nr, 0, false); setze(e, t.nr, 1, true); markiert.push([e, t.nr]); }
++  const box = teile.reduce((b, t) => b.union(t.box), new THREE.Box3());
++  const groesse_ = box.getSize(new THREE.Vector3()).length();
++  // Knochen davor würden das Ziel verdecken
++  if (ebene !== 'skelett' && ebenen.skelett?.mesh) { geliehen.skelett = Math.min(22, deckVon('skelett')); deckkraft(ebenen.skelett); regler(); }
++  // über der Infokarte zeigen
++  await new Promise(r => setTimeout(r));
++  const H = renderer.domElement.clientHeight, unten = Math.max(160, Math.min(H, $('#karte').getBoundingClientRect().top));
++  const d = Math.min(420, Math.max(45, groesse_ * 2.8 * Math.sqrt(H / unten)));
++  const mitte = box.getCenter(new THREE.Vector3());
++  mitte.y -= (H / 2 - (60 + unten) / 2) / H * 2 * d * Math.tan(THREE.MathUtils.degToRad(16));
++  blick([0, 0, 1], mitte.toArray(), d);
++}
++addEventListener('hashchange', vonLink);
+ $('#kZu').onclick = () => waehle(null);
+ $('#kWeg').onclick = () => { const { e, nr } = gewaehlt; waehle(null); setze(e, nr, 0, true); $('#alles').hidden = false; };
+ $('#kNur').onclick = () => {
+@@ -395,7 +453,7 @@ else if ('serviceWorker' in navigator) {
+   // alles im Hintergrund in den Speicher holen, damit die App ohne Netz läuft
+   navigator.serviceWorker.ready.then(() => setTimeout(async () => {
+     for (const [id] of EBENEN) await fetch(`modelle/${id}.bin`).catch(() => {});
+-    await fetch('modelle/namen.json').catch(() => {});
++    for (const f of ['namen', 'texte']) await fetch(`modelle/${f}.json`).catch(() => {});
+   }, 4000));
+ }
+ 
+@@ -403,4 +461,5 @@ else if ('serviceWorker' in navigator) {
+ blick();
+ await zeige('skelett', true);
+ $('#laden').hidden = true;
++vonLink();
+ window.humanmed = { deck, zeige, blick, ebenen, treffer, waehle, heran, stelle, haltung };
+diff --git a/src/seite.html b/src/seite.html
+index 3be1f23..57a2ef1 100644
+--- a/src/seite.html
++++ b/src/seite.html
+@@ -44,7 +44,7 @@ footer > * { pointer-events:auto; }
+ #bewegen, #durchsicht { max-height:34dvh; padding:10px 14px; }
+ #regler, #deckregler { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:4px 18px; }
+ label { display:block; font-size:13px; color:var(--leise); } input[type=range] { display:block; width:100%; height:28px; accent-color:var(--akzent); }
+-#karte p { margin:2px 0 0; } #kLatein { font-style:italic; } #kEnglisch, #kSystem { color:var(--leise); font-size:13px; }
++#karte p { margin:2px 0 0; } #kInfo p { margin-top:8px; } #kLatein { font-style:italic; } #kEnglisch, #kSystem { color:var(--leise); font-size:13px; }
+ a.knopf { display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border:1px solid var(--rand); border-radius:99px; color:inherit; text-decoration:none; }
+ .klein { font-size:12.5px; color:var(--leise); } .klein a { color:var(--akzent); }
+ #laden, #meldung { position:fixed; left:50%; translate:-50% 0; top:45%; padding:10px 18px; border-radius:18px; background:var(--fl); text-align:center; max-width:92vw; }
+@@ -73,6 +73,7 @@ a.knopf { display:inline-flex; align-items:center; min-height:42px; padding:0 14
+ <footer>
+   <section id="karte" hidden aria-live="polite">
+     <h2 id="kName"></h2><p id="kLatein" lang="la"></p><p id="kEnglisch" lang="en"></p><p id="kSystem"></p>
++    <div id="kInfo" hidden><p id="kGruppe" class="klein"></p><p id="kText"></p><p><a id="kLern" class="knopf" target="_blank" rel="noopener">📖 In der Lern-App öffnen</a></p></div>
+     <div class="reihe"><button type="button" id="kHeran">Heranholen</button><button type="button" id="kNur">Nur das</button><button type="button" id="kWeg">Ausblenden</button><button type="button" id="kZu">Schließen</button></div>
+   </section>
+   <section class="blatt" id="bewegen" hidden>
+@@ -89,7 +90,7 @@ a.knopf { display:inline-flex; align-items:center; min-height:42px; padding:0 14
+     <h2>HumanMed</h2>
+     <div class="reihe"><button type="button" id="installieren">Als App installieren</button><a class="knopf" id="datei" href="humanmed.html" download="HumanMed.html">Als Datei herunterladen (14 MB)</a><button type="button" id="teilen">Teilen</button></div>
+     <p class="klein">Ziehen dreht den Körper, zwei Finger (oder das Mausrad) vergrößern, zwei Finger ziehen (oder rechte Maustaste) verschiebt. Antippen zeigt den Namen.</p>
+-    <p class="klein">Zum Lernen, nicht für Diagnosen oder Behandlung.</p>
++    <p class="klein">Zum Lernen, nicht für Diagnosen oder Behandlung. Die Erklärungen stammen aus der Lern-App und sind nicht gegen ein Lehrbuch geprüft.</p>
+     <p class="klein">3D-Modelle, vereinfacht und bearbeitet: <a href="https://www.z-anatomy.com/">Z-Anatomy</a>, The open source atlas of anatomy, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; beruht auf BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>. Darin auch: Cranial Nerves and Foramina (University of Dundee, CAHID, CC BY 4.0), Anatomy of the Inner Ear (University of Dundee School of Medicine, CC BY-NC-SA 4.0), Kidney (lissiecowley, CC BY-NC 4.0), Brainder und White matter (University of Washington).</p>
+   </section>
+   <div class="leiste"><button type="button" data-blatt="bewegen" aria-expanded="false">🚶 Bewegen</button><button type="button" data-blatt="durchsicht" aria-expanded="false">◐ Durchsicht</button></div>
+diff --git a/sw.js b/sw.js
+index 6ecda1f..4658f52 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+ // Netz zuerst, damit neue Stände sofort ankommen; ohne Netz aus dem Speicher.
+-const C = 'humanmed-2', DATEIEN = ['./', 'manifest.webmanifest', 'icon-192.png', 'modelle/gelenke.json', 'modelle/skelett.bin'];
++const C = 'humanmed-3', DATEIEN = ['./', 'manifest.webmanifest', 'icon-192.png', 'modelle/gelenke.json', 'modelle/skelett.bin'];
+ self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(DATEIEN))); });
+ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+ self.addEventListener('fetch', e => {

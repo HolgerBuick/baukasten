@@ -1,0 +1,26 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Inhalte der Lern-App</title>
+<script type="module">
+// Übersetzt die Datensätze der Lern-App in den Vertrag. Jeder Datensatz ist ein Paket und wird erst bei Bedarf geladen.
+import { Vorrat, quelle } from '../quelle.js';
+const ORT = new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
+const lies = async p => { const r = await fetch(new URL(p, ORT)); if (!r.ok) throw Error(p + ': ' + r.status); return r.json(); };
+const liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file }));
+const paket = new Map(liste.map(p => [p.id, p])), nachTitel = new Map(liste.map(p => [p.titel, p.id])), v = new Vorrat();
+const lade = p => p.da ??= lies(p.datei).then(d => {
+  if (!d.nodes) return;
+  const a = id => p.id + '/' + id;
+  v.fuege({
+    dinge:d.nodes.map(n => ({ id:a(n.id), name:n.name, teilVon:n.parent ? a(n.parent) : undefined, text:n.function, auch:[n.en, ...n.synonyms ?? []],
+      eigenschaften:n.etymology ? { herkunft:n.etymology } : {} })),
+    verbindungen:[...d.edges.map(e => ({ id:a(e.id), von:a(e.from), nach:a(e.to), name:e.name, text:e.function })),
+      ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft' })))],
+  });
+}).catch(f => { p.da = undefined; throw f; });
+// Krankheiten verweisen in andere Pakete: Fragt jemand nach Verbindungen, müssen sie mit da sein.
+const vor = ids => Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade));
+const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
+dienste.verbindungen = async p => { if (p.ids.some(i => paket.has(i.split('/')[0]))) await lade(paket.get('common-diseases')); return verbindungen(p); };
+const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
+quelle({ name:'Lern-App', merkmale:{ herkunft:{ name:'Wortherkunft' } }, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft',
+  pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) })) }, dienste);
+</script>

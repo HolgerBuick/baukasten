@@ -1,0 +1,17 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Zahlen</title>
+<script type="module">
+// Eine unendliche Quelle: Nichts ist gespeichert, alles wird auf Nachfrage berechnet.
+import { quelle } from '../quelle.js';
+const teiler = n => { const t = []; for (let p = 2, r = n; r > 1 && p * p <= n || r > 1; p++) { if (p * p > r) p = r; while (r % p === 0) { t.push(p); r /= p; } } return t; };
+const MAX = 1e9, zahl = id => { const n = +id.split('/')[1]; return Number.isInteger(n) && n > 0 && n <= MAX ? n : null; };
+const ding = n => { const t = teiler(n); return { id:'zahlen/' + n, name:String(n), teilVon:'zahlen/alle', teile:0,
+  text:n === 1 ? 'Die Eins ist keine Primzahl.' : t.length === 1 ? 'Eine Primzahl.' : n + ' = ' + t.join(' · '), eigenschaften:{ primteiler:t.length } }; };
+const alle = { id:'zahlen/alle', name:'Alle Zahlen', text:'So viele, dass man sie nicht laden kann, nur befragen.', eigenschaften:{} };
+quelle({ name:'Zahlen', pakete:[{ id:'zahlen', name:'Zahlen', wurzel:'zahlen/alle' }], merkmale:{ primteiler:{ name:'Anzahl Primteiler' } } }, {
+  ding:({ ids }) => ({ dinge:ids.map(i => i === alle.id ? alle : zahl(i) && ding(zahl(i))).filter(Boolean) }),
+  teile:({ ids, ab = 0, anzahl = 200 }) => ids.includes(alle.id) ? { gesamt:MAX, dinge:Array.from({ length:Math.min(anzahl, 200) }, (_, i) => ding(ab + i + 1)) } : { gesamt:0, dinge:[] },
+  verbindungen:({ ids }) => ({ verbindungen:ids.map(zahl).filter(n => n > 1).flatMap(n => { const t = [...new Set(teiler(n))];
+    return t[0] === n ? [] : t.map(p => ({ id:'zahlen/' + p + '-' + n, von:'zahlen/' + p, nach:'zahlen/' + n, name:'teilt' })); }) }),
+  suche:({ text }) => ({ dinge:zahl('x/' + text.trim()) ? [ding(+text)] : [] }),
+});
+</script>
