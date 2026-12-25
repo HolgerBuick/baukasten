@@ -39,5 +39,7 @@ Die veröffentlichte Fassung wertet `#s=datensatz/eintrag` noch nicht aus (gepr�
 Das Auswerten steht schon in `vorarbeit/humanmed/verknuepfung.patch`; danach den `hinweis` streichen.
 Nach dem Anschluss `vorarbeit/` löschen.
 
-## Offene Entscheidung für Holger
-Das Repository ist privat. Damit die App wie die anderen über GitHub Pages läuft, muss es öffentlich sein (bei kostenlosem Konto).
+## Veröffentlichung
+Das Repository ist öffentlich. Die App läuft über GitHub Pages direkt aus den Dateien auf `main` („Deploy from a branch“, Ordner `/ (root)`): https://holgerbuick.github.io/baukasten/
+Es gibt keinen Bauschritt, und so soll es bleiben: nur relative Adressen, weil die App im Unterordner `/baukasten/` liegt; `.nojekyll` sorgt dafür, dass alle Dateien unverändert ausgeliefert werden.
+Jeder Push auf `main` ist damit nach ein bis zwei Minuten live.
