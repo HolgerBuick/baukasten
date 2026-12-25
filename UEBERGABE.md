@@ -14,11 +14,11 @@ Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den
 ## Was da ist
 Die erste benutzbare Fassung: Startseite mit sechs Apps (`apps.json`), 15 Bausteine (`katalog.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (32 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (35 Prüfungen, etwa 20 Sekunden; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json`, bei Bedarf in `apps.json`.
 
 ## Was fehlt
-- Installierbar und offline. Danach Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
+- Eintrag in der App-Liste (`HolgerBuick/home`, `index.html`).
 
 ## Erkenntnisse, die nicht verloren gehen sollen
 - „Abspielen“ braucht keine eigene Fähigkeit; Steuern geht über Aktionen, der Zustand einer Ansicht sind ihre Aktionswerte.

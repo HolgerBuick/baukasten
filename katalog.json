@@ -30,14 +30,15 @@
  {
   "id": "humanmed",
   "name": "HumanMed",
-  "text": "Zeigt Körperteile im 3D-Modell von HumanMed. Braucht Internet.",
+  "text": "Zeigt Körperteile im 3D-Modell von HumanMed.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/humanmed/#s={paket}/{kennung}",
    "nur": "inhalte/humanmed.json",
    "quelle": "HumanMed"
-  }
+  },
+  "offline": 12
  },
  {
   "id": "molview",
@@ -48,7 +49,8 @@
   "einstellungen": {
    "muster": "https://embed.molview.org/v1/?mode=balls&cid={pubchem}",
    "quelle": "MolView"
-  }
+  },
+  "netz": true
  },
  {
   "id": "karte",
@@ -59,7 +61,8 @@
   "einstellungen": {
    "muster": "https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}",
    "quelle": "OpenStreetMap"
-  }
+  },
+  "netz": true
  },
  {
   "id": "elemente",
@@ -84,9 +87,10 @@
  {
   "id": "lernapp",
   "name": "Lern-App Medizin",
-  "text": "Körper und Krankheiten aus der Lern-App. Braucht Internet.",
+  "text": "Körper und Krankheiten aus der Lern-App.",
   "art": "inhalt",
-  "adresse": "quellen/lernapp.html"
+  "adresse": "quellen/lernapp.html",
+  "offline": 3
  },
  {
   "id": "bruecken",

@@ -21,6 +21,7 @@ Anmelden kommt **vor** dem Laden großer Daten, sonst gilt das Modul als stumm.
 | `beobachte` | `{ids, an}` | laufende Werte an oder aus, kommen als Meldung `wert` |
 | `kennt` | `{dinge}` | `{ids}`: was die Ansicht davon zeigen kann |
 | `zeige` | `{ids, wahl}` | zeigt `ids` und hebt hervor; `wahl` ist das angetippte Ding. Löst nie `gewaehlt` aus. Ein Fehler mit Text erscheint in der Hülle |
+| `mitnehmen` | – | `{adressen, seiten}`: was für den Betrieb ohne Netz zu holen ist. Dateien legt die App ab, `seiten` speichern sich selbst (unten). Im Katalog steht dazu `offline` (Größe in MB); `netz:true` heißt, der Baustein braucht immer Internet |
 | `aktion` | `{id, wert, ding}` | führt eine angebotene Aktion aus |
 
 Ein Modul bietet nur an, was es kann. `ding`, `teile`, `verbindungen`, `suche`, `beobachte` darf es auch die Hülle fragen;
@@ -62,6 +63,7 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 - `{jsonrpc:'2.0', method:'bereit'}`: Sie folgt einem neuen `#…` selbst, der Rahmen lädt sie dann nicht neu.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die Hülle zeigt den Text dazu.
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
+- `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
 ## Regeln
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.

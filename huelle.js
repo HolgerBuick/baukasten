@@ -1,6 +1,7 @@
 // Die Oberfläche: Startseite, Suche, Pfad, Ansichten, Karte, Bausteine. Kennt kein Fachgebiet.
 import { Huelle } from './kern.js';
 import { h, zeig, letzte } from './ansicht.js';
+import { bereich } from './mitnehmen.js';
 const $ = id => document.getElementById(id), json = async p => (await fetch(new URL(p, import.meta.url))).json();
 const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('baukasten:' + k)); } catch { return null; } },
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
@@ -14,7 +15,7 @@ const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('
 if (app) starteApp(); else {
   $('start').hidden = false;
   $('start').append(h('h1', null, 'Baukasten'), h('p', null, 'Inhalte auf der einen Seite, Ansichten auf der anderen. Jede App unten ist nur eine Auswahl von Bausteinen, die du ändern kannst.'),
-    h('ul', null, apps.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${/^#\w{6}$/.test(a.farbe) ? a.farbe : '#1f5fbf'}` }, h('h2', null, a.name), h('p', null, a.text))))));
+    h('ul', null, apps.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${/^#\w{6}$/.test(a.farbe) ? a.farbe : '#1f5fbf'}` }, h('h2', null, a.name), h('p', null, a.text))))), bereich(katalog) ?? '');
 }
 
 function starteApp() {

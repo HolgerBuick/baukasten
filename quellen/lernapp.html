@@ -19,6 +19,7 @@ const lade = p => p.da ??= lies(p.datei).then(d => {
 const vor = async ids => { await bereit; await Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade)); };
 const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
 dienste.verbindungen = async p => { await bereit; const k = paket.get('common-diseases'); if (k && p.ids.some(i => paket.has(i.split('/')[0]))) await lade(k).catch(() => {}); return verbindungen(p); };
+dienste.mitnehmen = async () => { await bereit; if (!liste.length) throw Error('Die Lern-App ist gerade nicht erreichbar'); return { adressen:['index.json', ...liste.map(p => p.datei)].map(p => new URL(p, ort).href) }; };
 const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
 const l = await quelle({ name:'Lern-App', merkmale:{ herkunft:{ name:'Wortherkunft' } }, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
 if (l) try {

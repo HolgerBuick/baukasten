@@ -1,9 +1,9 @@
 // Prüft die App im Browser: node tests/pruefe.mjs [Suchwort]. Jede Prüfung läuft in einem eigenen Browserfenster, mehrere zugleich.
-import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { starte } from './server.mjs';
+import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { starte } from './server.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const EIGEN = 'http://localhost:8811/', FREMD = 'http://localhost:8812/', server = [await starte(8811), await starte(8812)];
 const browser = await chromium.launch({ args:['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), pruefungen = [];
-const pruefe = (name, tu, erlaubt) => pruefungen.push({ name, tu, erlaubt });
+const pruefe = (name, tu, erlaubt, speicher) => pruefungen.push({ name, tu, erlaubt, speicher });   // speicher: mit Service Worker
 const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', de:{ file:'de/cell-biology.json', label:'Zelle' } }] },
   'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
   'de/cell-biology.json':{ meta:{ label:'Zelle' }, nodes:[{ id:'cell', name:'Zelle', parent:null }], edges:[] } };
@@ -93,6 +93,22 @@ pruefe('Vermittlung: spätes Modul, Nachrücken bei doppeltem Paket, Fähigkeit 
     aus.kannNicht = await b.leitung.frage('fliegen').catch(f => f.message); aus.wer = [await h.waehle('probe/b'), await h.waehle('nix/da')]; return aus; });
   assert.deepEqual(r, { vorher:'meldet sich nicht', nachher:[undefined, ['spaet']], doppelt:[1, 0, 1], danach:[1, 'Pyramide'], kannNicht:'„fliegen“ kann ich nicht', wer:[true, false] }); });
 pruefe('Kein Netz: Lern-App meldet Störung, der Rest geht', async p => { await p.route(/colab-knowledge-graph/, r => r.abort()); await p.goto(EIGEN + '?app=alles#elemente/Fe'); await heisst(p, 'Eisen'); await p.locator('#bausteine i').waitFor(); }, /Failed to load|ERR_FAILED/);
+pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p => {
+  const HIER = 'http://localhost:8813/', s = await starte(8813); await p.goto(HIER); await p.getByText('Die App läuft auch ohne Internet').waitFor(); await p.evaluate(() => navigator.serviceWorker.ready);
+  // Jede Datei der App ist gespeichert, auch die eines neuen Bausteins
+  const da = await p.evaluate(async () => (await (await caches.open('baukasten-app-1')).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'lib'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));
+  assert.deepEqual(soll.filter(d => !da.includes(d)), [], 'nicht gespeichert');
+  await new Promise(ja => { s.close(ja); s.closeAllConnections(); }); await p.context().setOffline(true);
+  await p.goto(HIER); await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
+  await p.goto(HIER + '?app=motor#motor/kolben'); await heisst(p, 'Kolben'); await reiter(p, 'Raum').waitFor();
+  await p.goto(HIER + '?app=alles#orte/hamburg'); await heisst(p, 'Hamburg'); await reiter(p, 'Landkarte').click(); await p.getByText('Das braucht Internet').waitFor();
+  }, /Failed to load|ERR_|fetch|braucht Internet/, true);
+pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
+  let kaputt = true; await p.context().route(/\/humanmed\/$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
+  await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
+  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 3);
+  await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
 for (const [a, was] of Object.entries({ raster:'Fe', raum:null, fluss:'Lager prüfen', werte:'Drehzahl', fremd:null })) pruefe(`Ansicht allein: ${a}`, async p => {
   await p.goto(EIGEN + `ansichten/${a}.html`); if (was) await p.getByText(was, { exact:true }).first().waitFor(); else if (a === 'fremd') await p.locator('iframe[src*="openstreetmap"]').waitFor();
   else { await p.waitForTimeout(1500); const b = await p.locator('canvas').screenshot(); assert(b.length > 6000, 'Bild leer: ' + b.length); }
@@ -102,8 +118,9 @@ for (const q of ['motor', 'zahlen', 'ablauf.html?datei=../inhalte/bestellung.jso
 // ---------- Ausführen ----------
 const wahl = pruefungen.filter(x => !process.argv[2] || x.name.includes(process.argv[2])); let schlecht = 0; const schlange = [...wahl];
 await Promise.all(Array.from({ length:5 }, async () => { for (let x; x = schlange.shift();) {
-  const k = await browser.newContext({ viewport:{ width:390, height:800 }, isMobile:true, hasTouch:true, locale:'de-DE' }), p = await k.newPage(), fehler = []; p.setDefaultTimeout(8000);
-  p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => m.type() === 'error' && fehler.push(m.text()));
+  const k = await browser.newContext({ viewport:{ width:390, height:800 }, isMobile:true, hasTouch:true, locale:'de-DE', serviceWorkers:x.speicher ? 'allow' : 'block' }), p = await k.newPage(), fehler = []; p.setDefaultTimeout(8000);
+  p.on('pageerror', e => /Service worker is disabled because the context is sandboxed/.test(e.message) || fehler.push(e.message));   // kommt von der Sperre des Prüfwerkzeugs
+  p.on('console', m => m.type() === 'error' && fehler.push(m.text()));
   await k.route(/^https:/, r => { const n = r.request().url().split('/datasets/')[1]; return LERN[n] ? r.fulfill({ json:LERN[n], headers:{ 'access-control-allow-origin':'*' } }) : r.fulfill({ contentType:'text/html', body:'Fremde Seite' }); });
   const t = Date.now(); try { await x.tu(p); const f = fehler.filter(f => !x.erlaubt?.test(f)); assert.deepEqual(f, [], 'Fehler im Browser'); console.log('gut     ', x.name, `${Date.now() - t} ms`); }
   catch (f) { schlecht++; console.log('SCHLECHT', x.name, '\n   ', String(f.message).slice(0, 700), fehler.join('\n    ')); }
