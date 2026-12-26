@@ -18,4 +18,5 @@
 - `quellen/` Datenmodule, `ansichten/` Darstellungen, `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
 - Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
+- Passen die Kennungen aller Projekte noch zusammen? `python3 tests/bezuege.py` (Stand auf GitHub) oder `--hier` (Ordner daneben, vor dem Hochladen). Nach jeder Änderung an Kennungen in Lern-App, HumanMed, ChronoGlobe oder Radio, und nach jedem `inhalte/bau.py`.
 - Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.

@@ -1,6 +1,13 @@
-"""Erzeugt die Beispielinhalte. python3 inhalte/bau.py"""
-import json, math, os, re
+"""Erzeugt die Beispielinhalte. python3 inhalte/bau.py
+HumanMed und die Lern-App (colab-knowledge-graph) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
+Ob danach alles zusammenpasst, sagt python3 tests/bezuege.py."""
+import json, math, os, re, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+def nachbar(projekt, pfad):   # still überspringen hieße: Die Listen veralten, und keiner merkt es
+    if os.path.exists(f'../../{projekt}/{pfad}'): return f'../../{projekt}/{pfad}'
+    sys.exit(f'Es fehlt ../{projekt}/{pfad}. Bitte HolgerBuick/{projekt} neben diesen Ordner holen.')
+H = nachbar('humanmed', 'modelle/verweise.json')
+L = nachbar('colab-knowledge-graph', 'learning-app/datasets/')
 def schreibe(datei, **d): json.dump(d, open(datei, 'w'), ensure_ascii=False, separators=(',', ':'))
 def v(i, von, nach, name, art=None): return {'id': i, 'von': von, 'nach': nach, 'name': name, **({'art': art} if art else {})}
 
@@ -84,34 +91,30 @@ schreibe('bruecken.json', name='Brücken', pakete=[], dinge=[], verbindungen=[v(
 
 # ---- Welche Dinge der Lern-App HumanMed zeigen kann (Kennungen sind dort dieselben)
 # Quelle ist die Zuordnung aus dem Repository HumanMed, das dafür neben diesem Ordner liegen muss.
-H = '../../humanmed/modelle/verweise.json'
-if os.path.exists(H):
-    nur = {}
-    for k in sorted(json.load(open(H))): nur.setdefault(k.split('/')[0], []).append(k.split('/')[1])
-    schreibe('humanmed.json', nur=nur)
+nur = {}
+for k in sorted(json.load(open(H))): nur.setdefault(k.split('/')[0], []).append(k.split('/')[1])
+schreibe('humanmed.json', nur=nur)
 
 # ---- Namen der Körperteile, damit HumanMed auch ohne die Lern-App etwas zu sagen hat
 # Dieselben Kennungen wie in den Inhalten der Lern-App, deshalb passt beides ohne Übersetzung zusammen.
-L = '../../holgerbuick/colab-knowledge-graph/learning-app/datasets/'
-if os.path.exists(H) and os.path.exists(L):
-    paketname = {d['id'] if 'id' in d else d['file'].split('/')[-1][:-5]: d['de']['label'] for d in json.load(open(L + 'index.json'))['datasets'] if 'de' in d}
-    wurzeln, dinge, pakete = {'nervous-system': 'nervous_system', 'cell-biology': 'cell', 'common-diseases': 'diseases'}, [], []
-    for p, ks in nur.items():
-        alle = {n['id']: n for n in json.load(open(f'{L}de/{p}.json'))['nodes']}
-        wurzel, will = wurzeln.get(p, p.replace('-', '_')), {}
-        for k in [wurzel] + ks:
-            while k in alle and k not in will: will[k] = 1; k = alle[k].get('parent')
-        pakete.append({'id': p, 'name': paketname[p], 'wurzel': f'{p}/{wurzel}'})
-        for k, n in alle.items():
-            if k in will: dinge.append({'id': f'{p}/{k}', 'name': n['name'], **({'teilVon': f"{p}/{n['parent']}"} if n.get('parent') in will else {}), 'auch': [x for x in dict.fromkeys([n.get('en'), *(n.get('synonyms') or [])]) if x and x != n['name']], 'eigenschaften': {}})
-    # Lateinische Namen aus dem 3D-Modell, zum Wiederfinden eigener Einträge. Ein Teil im Modell ist nicht immer genau das Ding (Lider → Wimpern),
-    # deshalb gilt sein Name nur, wenn auch der englische derselbe ist.
-    glatt = lambda s: re.sub(r'\W+', ' ', re.sub(r'\([^)]*\)', ' ', s).lower()).removesuffix(' muscle').strip()
-    teilnamen, mehr = json.load(open(H.replace('verweise', 'namen'))), {}
-    bekannt = {d['id']: [d['name'], *d['auch']] for d in dinge}
-    for i, (_, lagen, *_rest) in json.load(open(H)).items():
-        paare = {(t[0], t[1]) for lage, ns in lagen.items() for t in (teilnamen[lage][n] for n in ns) if t[1]}
-        neu = sorted({la for en, la in paare if i in bekannt and glatt(en) in map(glatt, bekannt[i]) and glatt(la) not in map(glatt, bekannt[i])})
-        if neu: mehr[i] = neu
-    open('koerper-namen.json', 'w').write(json.dumps(mehr, ensure_ascii=False, separators=(',', ':')))
-    schreibe('koerper.json', name='Namen der Körperteile', pakete=pakete, dinge=dinge)
+paketname = {d['id'] if 'id' in d else d['file'].split('/')[-1][:-5]: d['de']['label'] for d in json.load(open(L + 'index.json'))['datasets'] if 'de' in d}
+wurzeln, dinge, pakete = {'nervous-system': 'nervous_system', 'cell-biology': 'cell', 'common-diseases': 'diseases'}, [], []
+for p, ks in nur.items():
+    alle = {n['id']: n for n in json.load(open(f'{L}de/{p}.json'))['nodes']}
+    wurzel, will = wurzeln.get(p, p.replace('-', '_')), {}
+    for k in [wurzel] + ks:
+        while k in alle and k not in will: will[k] = 1; k = alle[k].get('parent')
+    pakete.append({'id': p, 'name': paketname[p], 'wurzel': f'{p}/{wurzel}'})
+    for k, n in alle.items():
+        if k in will: dinge.append({'id': f'{p}/{k}', 'name': n['name'], **({'teilVon': f"{p}/{n['parent']}"} if n.get('parent') in will else {}), 'auch': [x for x in dict.fromkeys([n.get('en'), *(n.get('synonyms') or [])]) if x and x != n['name']], 'eigenschaften': {}})
+# Lateinische Namen aus dem 3D-Modell, zum Wiederfinden eigener Einträge. Ein Teil im Modell ist nicht immer genau das Ding (Lider → Wimpern),
+# deshalb gilt sein Name nur, wenn auch der englische derselbe ist.
+glatt = lambda s: re.sub(r'\W+', ' ', re.sub(r'\([^)]*\)', ' ', s).lower()).removesuffix(' muscle').strip()
+teilnamen, mehr = json.load(open(H.replace('verweise', 'namen'))), {}
+bekannt = {d['id']: [d['name'], *d['auch']] for d in dinge}
+for i, (_, lagen, *_rest) in json.load(open(H)).items():
+    paare = {(t[0], t[1]) for lage, ns in lagen.items() for t in (teilnamen[lage][n] for n in ns) if t[1]}
+    neu = sorted({la for en, la in paare if i in bekannt and glatt(en) in map(glatt, bekannt[i]) and glatt(la) not in map(glatt, bekannt[i])})
+    if neu: mehr[i] = neu
+open('koerper-namen.json', 'w').write(json.dumps(mehr, ensure_ascii=False, separators=(',', ':')))
+schreibe('koerper.json', name='Namen der Körperteile', pakete=pakete, dinge=dinge)

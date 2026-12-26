@@ -47,7 +47,7 @@ Holger: Die Einteilung darf sich nicht nach etwas richten, was wir noch nicht wi
 ## Themen verbinden (26.12.2026)
 Die Verbindung zwischen zwei Themen gehört keinem von beiden, darum steht sie in `inhalte/querverweise.json` (`VERTRAG.md`, „Querverweise“). So muss kein Fach das andere kennen, und ein neues Fach braucht nur neue Zeilen.
 Der Anfang: Spanische Grippe → Grippe, Pest → Lymphknoten, Pocken → Immungedächtnis, Vasco da Gama → Skorbut. Pest und Pocken stehen nicht unter den Krankheiten der Lern-App, darum führen sie gleich zum Körper.
-Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. Mit den echten Apps ausprobieren, die Prüfung kennt nur die Pakete.
+Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezuege.py` prüft sie, dann mit den echten Apps ausprobieren.
 
 ## Offen
 - Querverweise sieht man nur im Baukasten, nicht in der Lern-App oder im ChronoGlobe allein.
@@ -60,7 +60,8 @@ Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. Mit den echten Apps
 - Wenige allgemeine Ansichten ersetzen viele spezielle.
 - Fremde Werkzeuge bindet man über ein Adressmuster ein. MolView und OpenStreetMap waren in der Arbeitsumgebung vom Netz gesperrt.
 - Erklärungen müssen nicht nach HumanMed kopiert werden; sie kommen aus der Lern-App.
-- Alle Ziele in `inhalte/bruecken.json` gibt es in den Datensätzen der Lern-App (geprüft 25.12.2026).
+- Listen, die aus einem anderen Projekt abgeleitet sind, veralten still: Am 26.12.2026 fehlten hier fünf neue Lymph-Teile aus HumanMed. Darum prüft `tests/bezuege.py` alle Bezüge zwischen den Projekten, und `inhalte/bau.py` bricht ab, statt fehlende Nachbarn zu überspringen.
+- In jedem der vier anderen Projekte steht in `CLAUDE.md` der Abschnitt „Gehört zum Baukasten“ mit dem, was der Baukasten von dort nutzt. Ein neues Projekt bekommt ihn auch.
 - `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `modelle/verweise.json` von HumanMed (Ordner daneben).
 - Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
 

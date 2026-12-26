@@ -1,0 +1,56 @@
+"""Passen die Projekte noch zusammen? Prüft jede Kennung, mit der eines auf ein anderes zeigt.
+
+python3 tests/bezuege.py          Stand auf GitHub (main) der Nachbarn, dieser Ordner wie er ist
+python3 tests/bezuege.py --hier   Ordner neben diesem, um eine Änderung dort vor dem Hochladen zu prüfen
+Nach jedem Umbenennen, Löschen oder neuen Zuordnen von Kennungen in einem der Projekte laufen lassen."""
+import json, os, re, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+HIER, WURZEL = '--hier' in sys.argv, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def eigen(p): return open(os.path.join(WURZEL, p), encoding='utf-8').read()
+def lies(projekt, p):
+    if HIER: return open(os.path.join(WURZEL, '..', projekt, p), encoding='utf-8').read()
+    return urllib.request.urlopen(f'https://raw.githubusercontent.com/HolgerBuick/{projekt}/main/{p}', timeout=60).read().decode()
+hol = lambda projekt, p: json.loads(lies(projekt, p))
+fehler = []
+def pruefe(was, soll, da, tun):
+    soll = set(soll); weg = sorted(soll - da)
+    print(f"{'FEHLT' if weg else 'gut  '} {was}{f' ({len(soll)})' if soll else ''}")
+    if weg: fehler.append(was); print(f"      {len(weg)}: {', '.join(weg[:10])}\n      → {tun}")
+
+LERN, GESCH = ('colab-knowledge-graph', 'learning-app/datasets/'), ('chronoglobe', 'lernen/')
+aufgaben, je = [], {}
+for ort in (LERN, GESCH):
+    je[ort] = {d['file'][:-5]: d for d in hol(ort[0], ort[1] + 'index.json')['datasets'] if d.get('de')}
+    aufgaben += [(p, ort, d['de']['file']) for p, d in je[ort].items()]
+with ThreadPoolExecutor(8) as pool:
+    knoten = dict(zip([a[0] for a in aufgaben], pool.map(lambda a: hol(a[1][0], a[1][1] + a[2])['nodes'], aufgaben)))
+namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
+da = set(namen)
+for f in ('elemente', 'molekuele', 'bestellung', 'orte'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
+
+BAU = 'im Baukasten: python3 inhalte/bau.py'
+for f in ('querverweise', 'bruecken'):
+    v = json.loads(eigen(f'inhalte/{f}.json')); v = v['verbindungen'] if isinstance(v, dict) else v
+    pruefe(f'inhalte/{f}.json', [x[e] for x in v for e in ('von', 'nach')], da, 'Kennung dort anpassen' if f == 'querverweise' else 'Kennung in inhalte/bau.py anpassen, dann bauen')
+katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
+for kid, ort in (('lernapp', LERN), ('geschichte', GESCH)):
+    a, b = set(katalog[kid]['pakete']), set(je[ort])
+    pruefe(f'katalog.json, pakete von {kid}', a ^ b, set(), 'pakete im Katalog angleichen')
+apps = json.loads(eigen('apps.json')); ziele = [b['id'] for a in apps for b in a.get('beispiele', [])] + [a['start'] for a in apps if a.get('start')]
+pruefe('apps.json, Beispiele', [z for z in ziele if z.split('/')[0] in knoten], da, 'Beispiel in apps.json anpassen')
+
+modell = set(hol('humanmed', 'modelle/verweise.json'))
+pruefe('HumanMed → Lern-App', modell, da, 'in humanmed: npm run verweise, danach ' + BAU)
+liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/humanmed.json'))['nur'].items() for k in ks}
+pruefe('inhalte/humanmed.json auf dem Stand von HumanMed', modell ^ liste, set(), BAU)
+koerper = {d['id']: d['name'] for d in json.loads(eigen('inhalte/koerper.json'))['dinge']}
+pruefe('inhalte/koerper.json auf dem Stand der Lern-App', {i for i, n in koerper.items() if namen.get(i) != n} | (modell - set(koerper)), set(), BAU)
+
+momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
+pruefe('Radio-Momente im ChronoGlobe', [n['radio'] for p in je[GESCH] for n in knoten[p] if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in chronoglobe das Feld radio anpassen, dann lernen/bauen.py und build.py')
+
+# Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
+kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))
+a, b = kern(eigen('lernformat.js'), 'function eigeneKennung', 'titel'), kern(lies('colab-knowledge-graph', 'learning-app/index.html'), 'const ownSlug', 't')
+pruefe('eigeneKennung und ownSlug rechnen gleich', set() if a == b else {'verschieden'}, set(), 'lernformat.js und learning-app/index.html angleichen')
+print(f"\n{'Nicht in Ordnung: ' + '; '.join(fehler) if fehler else 'Alles passt zusammen'}"); sys.exit(bool(fehler))
