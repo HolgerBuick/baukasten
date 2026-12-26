@@ -95,6 +95,7 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite unter „Selbst verbinden“. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
 | `allgemein` | Ansicht | passt zu vielen Inhalten |
 | `bringt` | Inhalt | was er mitbringt: Eigenschaften, dazu `teile`, `verbindungen`, `werte` |
+| `pakete` | Inhalt | die Pakete, die er bringt. Nur nötig, wenn Querverweise in sie führen oder aus ihnen heraus |
 | `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
 | `verbindet` | Brücke | Platten, die sie mit ihrer eigenen verbindet |
@@ -105,6 +106,11 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `kurz` | beide | die kleine Zeile auf dem Stein |
 
 Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.
+
+## Querverweise
+`inhalte/querverweise.json` verbindet Dinge aus verschiedenen Themen: `[{von, nach, name, text, art}]`, Verbindungen wie alle anderen, nur mit Kennungen, ohne Ansicht oder App.
+Sie gelten in beide Richtungen. Die Hülle holt den Inhalt am anderen Ende erst, wenn man bei so einem Ding ist; welcher Inhalt das Paket bringt, sagt `pakete` im Katalog.
+Ein so geholter Inhalt ist leise: Karte und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App. Am Handy steht der Verweis in der Leiste („Mehr dazu“), weil die Karte dort zu ist.
 
 ## Zwei Ansichten zugleich
 Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
@@ -119,6 +125,6 @@ Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben 
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
 - Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.
   Jedes eingesteckte Modul kann über die Hülle alle Inhalte lesen.
-- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, seine Teile (höchstens etwa 600), sein Oberbegriff, zuletzt der Oberbegriff des Betroffenen.
+- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, (höchstens drei Schritte, etwa Ereignis → Krankheit → Organ), seine Teile (höchstens etwa 600), sein Oberbegriff, der Oberbegriff des Betroffenen, zuletzt andersherum das, was dieses Ding betrifft.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.
 - Fremder Text wird nie als HTML eingesetzt.

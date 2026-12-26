@@ -200,7 +200,7 @@ export class Huelle extends EventTarget {
     if (dinge.length) await Promise.allSettled(module.filter(m => m.kannst('kennt')).map(async m => { for (const i of kennungen((await m.leitung.frage('kennt', { dinge, alle:true }, 8000)).ids)) aus.get(i)?.push(m); }));
     return aus;
   }
-  /** `bei` bekommt Zwischenstände, damit eine langsame Quelle die schnellen nicht aufhält. */
+  /** `bei` bekommt Zwischenstände, damit eine langsame Quelle die schnellen nicht aufhält. Leise Quellen sind nur wegen eines Verweises da und werden nicht durchsucht. */
   async suche(wort, bei = () => {}) {
     const t = String(wort ?? '').trim().toLowerCase(); if (!t) return [];
     const listen = [];
@@ -211,7 +211,7 @@ export class Huelle extends EventTarget {
       const genau = d => d.name.toLowerCase() === t || d.auch.some(a => a.toLowerCase() === t);
       return aus.sort((a, b) => genau(b) - genau(a)).slice(0, 40);
     };
-    await Promise.allSettled(this.module.filter(m => m.kannst('suche')).map(async (m, i) => {
+    await Promise.allSettled(this.module.filter(m => m.kannst('suche') && !m.leise).map(async (m, i) => {
       listen[i] = this.#nimm(m, (await m.leitung.frage('suche', { text:String(wort).trim(), anzahl:20 }, 15000)).dinge); bei(mische());
     }));
     return mische();
@@ -263,7 +263,7 @@ export class Huelle extends EventTarget {
   /**
    * Fragt jede Ansicht, was sie von einem Ding zeigen kann. Der Reihe nach:
    * es selbst, was dasselbe ist (Verbindung „gleich“), was es betrifft (Verbindung „betrifft“), seine Unterteile, sein Oberbegriff,
-   * zuletzt der Oberbegriff von dem, was es betrifft.
+   * der Oberbegriff von dem, was es betrifft, zuletzt das, was umgekehrt dieses Ding betrifft.
    * `bei(treffer)` bekommt Zwischenstände, `gilt()` bricht ab, sobald etwas anderes gewählt ist.
    */
   async ansichtenFuer(id, { bei = () => {}, gilt = () => true } = {}) {
@@ -284,8 +284,13 @@ export class Huelle extends EventTarget {
     const v = await this.verbindungen([id]), gleich = v.filter(v => v.art === 'gleich').map(v => v.von === id ? v.nach : v.von);
     await probiere(await this.dinge(gleich.slice(0, 50)), 'gleich');
     // nur vom Ding weg: Eine Krankheit zeigt ihr Organ, ein Organ aber nicht, was seine Krankheiten sonst noch betreffen
-    const betroffen = !offen.length || !gilt() ? [] : await this.dinge([...new Set(v.filter(v => v.art === 'betrifft' && v.von === id).map(v => v.nach))].slice(0, 50));
-    await probiere(betroffen, 'betrifft');
+    const ziele = (v, von) => [...new Set(v.filter(v => v.art === 'betrifft' && von.includes(v.von)).map(v => v.nach))], betroffen = new Map();
+    // höchstens drei Schritte weit: Ereignis → Krankheit → Organ
+    for (let schritt = 0, neu = ziele(v, [id]); schritt < 3 && neu.length && offen.length && gilt(); schritt++) {
+      const dinge = await this.dinge(neu.filter(i => i !== id && !betroffen.has(i)).slice(0, 50)); for (const d of dinge) betroffen.set(d.id, d);
+      await probiere(dinge, 'betrifft'); if (!offen.length || !dinge.length) break;
+      const von = dinge.map(d => d.id); neu = ziele(await this.verbindungen(von), von);
+    }
     const unten = new Map();
     for (let stufe = [id]; offen.length && stufe.length && unten.size < 600 && gilt();) {
       const { dinge } = await this.teile({ ids:stufe }), neu = dinge.filter(d => d.id !== id && !unten.has(d.id));   // Ringe nicht endlos ablaufen
@@ -302,7 +307,9 @@ export class Huelle extends EventTarget {
       }
     };
     await hinauf([ding], 'oberbegriff');
-    await hinauf(betroffen, 'betrifft');
+    await hinauf([...betroffen.values()], 'betrifft');
+    // zuletzt andersherum: Die Krankheit zeigt das Ereignis, bei dem sie vorkam
+    await probiere(offen.length && gilt() ? await this.dinge([...new Set(v.filter(v => v.art === 'betrifft' && v.nach === id).map(v => v.von))].slice(0, 50)) : [], 'vorkommen');
     return treffer;
   }
 }

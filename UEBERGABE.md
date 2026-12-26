@@ -14,7 +14,7 @@ Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den
 ## Was da ist
 Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 21 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (57 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (60 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
 ## Startseite
@@ -44,9 +44,15 @@ Holger: Die Einteilung darf sich nicht nach etwas richten, was wir noch nicht wi
 - Kein Inhalt nennt eine Ansicht. Jede Ansicht sagt bei jedem einzelnen Ding selbst, ob sie es zeigen kann (`kennt`).
 - Hat ein Ding kein eigenes Bild, hilft eine Verbindung: `art:"betrifft"` führt zum Organ. So haben alle 275 Krankheiten ein Bild in HumanMed, bei 58 ist es nur ein ganzes Organsystem (z. B. Diabetes: Hormonsystem). Genauer wird es durch mehr Zuordnungen in HumanMed, nicht hier.
 
+## Themen verbinden (26.12.2026)
+Die Verbindung zwischen zwei Themen gehört keinem von beiden, darum steht sie in `inhalte/querverweise.json` (`VERTRAG.md`, „Querverweise“). So muss kein Fach das andere kennen, und ein neues Fach braucht nur neue Zeilen.
+Der Anfang: Spanische Grippe → Grippe, Pest → Lymphknoten, Pocken → Immungedächtnis, Vasco da Gama → Skorbut. Pest und Pocken stehen nicht unter den Krankheiten der Lern-App, darum führen sie gleich zum Körper.
+Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. Mit den echten Apps ausprobieren, die Prüfung kennt nur die Pakete.
+
 ## Offen
-- Verweise (`refs`) finden nur Datensätze desselben Katalogs (`nachTitel` in `quellen/lernapp.html`). Bevor ein neues Fach aus einem eigenen Projekt auf den Körper verweist, muss das über Kataloge hinweg gehen.
-- `bringt` und `platte` stehen im Katalog je Inhalt von Hand; `common-diseases` und drei Wurzeln sind in `quellen/lernapp.html` fest eingetragen.
+- Querverweise sieht man nur im Baukasten, nicht in der Lern-App oder im ChronoGlobe allein.
+- `inhalte/bruecken.json` (Chemie und Medizin) ist noch ein eigener Baustein, den man selbst einsteckt. Es könnte in den Querverweisen aufgehen.
+- `bringt`, `platte` und `pakete` stehen im Katalog je Inhalt von Hand; drei Wurzeln sind in `quellen/lernapp.html` fest eingetragen.
 - `vorarbeit/` löschen (braucht niemand mehr).
 
 ## Erkenntnisse, die nicht verloren gehen sollen

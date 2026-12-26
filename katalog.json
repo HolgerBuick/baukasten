@@ -235,7 +235,20 @@
    "koerperteile",
    "teile"
   ],
-  "ersatz": true
+  "ersatz": true,
+  "pakete": [
+   "cardiovascular-system",
+   "digestive-system",
+   "endocrine-system",
+   "immune-system",
+   "muscular-system",
+   "nervous-system",
+   "reproductive-system",
+   "respiratory-system",
+   "skeletal-system",
+   "skin-and-senses",
+   "urinary-system"
+  ]
  },
  {
   "id": "lernapp",
@@ -251,7 +264,22 @@
    "teile",
    "verbindungen"
   ],
-  "anfang": "cardiovascular-system/heart"
+  "anfang": "cardiovascular-system/heart",
+  "pakete": [
+   "cardiovascular-system",
+   "cell-biology",
+   "common-diseases",
+   "digestive-system",
+   "endocrine-system",
+   "immune-system",
+   "muscular-system",
+   "nervous-system",
+   "reproductive-system",
+   "respiratory-system",
+   "skeletal-system",
+   "skin-and-senses",
+   "urinary-system"
+  ]
  },
  {
   "id": "geschichte",
@@ -276,7 +304,11 @@
    "teile",
    "verbindungen"
   ],
-  "anfang": "weltgeschichte-1900-1991/mondlandung"
+  "anfang": "weltgeschichte-1900-1991/mondlandung",
+  "pakete": [
+   "weltgeschichte-1347-1789",
+   "weltgeschichte-1900-1991"
+  ]
  },
  {
   "id": "eigenes",

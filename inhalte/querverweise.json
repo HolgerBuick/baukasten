@@ -1,0 +1,6 @@
+[
+ { "von":"weltgeschichte-1900-1991/spanische-grippe", "nach":"common-diseases/influenza", "name":"Krankheit", "art":"betrifft", "text":"Auslöser war ein Grippevirus." },
+ { "von":"weltgeschichte-1347-1789/pest", "nach":"immune-system/lymph_node", "name":"betrifft", "art":"betrifft", "text":"Bei der Beulenpest schwellen die Lymphknoten zu den Beulen an, von denen sie ihren Namen hat." },
+ { "von":"weltgeschichte-1347-1789/pocken", "nach":"immune-system/immune_memory_vaccination", "name":"betrifft", "art":"betrifft", "text":"Wer die Pocken überlebt hatte, war danach geschützt. In Amerika kannte kein Körper die Krankheit." },
+ { "von":"weltgeschichte-1347-1789/gama", "nach":"common-diseases/scurvy", "name":"Krankheit an Bord", "art":"betrifft", "text":"Auf der langen Fahrt fehlte frische Nahrung. Viele Seeleute erkrankten an Skorbut." }
+]

@@ -13,10 +13,10 @@ const lade = p => p.da ??= lies(p.datei).then(d => {
   if (!d.nodes) return;
   v.fuege(uebersetze(d, p, { geo:einst.geo, nachTitel }));
 }).catch(f => { p.da = undefined; l.melde('karte', { stoerung:weg() }); throw f; });
-// Krankheiten verweisen in andere Pakete: Fragt jemand nach Verbindungen, müssen sie mit da sein.
+// Muster (`pattern` im Katalog, etwa Krankheiten) verweisen in andere Pakete: Fragt jemand nach Verbindungen, müssen sie mit da sein.
 const vor = async ids => { await bereit; await Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade)); };
 const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
-dienste.verbindungen = async p => { await bereit; const k = paket.get('common-diseases'); if (k && p.ids.some(i => paket.has(i.split('/')[0]))) await lade(k).catch(() => {}); return verbindungen(p); };
+dienste.verbindungen = async p => { await bereit; if (p.ids.some(i => paket.has(i.split('/')[0]))) await Promise.all(liste.filter(k => k.verweist).map(k => lade(k).catch(() => {}))); return verbindungen(p); };
 dienste.mitnehmen = async () => { await bereit; if (!liste.length) throw Error(weg()); return { adressen:['index.json', ...liste.map(p => p.datei)].map(p => new URL(p, ort).href) }; };
 const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
 const l = await quelle({ name:'Lern-App', merkmale:MERKMALE, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
@@ -24,7 +24,7 @@ if (l) try {
   einst = l.umgebung.einstellungen; const e = einst.ort;
   if (einst.quelle) l.melde('karte', { quelle:einst.quelle });
   ort = e ? new URL(e, l.umgebung.basis) : new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
-  liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file })).map(p => ({ ...p, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) }));
+  liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file, verweist:!!d.pattern })).map(p => ({ ...p, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) }));
   for (const p of liste) { paket.set(p.id, p); nachTitel.set(p.titel, p.id); }
   l.melde('karte', { stoerung:null, pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.wurzel })) });
 } catch { l.melde('karte', { stoerung:weg() }); } finally { fertig(); }

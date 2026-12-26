@@ -18,6 +18,9 @@ export class Platten {
   /** Was von selbst kommt: Ansichten bringen Inhalte mit, Ersatz gibt es nur, wo nichts Besseres liegt. */
   vonSelbst(k) { return !!k.ersatz || this.katalog.some(v => v.mit?.includes(k.id)); }
 
+  /** Der Inhalt, der dieses Paket bringt. `drin` (Kennungen) hat Vorrang, sonst der beste, nie ein Ersatz. */
+  bringer(paket, drin = []) { const l = this.katalog.filter(k => k.pakete?.includes(paket)); return l.find(k => drin.includes(k.id)) ?? l.find(k => !k.ersatz); }
+
   /** Welche Inhalte eine Ansicht hier mitbringt. Kann sie mehrere Themen, richtet sie sich nach den anderen: neben dem Globus bringt die Lern-App Geschichte. */
   mitVon(v, teile) {
     const l = v?.mit ?? [], platte = id => this.k(id)?.platte; if (l.length < 2) return l;

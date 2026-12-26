@@ -11,7 +11,7 @@ const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('bau
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
 let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => e.hidden = true, 5000); }
 
-const [katalog, apps, grund] = await Promise.all(['katalog.json', 'apps.json', 'platten.json'].map(json));
+const [katalog, apps, grund, quer] = await Promise.all(['katalog.json', 'apps.json', 'platten.json', 'inhalte/querverweise.json'].map(json));
 const P = new Platten(katalog, grund), gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x)), appsIn = teile => teile.filter(t => P.k(t)?.app);
 /** Was in einer App steckt. Ein fertiges Paar bleibt dieses Paar: Andere Apps sind eine andere App (zieheUm), gemerkt wird nur, was sonst dazukam. */
 const stand = a => { const l = a.id && merkeDir.lies('app:' + a.id); return l && !(a.ansichten && !gleichViel(appsIn(l), appsIn(a.module))) && !a.wahl?.some(id => !l.includes(id)) ? l : a.module; };
@@ -36,7 +36,7 @@ function starteApp() {
   const huelle = new Huelle(), buehne = $('buehne'), neueWahl = letzte(), neueSuche = letzte();
   let ding = null, ahnen = [], treffer = [], wertFelder = new Map(), beobachtet = null, sichten = '';
   const wege = id => '#' + encodeURIComponent(id).replaceAll('%2F', '/'), ausAdresse = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
-  const waehle = (id, geduld) => huelle.waehle(id, null, geduld);
+  const waehle = (id, geduld) => huelle.waehle(id, null, holeDazu([id]) ? 15000 : geduld);
 
   // ---------- Bausteine einstecken ----------
   let teile = stand(app);
@@ -52,18 +52,30 @@ function starteApp() {
   function speichere() { if (app.id && !merkeDir.schreib('app:' + app.id, gleichViel(teile, app.module) ? null : teile)) sag('Zu groß zum Merken: Der Baustein bleibt nur bis zum Schließen'); }
   const modulVon = t => steckt.get(t), bereit = m => m?.wunsch.length || m?.fehler || m?.stoerung;
   const kaputt = t => { const m = modulVon(t); return !!m && !!(m.fehler || m.stoerung) && !m.wunsch.length; };
+  // Querverweise führen von einem Thema ins andere. Den Inhalt am anderen Ende holt die Hülle erst, wenn man an so einer Stelle ist.
+  // Er ist dann `leise`: Verbindungen und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App.
+  const geholt = new Set(), soll = () => P.soll([...teile, ...geholt], kaputt), paketIn = id => id.split('/')[0];
+  /** Was für diese Dinge noch fehlt, vormerken. Sagt, ob etwas dazukam. */
+  function merkeVor(ids) {
+    const vorher = geholt.size;
+    for (const id of ids) { const da = soll(), k = P.bringer(paketIn(id), da); if (k && !da.includes(k.id)) geholt.add(k.id); }
+    return geholt.size > vorher;
+  }
+  const amAnderenEnde = id => quer.flatMap(q => q.von === id ? [q.nach] : q.nach === id ? [q.von] : []);
+  function holeDazu(ids) { const neu = merkeVor(ids); if (neu) gleicheAb().forEach(p => p.catch(() => {})); return neu; }
   /** Steckt, was gebraucht wird, und zieht, was keiner mehr braucht. Ein Inhalt geht erst, wenn sein Nachfolger auf derselben Platte bereit ist: So bleibt immer etwas stehen. */
   let dabei = false, nochmal = false, gezogen = false;
   function gleicheAb() {
     if (dabei) { nochmal = true; return []; } dabei = true; const neu = [];
-    do { nochmal = false; const soll = P.soll(teile, kaputt);
-      for (const t of soll) if (!steckt.has(t)) { const p = stecke(t); if (p) neu.push(p); else teile = teile.filter(x => x !== t); }
-      for (const [t, m] of [...steckt]) { if (soll.includes(t)) continue;
-        if (teile.length && P.k(t)?.art === 'inhalt' && !soll.every(u => u === t || P.k(u)?.art !== 'inhalt' || P.k(u).platte !== P.k(t).platte || bereit(steckt.get(u)))) continue;
+    do { nochmal = false; const jetzt = soll(), eigentlich = P.soll(teile, kaputt);
+      for (const t of jetzt) if (!steckt.has(t)) { const p = stecke(t); if (p) neu.push(p); else teile = teile.filter(x => x !== t); }
+      for (const [t, m] of [...steckt]) { m.leise = !eigentlich.includes(t); if (jetzt.includes(t)) continue;
+        if (teile.length && P.k(t)?.art === 'inhalt' && !jetzt.every(u => u === t || P.k(u)?.art !== 'inhalt' || P.k(u).platte !== P.k(t).platte || bereit(steckt.get(u)))) continue;
         steckt.delete(t); gezogen = true; huelle.ziehe(m); }
     } while (nochmal); dabei = false; if (gezogen) { gezogen = false; raeumeAuf(); nachModul(); } return neu;
   }
-  const imWechsel = () => { const soll = P.soll(teile, kaputt); return [...steckt.keys()].some(t => !soll.includes(t)); };
+  const imWechsel = () => { const jetzt = soll(); return [...steckt.keys()].some(t => !jetzt.includes(t)); };
+  const istLeise = t => !!steckt.get(t)?.leise;
   function setze(neu) { teile = neu; speichere(); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); }
   /** Einzelne Bausteine weg oder dazu. Sind es danach andere Apps, ist es eine andere App. */
   function tausche(weg, her = []) {
@@ -74,7 +86,7 @@ function starteApp() {
   /** Genau diese Apps, alles andere Eigene bleibt liegen. `mit` null: ohne das Eigene, das auf Wunsch dabei war. Ohne `mit` bleibt das Thema, das gerade da ist, solange jede App etwas damit anfangen kann. */
   function wechsleApps(ids, mit) {
     if (mit === undefined && gleichViel(ids, appsIn(teile))) return;
-    const je = ids.map(id => P.mitVon(P.k(id), ids)), alle = [...new Set(je.flat())], schon = mit === null ? [] : alle.filter(id => steckt.has(id)), bleibt = schon.length < alle.length && je.every(l => l.some(id => schon.includes(id)));
+    const je = ids.map(id => P.mitVon(P.k(id), ids)), alle = [...new Set(je.flat())], schon = mit === null ? [] : alle.filter(id => steckt.has(id) && !istLeise(id)), bleibt = schon.length < alle.length && je.every(l => l.some(id => schon.includes(id)));
     const ziel = ausApps(ids, mit ? [mit] : bleibt ? schon : []); if (!ziel || ziel.id === app.id && ziel.module.every(t => teile.includes(t))) return;
     zieheUm(ziel, [...new Set([...stand(ziel), ...teile.filter(t => !P.k(t)?.app && !(mit === null && P.k(t)?.abgleichen) && !(P.k(t)?.art === 'inhalt' && P.vonSelbst(P.k(t))))])]);
   }
@@ -82,6 +94,7 @@ function starteApp() {
   function zieheUm(ziel, neu) {
     const da = wunsch.filter(id => neu.includes(id)), dazu = appsIn(neu).filter(id => !teile.includes(id)), rest = appsIn(neu).filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
     app = ziel; erstGross = allein() && !merkeDir.lies('karte:' + app.id); if (!erstGross) $('app').classList.remove('gross'); frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; merkeAnsichten(); erste = false;
+    geholt.clear(); teile = neu; const bleibtDa = P.soll(neu, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
     history.replaceState(null, '', appAdresse() + location.hash); setze(neu); malePfad();
     if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
   }
@@ -94,7 +107,7 @@ function starteApp() {
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
   const gemerkt = merkeDir.lies('ansichten:' + app.id), stimmt = !app.ansichten || !!gemerkt?.wunsch?.every(id => !P.k(id) || P.soll(teile).includes(id)), wunsch = [0, 1].map(i => (stimmt && gemerkt?.wunsch || app.ansichten)?.[i] ?? null); let frisch = null, zwei = stimmt && gemerkt?.zwei != null ? gemerkt.zwei : !!app.ansichten?.[1];
   const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
-  const RANG = ['genau', 'gleich', 'betrifft', 'teile', 'oberbegriff'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
+  const RANG = ['genau', 'gleich', 'betrifft', 'teile', 'oberbegriff', 'vorkommen'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
   const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
@@ -145,7 +158,7 @@ function starteApp() {
   async function zeigePlatz(p) {
     const t = p.aktiv; if (!t) return;
     const eins = t.ids.length === 1 && huelle.wahl !== t.ids[0] ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
-    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
+    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
     try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
   }
@@ -173,8 +186,8 @@ function starteApp() {
       // Bis alles feststeht, darf keine Ansicht auf zwei Plätzen stehen
       for (const p of plaetze) if (!offen().includes(p) || !fest.has(p.nr) && [...fest.values()].includes(p.aktiv?.modul)) p.aktiv = null;
       if (neu.length) zeigeAn(...neu); else if (fest.size || jetzt === 'ende') maleBuehne(); };
-    const frueh = setTimeout(() => nimm(true), 700);
-    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; treffer = t; nimm(huelle.module.filter(m => m.kannst('kennt')).length === t.length); } });
+    let neues = false; const frueh = setTimeout(() => neues && nimm(true), 700);   // vorher stehen in `treffer` noch die des vorigen Dings
+    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; neues = true; treffer = t; nimm(huelle.module.filter(m => m.kannst('kennt')).length === t.length); } });
     clearTimeout(frueh); if (!gilt()) return; treffer = alle; nimm('ende');
   }
 
@@ -206,6 +219,7 @@ function starteApp() {
   // ---------- Eigenes abgleichen ----------
   const eintragVon = m => [...steckt].find(([, x]) => x === m)?.[0], istEigen = m => { const t = eintragVon(m); return t !== undefined && (typeof t !== 'string' || !!P.k(t).abgleichen); };
   const abgleich = new Abgleich({ huelle, merke:merkeDir, istEigen, bringtMit:() => [...steckt.keys()].map(t => P.k(t)?.namen).filter(Boolean) }), frageNach = abgleichFenster($('abgleich'), { abgleich, sag, zu:() => bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z') });
+  const bestaetigt = huelle.eigene; huelle.eigene = ids => [...bestaetigt(ids), ...quer.filter(q => ids.includes(q.von) || ids.includes(q.nach))];
   let gleichUhr; const sucheGleiches = () => { clearTimeout(gleichUhr); gleichUhr = setTimeout(() => abgleich.suche().catch(console.error), 600); };
   abgleich.addEventListener('offen', ev => { maleLeiste(); if (!ding) return maleUebersicht(); if (!ev.detail?.entschieden && !istEigen(huelle.quelleVon(ding.id))) return; maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); });
 
@@ -229,7 +243,9 @@ function starteApp() {
     if (!kannVonHand(ding) || ruhig().includes(paketVon(ding))) return null; const d = ding;
     return { text:`„${d.name}“ ist noch mit nichts verbunden.`, knopf:[weg('Verbinden', () => vonHand(d)), h('button.still', { title:'Für dieses Thema nicht mehr fragen', ariaLabel:'Für dieses Thema nicht mehr fragen', onclick:() => { merkeDir.schreib('ohneHand', [...ruhig(), paketVon(d)]); maleLeiste(); } }, bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z'))] };
   }
-  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
+  /** Wo die Karte zu ist, stehen Querverweise in der Leiste, sonst sähe man sie am Handy nie. Wann die Leiste zu sehen ist, steht in huelle.css. */
+  let weiter = []; const querLeiste = () => ding && weiter.length ? { quer:true, text:'Mehr dazu:', knopf:weiter.slice(0, 3).map(d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name)) } : null;
+  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? querLeiste() ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   const chip = d => h('button', { onclick:() => waehle(d.id) }, abgleich.verbunden(d.id) ? '↔ ' : '', d.name);
   function einige(ds, n = 12, mehr) { const e = h('div.chips', null, ds.slice(0, n).map(chip)); if (ds.length > n || mehr) e.append(h('button.mehr', { onclick:async ev => { ev.target.disabled = true; const alle = mehr ? await mehr() : ds; ev.target.remove(); e.append(...alle.slice(n).map(chip)); } }, 'Mehr zeigen')); return e; }
   function malePfad() {
@@ -250,6 +266,7 @@ function starteApp() {
     $('karte').scrollTop = 0; maleGriffe();
     const [t, v] = await Promise.all([huelle.teile({ ids:[d.id], anzahl:13 }), huelle.verbindungen([d.id])]); if (!gilt()) return;
     const andere = x => x.von === d.id ? x.nach : x.von, namen = new Map((await huelle.dinge([...new Set(v.map(andere))])).map(x => [x.id, x])); if (!gilt()) return;
+    weiter = amAnderenEnde(d.id).map(i => namen.get(i)).filter(Boolean); maleLeiste();
     const gleich = v.filter(x => x.art === 'gleich').map(x => namen.get(andere(x))).filter(Boolean), rest = v.filter(x => x.art !== 'gleich' && x.von !== x.nach && namen.has(andere(x)));
     const gruppen = Map.groupBy(rest, x => (x.gerichtet === false ? '' : x.von === d.id ? '→ ' : '← ') + (x.name ?? 'verbunden mit'));
     unten.append(...[
@@ -267,7 +284,7 @@ function starteApp() {
   function maleUebersicht() {
     karteGilt(); ding = null; maleLeiste(); ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
     zeigeGanz(); malePfad(); document.title = app.name + ' · Baukasten';
-    const alle = huelle.pakete(), meine = alle.filter(x => istEigen(huelle.quelleVon(x.id + '/'))), p = alle.filter(x => !meine.includes(x)), bsp = (app.beispiele ?? []);
+    const alle = huelle.pakete().filter(x => !huelle.quelleVon(x.id + '/')?.leise), meine = alle.filter(x => istEigen(huelle.quelleVon(x.id + '/'))), p = alle.filter(x => !meine.includes(x)), bsp = (app.beispiele ?? []);
     const inhalte = l => einige(l.filter(x => x.wurzel).map(x => ({ id:x.wurzel, name:x.name })), 30);
     $('karte').replaceChildren(app.beispiel ? h('span.marke', null, 'Beispiel') : '', h('h1', null, app.name), h('p', null, app.text ?? ''),
       bsp.length ? h('section', null, h('h2', null, 'Zum Ausprobieren'), einige(bsp)) : '',
@@ -283,7 +300,8 @@ function starteApp() {
   function folge() { const id = ausAdresse(); erste = erstesPaket = false; if (id.includes('/')) waehle(id, 0); else { huelle.lass(); maleUebersicht(); } }
   let erste = true, erstesPaket = location.hash === '';
   huelle.addEventListener('gewaehlt', async ev => {
-    frisch = null; const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
+    frisch = null; const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = []; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
+    holeDazu([id, ...amAnderenEnde(id)]);
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
@@ -293,12 +311,12 @@ function starteApp() {
     ahnen = kette; malePfad(); maleGriffe();
   });
   huelle.addEventListener('wert', ev => { for (const w of ev.detail.werte) if (ding && w.id === ding.id) { ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; maleWerte(wertFelder); } });
-  huelle.addEventListener('unbekannt', ev => { const { id, name } = ev.detail; if (name) { $('suche').value = name; suche(); } else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
+  huelle.addEventListener('unbekannt', ev => { const { id, name, modul } = ev.detail; if (id && holeDazu([id])) return void huelle.waehle(id, modul, 15000); if (name) { $('suche').value = name; suche(); } else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
   huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
   let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz])]);
   huelle.addEventListener('module', () => { if (dabei) { nochmal = true; return; } gleicheAb(); nachModul(); });
   function nachModul() {
-    $('bausteine').querySelector('i').hidden = !huelle.module.some(m => m.fehler || m.stoerung || m.doppelt.length && !imWechsel()); maleGriffe(); maleLeiste(); bausteine.male();
+    $('bausteine').querySelector('i').hidden = !huelle.module.some(m => !m.leise && (m.fehler || m.stoerung) || m.doppelt.length && !imWechsel()); maleGriffe(); maleLeiste(); bausteine.male();
     clearTimeout(warte); warte = setTimeout(async () => { const s = lage(); if (s === sichten) return; sichten = s; sucheGleiches();
       if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) { geh('#alles'); if (app.start) waehle(app.start, 15000); return; } ding = neu; maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
       else { const eigen = erstesPaket && !app.start && app.wahl?.some(t => P.k(t)?.abgleichen) && huelle.pakete().find(p => p.wurzel && istEigen(huelle.quelleVon(p.id + '/'))); if (eigen) { erste = true; waehle(eigen.wurzel); } else if (!erste || !startId) maleUebersicht(); } }, 250);   // mit Eigenem geöffnet: Das Neueste steht gleich da
@@ -322,7 +340,7 @@ function starteApp() {
 
   // ---------- Meine Bausteine ----------
   const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel, gleiche:{ gibt:m => !!m && istEigen(m) && m.kannst('namen'), oeffne:modul => { $('lager').close(); frageNach({ modul }); } },
-    apps:app.ansichten && { ids:() => appsIn(teile), themen:() => [...steckt.keys()].filter(t => P.k(t)?.art === 'inhalt'), wechsle:wechsleApps, keine:() => location.href = './' },
+    apps:app.ansichten && { ids:() => appsIn(teile), themen:() => [...steckt.keys()].filter(t => P.k(t)?.art === 'inhalt' && !istLeise(t)), wechsle:wechsleApps, keine:() => location.href = './' },
     anfang:() => app.id && merkeDir.lies('app:' + app.id) && (() => { merkeDir.schreib('app:' + app.id, null); location.reload(); }) });
   $('bausteine').onclick = bausteine.oeffne;
 
