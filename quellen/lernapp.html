@@ -4,20 +4,14 @@
 // Einstellungen: ort (Ordner mit index.json, sonst die Lern-App selbst), name (wer sie anbietet), quelle (Satz unter den Texten),
 // geo (Name des Merkmals, das nur Dinge mit einem Ort auf der Erde bekommen; sein Wert ist ihre Kennung)
 import { Vorrat, quelle, liesJson } from '../quelle.js';
+import { uebersetze, MERKMALE } from '../lernformat.js';
 const v = new Vorrat(), paket = new Map(), nachTitel = new Map();
 let ort, einst = {}, liste = [], fertig; const bereit = new Promise(ja => fertig = ja);
 const weg = () => `${einst.name ?? 'Die Lern-App'} ist gerade nicht erreichbar`;
 const lies = p => liesJson(new URL(p, ort));
 const lade = p => p.da ??= lies(p.datei).then(d => {
   if (!d.nodes) return;
-  const a = id => p.id + '/' + id, w = p.wurzel, oben = !d.nodes.some(n => a(n.id) === w);   // ohne eigene Spitze bekommt das Paket eine, damit man von oben hineinfindet
-  v.fuege({
-    dinge:[...oben ? [{ id:w, name:p.name, text:d.meta?.description }] : [], ...d.nodes.map(n => ({ id:a(n.id), name:n.name, teilVon:n.parent ? a(n.parent) : oben ? w : undefined, text:n.function, auch:[n.en, ...n.synonyms ?? []],
-      eigenschaften:{ lernapp:p.id, ...n.etymology && { herkunft:n.etymology }, ...n.year != null && { jahr:String(n.year) }, ...n.place && { ort:n.place }, ...n.radio && { radio:n.radio },
-        ...n.geo && { breite:n.geo[0], laenge:n.geo[1], ...einst.geo && { [einst.geo]:n.id } } } }))],
-    verbindungen:[...d.edges.map(e => ({ id:a(e.id), von:a(e.from), nach:a(e.to), name:e.name, text:e.function })),
-      ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft' })))],
-  });
+  v.fuege(uebersetze(d, p, { geo:einst.geo, nachTitel }));
 }).catch(f => { p.da = undefined; l.melde('karte', { stoerung:weg() }); throw f; });
 // Krankheiten verweisen in andere Pakete: Fragt jemand nach Verbindungen, müssen sie mit da sein.
 const vor = async ids => { await bereit; await Promise.all((ids ? [...new Set(ids.map(i => paket.get(i.split('/')[0])).filter(Boolean))] : liste).map(lade)); };
@@ -25,7 +19,7 @@ const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
 dienste.verbindungen = async p => { await bereit; const k = paket.get('common-diseases'); if (k && p.ids.some(i => paket.has(i.split('/')[0]))) await lade(k).catch(() => {}); return verbindungen(p); };
 dienste.mitnehmen = async () => { await bereit; if (!liste.length) throw Error(weg()); return { adressen:['index.json', ...liste.map(p => p.datei)].map(p => new URL(p, ort).href) }; };
 const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
-const l = await quelle({ name:'Lern-App', merkmale:{ herkunft:{ name:'Wortherkunft' }, jahr:{ name:'Jahr' }, ort:{ name:'Ort' } }, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
+const l = await quelle({ name:'Lern-App', merkmale:MERKMALE, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
 if (l) try {
   einst = l.umgebung.einstellungen; const e = einst.ort;
   if (einst.quelle) l.melde('karte', { quelle:einst.quelle });

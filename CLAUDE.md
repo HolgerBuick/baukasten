@@ -13,6 +13,7 @@
 ## Aufbau
 - `vertrag.js` Nachrichten und Anmeldung, `kern.js` Vermittlung ohne Fachwissen und ohne Oberfläche, `quelle.js` Hilfe für Datenquellen.
 - `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Bausteine, `platten.json` die Grundplatten, `platten.js` rechnet aus, was wo steckt, `start.js` malt die Startseite (deine Apps verbinden), `wahl.js` die Kacheln zum Auswählen der Apps (für beide), `lager.js` malt „Meine Bausteine“, `apps.json` die Apps (`beispiel` kennzeichnet Beispiele); `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
+- `namen.js` Namen vergleichen, `abgleich.js` Eigenes mit Vorhandenem verbinden, `lernformat.js` Datensätze der Lern-App übersetzen (für `quellen/lernapp.html` und `quellen/eigenes.html`).
 - `sw.js` Betrieb ohne Netz (speichert die Hülle und alles aus dem Katalog), `mitnehmen.js` Einrichten und große Inhalte laden.
 - `quellen/` Datenmodule, `ansichten/` Darstellungen, `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.

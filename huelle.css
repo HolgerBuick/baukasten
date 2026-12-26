@@ -101,3 +101,10 @@ dialog form { display:flex; gap:8px; } .unten { padding-block:18px 28px; display
 .hinweis { margin:14px 0; line-height:1.4; max-width:34em; min-height:1.4em; }
 #werkstatt { margin-top:40px; border-top:1px solid var(--linie); padding-top:8px; } #werkstatt summary { font-size:18px; font-weight:600; min-height:44px; display:flex; align-items:center; cursor:pointer; } #werkstatt summary::before { content:'+'; width:1.2em; color:var(--blau); font-size:22px; } #werkstatt[open] summary::before { content:'–'; } #werkstatt summary::-webkit-details-marker { display:none; } #werkstatt > p { margin:4px 0 30px; color:var(--leise); }
 .auswahl { padding-top:8px; padding-bottom:4px; } .auswahl .los { width:100%; min-height:52px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--blau); }
+/* Eigenes abgleichen */
+#leiste { display:none; margin:0; padding:6px 8px 6px 14px; gap:12px; align-items:center; justify-content:space-between; font-size:15px; line-height:1.3; background:var(--grund); border-top:1px solid var(--linie); } #leiste .knopf { flex:none; }
+@media (max-width:859.98px) { .doppelt #leiste:not([hidden]) { display:flex; } }   /* bei zwei Ansichten am Handy ist die Karte zu, der Hinweis bleibt */
+.schongibts { padding:12px 14px; border-radius:6px; background:var(--flaeche); } .schongibts p { margin:0 0 10px; }
+.vergleiche { display:grid; gap:10px; padding-block:12px; } .vergleich { margin:0; padding:12px 14px; border:0; border-radius:6px; background:var(--flaeche); min-width:0; } .vergleich legend { float:left; width:100%; padding:0; margin-bottom:6px; } .vergleich legend + * { clear:both; }
+.vergleich label, label.vergleich { display:flex; gap:12px; align-items:flex-start; cursor:pointer; } .vergleich label { padding-block:8px; } .vergleich input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--blau, #1f5fbf); } .vergleich small { display:block; } .vergleich .zeigt { font-weight:600; }
+.abschluss { position:sticky; bottom:0; padding-block:12px 18px; background:var(--grund); } .abschluss .knopf { width:100%; }

@@ -43,7 +43,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
     if (e.nur && !nur) bereit = fetch(new URL(e.nur, u.basis)).then(r => r.json()).then(j => nur = j.nur, () => nur = {});
   },
-  kennt:async ({ dinge }) => { await bereit; const d = dinge.find(adresse); return { ids:d ? [d.id] : [] }; },
+  kennt:async ({ dinge, alle }) => { await bereit; if (alle) return { ids:dinge.filter(adresse).map(d => d.id) }; const d = dinge.find(adresse); return { ids:d ? [d.id] : [] }; },
   // Werte der Seite, der liebste zuerst: genau dieses Ding, sonst bei Zahlen das nächstliegende
   finde:async ({ werte }) => {
     if (!l.umgebung.einstellungen.unter) return { id:null }; const v = await schlageAuf(); if (!v.size) throw Error('Noch kein Inhalt da');

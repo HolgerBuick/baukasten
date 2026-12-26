@@ -7,7 +7,7 @@ const GRAU = '#5d6472', gross = t => t.charAt(0).toUpperCase() + t.slice(1), und
 /** apps: {ids(), themen(), wechsle(ids, mit), keine()}: Oben wählt man nur Apps, der Rest liegt zugeklappt in der Werkstatt. Beim Schließen gilt, was gewählt ist.
     Ohne apps gibt es nur die Werkstatt.
     Bekommt die Rechnung (platten), die Auswahl (teile), die Module dazu und die Wege, etwas zu ändern (dazu, tausche). */
-export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausche, sag, bildchen, anfang, imWechsel, apps }) {
+export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausche, sag, bildchen, anfang, imWechsel, apps, gleiche }) {
   let frage = null, offen = null, neu = false, werkstatt = false, wahl = null; const klapp = new Map(), name = t => P.k(t)?.name ?? modulVon(t)?.name ?? t.name ?? 'Baustein';
   const knopf = (text, onclick, art = '', mehr = {}) => h('button.knopf' + art, { onclick, ...mehr }, text);
   const tu = f => (...x) => { offen = null; frage = null; f(...x); male(); };
@@ -61,7 +61,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
       h('div.boden', null, h('button.titel', { ariaExpanded:String(!zu), onclick:() => { klapp.set(p.id, !zu); offen = null; male(); } }, h('span', null, h('b', null, p.name), p.beispiel && h('span.marke', null, 'Beispiel'), h('small', null, schlecht ?? [zu && (zahl === 1 ? '1 Stein' : `${zahl} Steine`), klein].filter(Boolean).join(' · ')))),
         h('button.mehr', { ariaLabel:`Mehr zu ${p.name}`, title:'Mehr', ariaExpanded:String(offen === key), onclick:auf(key) }, bildchen(MEHR)), chips.length > 0 && h('div.inhalte', null, chips)),
       offen === key && streifen(h('p', null, p.eigen?.daten ? 'Die Datei liegt nur in dieser App. Nach dem Entfernen ist sie hier weg.' : p.eigen ? modulVon(p.eigen).eigen ? 'Ein eigener Baustein.' : 'Ein Baustein von einer fremden Adresse oder aus einer Datei. Fremd, abgeschottet.' : p.fest.map(id => P.k(id).text).join(' ')), mit.length > 0 && h('p', null, `Beim Entfernen ${mit.length > 1 ? 'gehen' : 'geht'} mit: ${und(mit.map(name))}.`),
-        h('div', null, knopf('Platte entfernen', () => { const m = P.mitPlatte(p, teile(), kaputt, modulVon); wechsle(m.weg, m.her); }, '', { ariaLabel:`Platte ${p.name} entfernen` }))),
+        h('div', null, p.fest.concat(p.eigen ?? []).map(modulVon).filter(gleiche.gibt).map(m => knopf('Mit anderen Inhalten vergleichen', () => gleiche.oeffne(m))), knopf('Platte entfernen', () => { const m = P.mitPlatte(p, teile(), kaputt, modulVon); wechsle(m.weg, m.her); }, '', { ariaLabel:`Platte ${p.name} entfernen` }))),
       !zu && p.steine.map(t => steinStreifen(t, p.id, bild)), !zu && [...p.wahl, ...p.bruecken.map(b => b.id)].map(id => inhaltStreifen(id, p.id)));
   }
 

@@ -1,5 +1,5 @@
 """Erzeugt die Beispielinhalte. python3 inhalte/bau.py"""
-import json, math, os
+import json, math, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 def schreibe(datei, **d): json.dump(d, open(datei, 'w'), ensure_ascii=False, separators=(',', ':'))
 def v(i, von, nach, name, art=None): return {'id': i, 'von': von, 'nach': nach, 'name': name, **({'art': art} if art else {})}
@@ -104,4 +104,14 @@ if os.path.exists(H) and os.path.exists(L):
         pakete.append({'id': p, 'name': paketname[p], 'wurzel': f'{p}/{wurzel}'})
         for k, n in alle.items():
             if k in will: dinge.append({'id': f'{p}/{k}', 'name': n['name'], **({'teilVon': f"{p}/{n['parent']}"} if n.get('parent') in will else {}), 'auch': [x for x in dict.fromkeys([n.get('en'), *(n.get('synonyms') or [])]) if x and x != n['name']], 'eigenschaften': {}})
+    # Lateinische Namen aus dem 3D-Modell, zum Wiederfinden eigener Einträge. Ein Teil im Modell ist nicht immer genau das Ding (Lider → Wimpern),
+    # deshalb gilt sein Name nur, wenn auch der englische derselbe ist.
+    glatt = lambda s: re.sub(r'\W+', ' ', re.sub(r'\([^)]*\)', ' ', s).lower()).removesuffix(' muscle').strip()
+    teilnamen, mehr = json.load(open(H.replace('verweise', 'namen'))), {}
+    bekannt = {d['id']: [d['name'], *d['auch']] for d in dinge}
+    for i, (_, lagen, *_rest) in json.load(open(H)).items():
+        paare = {(t[0], t[1]) for lage, ns in lagen.items() for t in (teilnamen[lage][n] for n in ns) if t[1]}
+        neu = sorted({la for en, la in paare if i in bekannt and glatt(en) in map(glatt, bekannt[i]) and glatt(la) not in map(glatt, bekannt[i])})
+        if neu: mehr[i] = neu
+    open('koerper-namen.json', 'w').write(json.dumps(mehr, ensure_ascii=False, separators=(',', ':')))
     schreibe('koerper.json', name='Namen der Körperteile', pakete=pakete, dinge=dinge)

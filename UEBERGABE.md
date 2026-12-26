@@ -1,4 +1,4 @@
-# Übergabe (25.12.2026)
+# Übergabe (26.12.2026)
 
 ## Was Holger will (seine Worte, gekürzt)
 - „eine Hülle, in die die Daten auf einer Seite reinkommen, das ist die eine App, und die andere Seite HumanMed“; ebenso
@@ -12,9 +12,9 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 19 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 21 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (50 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (54 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
 ## Startseite
@@ -61,7 +61,14 @@ Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschi
 
 ## Daten und Apps sind getrennt
 `geschichte` und `lernapp` sind Inhalte, `globus`, `lernen`, `radio`, `humanmed` Ansichten. Die Lern-App allein fragt auf der Startseite: Körper, Geschichte oder eigene Inhalte (`#own` in der Lern-App).
-Eigene Inhalte leben bisher nur in der Lern-App; sie auch anderen Ansichten zu geben, ist nur eine Idee.
+
+## Eigene Inhalte und Abgleich (26.12.2026)
+Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt ein selbst geschriebener Eintrag „Knochen“ zu HumanMed? Regel: verbunden wird über die Kennung, Namen in allen Sprachen helfen beim Finden, der Mensch bestätigt (`VERTRAG.md`, „Gleiches erkennen“).
+- `quellen/eigenes.html` liest, was in der Lern-App selbst angelegt wurde, aus deren Speicher auf dem Gerät (`wg_main`, gleiche Herkunft) und merkt Änderungen von selbst. Auf der Startseite: Lern-App mit HumanMed wählen, „Eigene Inhalte“.
+- Die Paketkennung entsteht aus dem Titel (`eigeneKennung` in `lernformat.js`, `ownSlug` in der Lern-App, beide müssen gleich rechnen). Ein umbenannter Datensatz gilt darum als neu.
+- `inhalte/koerper-namen.json` enthält lateinische Namen für Teile, die in der Lern-App keinen haben (`inhalte/bau.py`).
+- Der Auftrag für die KI in der Lern-App verlangt zusätzlich den Fachnamen, in der Anatomie den lateinischen. Von Kennungen muss die KI nichts wissen.
+- Ohne Treffer bleibt der Eintrag lernbar, nur ohne 3D-Bild. „↔“ in der Liste zeigt, was verbunden ist.
 
 ## Lern-App
 Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).

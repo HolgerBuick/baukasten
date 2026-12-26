@@ -73,7 +73,8 @@
    "koerper"
   ],
   "app": true,
-  "bild": "bilder/app-humanmed.png"
+  "bild": "bilder/app-humanmed.png",
+  "namen": "inhalte/koerper-namen.json"
  },
  {
   "id": "lernen",
@@ -101,7 +102,8 @@
   "eigenes": {
    "name": "Eigene Inhalte",
    "text": "selbst eingeben",
-   "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own"
+   "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own",
+   "inhalt": "eigenes"
   }
  },
  {
@@ -274,6 +276,23 @@
    "verbindungen"
   ],
   "anfang": "weltgeschichte-1900-1991/mondlandung"
+ },
+ {
+  "id": "eigenes",
+  "name": "Eigene Inhalte",
+  "text": "Was du in der Lern-App selbst angelegt hast. Es bleibt auf diesem Gerät.",
+  "art": "inhalt",
+  "adresse": "quellen/eigenes.html",
+  "einstellungen": {
+   "katalog": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/index.json"
+  },
+  "platte": "eigenes",
+  "abgleichen": true,
+  "bringt": [
+   "lernapp",
+   "teile",
+   "verbindungen"
+  ]
  },
  {
   "id": "bruecken",

@@ -180,8 +180,24 @@ export class Huelle extends EventTarget {
   async verbindungen(ids) {
     ids = kennungen(ids); if (!ids.length) return [];
     const alle = await Promise.allSettled(this.module.filter(m => m.kannst('verbindungen')).map(m => m.leitung.frage('verbindungen', { ids }, 12000)));
-    return alle.flatMap(r => liste(r.value?.verbindungen)).filter(x => x && this.quelleVon(x.von) && this.quelleVon(x.nach))
+    return [...alle.flatMap(r => liste(r.value?.verbindungen)), ...this.eigene(ids)].filter(x => x && this.quelleVon(x.von) && this.quelleVon(x.nach))
       .map(x => ({ ...x, id:text(x.id) ?? `${x.von}>${x.nach}`, name:text(x.name), text:text(x.text) }));
+  }
+  /** Verbindungen, die die Hülle selbst beisteuert, etwa vom Benutzer bestätigte. Wie alle gelten sie nur, solange beide Enden da sind. */
+  eigene = () => [];
+  /** Alle Namen einer Quelle: [[id, name, weitere …]] */
+  async namen(m) { return liste((await m.leitung.frage('namen', {}, 20000)).namen).filter(n => Array.isArray(n) && this.quelleVon(n[0]) === m); }
+  /** Wo diese Namensformen (namen.js) vorkommen: Map(form → [ids]). Quellen, die das nicht können, bleiben stumm. */
+  async benannt(formen, module = this.module) {
+    const aus = new Map();
+    await Promise.allSettled(module.filter(m => m.kannst('benannt')).map(async m => { for (const [f, ids] of liste((await m.leitung.frage('benannt', { formen }, 30000)).treffer)) aus.set(f, [...aus.get(f) ?? [], ...kennungen(ids).filter(i => this.quelleVon(i) === m)]); }));
+    return aus;
+  }
+  /** Welche Ansichten welche dieser Dinge selbst zeigen können: Map(id → [module]) */
+  async gezeigt(dinge, module = this.module) {
+    const aus = new Map(dinge.map(d => [d.id, []]));
+    if (dinge.length) await Promise.allSettled(module.filter(m => m.kannst('kennt')).map(async m => { for (const i of kennungen((await m.leitung.frage('kennt', { dinge, alle:true }, 8000)).ids)) aus.get(i)?.push(m); }));
+    return aus;
   }
   /** `bei` bekommt Zwischenstände, damit eine langsame Quelle die schnellen nicht aufhält. */
   async suche(wort, bei = () => {}) {

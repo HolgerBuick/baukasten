@@ -24,9 +24,10 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
       e.dataset.lage = lage; e.ariaPressed = String(lage === 'an'); e.ariaLabel = [k.name, LAGE[lage]].filter(Boolean).join(', '); klein.textContent = f || k.kurz; klein.className = f ? 'schlecht' : ''; }
     const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? (namen.length ? '' : 'Tippe eine App an. Was grün wird, passt dazu.');
     // Steht das Thema noch nicht fest, öffnet die Wahl des Themas gleich mit
-    const themen = P.wahl(gewaehlt), eigenes = gewaehlt.length === 1 && P.k(gewaehlt[0]).eigenes, frage = themen.length > 0 || !!eigenes;
-    womit.hidden = !frage; womit.replaceChildren(...frage ? [h('p', null, (namen.length > 1 ? namen.join(' + ') : `Nur ${namen[0]}`) + ' öffnen mit:'),
-      ...themen.map(t => h('button.knopf' + (wieJetzt() ? '' : '.haupt'), { ariaPressed:wieJetzt() ? String(jetzt.themen.includes(t.id)) : null, onclick:() => oeffne([...gewaehlt], t.id) }, t.name)), ...eigenes ? [h('a.knopf', { href:eigenes.adresse }, eigenes.name)] : []] : []);
+    const themen = P.wahl(gewaehlt), eigenes = gewaehlt.map(id => P.k(id).eigenes).find(Boolean), dazu = gewaehlt.length > 1 && !!eigenes?.inhalt, frage = themen.length > 0 || !!eigenes;
+    const offen = wieJetzt(), meins = dazu && offen && jetzt.themen.includes(eigenes.inhalt);
+    womit.hidden = !frage; womit.replaceChildren(...frage ? [!dazu || themen.length ? h('p', null, (namen.length > 1 ? namen.join(' + ') : `Nur ${namen[0]}`) + ' öffnen mit:') : h('p', null, 'Auf Wunsch dazu:'),
+      ...themen.map(t => h('button.knopf' + (wieJetzt() ? '' : '.haupt'), { ariaPressed:wieJetzt() ? String(jetzt.themen.includes(t.id)) : null, onclick:() => oeffne([...gewaehlt], t.id) }, t.name)), ...dazu ? [h('button.knopf', { ariaPressed:offen ? String(meins) : null, onclick:() => oeffne([...gewaehlt], meins ? null : eigenes.inhalt) }, eigenes.name)] : eigenes ? [h('a.knopf', { href:eigenes.adresse }, eigenes.name)] : []] : []);
     los.hidden = !namen.length || themen.length > 0 && !wieJetzt(); los.textContent = wieJetzt() ? 'Fertig' : namen.length > 1 ? namen.join(' + ') + ' öffnen' : `Nur ${namen[0]} öffnen`;
   }
   male();

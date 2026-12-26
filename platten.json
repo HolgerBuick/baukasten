@@ -10,6 +10,11 @@
   "farbe": "#a8471f"
  },
  {
+  "id": "eigenes",
+  "name": "Von dir",
+  "farbe": "#7a3f8f"
+ },
+ {
   "id": "chemie",
   "name": "Chemie",
   "farbe": "#1f5fbf",

@@ -1,0 +1,33 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Eigene Inhalte der Lern-App</title>
+<script type="module">
+// Was jemand in der Lern-App selbst angelegt hat. Es liegt nur auf diesem Gerät, in ihrem Speicher (IndexedDB `wg_main`), und wird hier nur gelesen.
+// Lern-App und Baukasten teilen sich die Adresse, darum geht das. Einstellungen: katalog (Verzeichnis der mitgelieferten Datensätze, die nicht als eigene zählen)
+import { Vorrat, quelle, liesJson } from '../quelle.js';
+import { uebersetze, eigeneKennung, MERKMALE } from '../lernformat.js';
+const v = new Vorrat(); let fertig, mitgeliefert = new Set(), stand = ''; const bereit = new Promise(ja => fertig = ja);
+/** Alle Datensätze der Lern-App, die weder mitgeliefert noch eine Sicherheitskopie sind */
+const lies = () => new Promise(ja => {
+  const o = indexedDB.open('wg_main'); o.onupgradeneeded = () => o.transaction.abort();   // gibt es den Speicher nicht, wird er hier nicht angelegt
+  o.onerror = o.onblocked = () => ja([]);
+  o.onsuccess = () => { const db = o.result, ende = l => { db.close(); ja(l); }; if (!db.objectStoreNames.contains('kv')) return ende([]);
+    const aus = [], c = db.transaction('kv').objectStore('kv').openCursor(IDBKeyRange.bound('g:', 'g:\uffff')); c.onerror = () => ende([]);
+    c.onsuccess = () => { const z = c.result; if (!z) return ende(aus); const titel = String(z.key).slice(2), e = z.value;
+      if (!e?.src && Array.isArray(e?.data?.nodes) && !/ \(backup \d{4}-/.test(titel) && !mitgeliefert.has(titel)) aus.push({ titel, zeit:e.saved ?? 0, d:e.data }); z.continue(); }; };
+});
+async function frisch() {
+  const l0 = (await lies()).sort((a, b) => b.zeit - a.zeit), neu = JSON.stringify(l0.map(x => x.d)); if (neu === stand) return; const erst = !stand; stand = neu;
+  v.leere(); const pakete = l0.map(({ titel, d }) => { const id = eigeneKennung(titel), da = new Set(d.nodes.map(n => n.id)), spitzen = d.nodes.filter(n => !da.has(n.parent)), p = { id, name:titel, wurzel:id + '/' + (spitzen.length === 1 ? spitzen[0].id : '_alles') }; v.fuege(uebersetze(d, p, { spitze:{ lernapp:id } })); return { id, name:titel, wurzel:p.wurzel }; });
+  l.melde('karte', { pakete, stoerung:pakete.length ? null : 'Du hast noch keine eigenen Inhalte. Lege sie in der Lern-App an.' });
+  if (!erst) for (const p of pakete) l.melde('geaendert', { paket:p.id });
+}
+const l = await quelle({ name:'Eigene Inhalte', merkmale:MERKMALE, quelle:'von dir' }, v.dienste(() => bereit));
+if (l) {
+  const k = l.umgebung.einstellungen.katalog;
+  if (k) await Promise.race([liesJson(new URL(k, l.umgebung.basis)).then(j => mitgeliefert = new Set(j.datasets.flatMap(d => [d.title, d.de?.title]).filter(Boolean)), () => {}), new Promise(ja => setTimeout(ja, 3000))]);
+  await frisch(); fertig();
+  // Die Lern-App sagt, wenn sich etwas geändert hat; wer aus ihr zurückkommt, sieht es auch so
+  let warte; const bald = () => { clearTimeout(warte); warte = setTimeout(frisch, 400); };
+  if (window.BroadcastChannel) new BroadcastChannel('wg_main').onmessage = bald;
+  document.addEventListener('visibilitychange', () => document.hidden || bald()); addEventListener('pageshow', bald);
+}
+</script>

@@ -21,6 +21,8 @@ Anmelden kommt **vor** dem Laden großer Daten, sonst gilt das Modul als stumm.
 | `beobachte` | `{ids, an}` | laufende Werte an oder aus, kommen als Meldung `wert` |
 | `kennt` | `{dinge}` | `{ids}`: was die Ansicht davon zeigen kann |
 | `zeige` | `{ids, wahl}` | zeigt `ids` und hebt hervor; `wahl` ist das angetippte Ding. Löst nie `gewaehlt` aus. Ein Fehler mit Text erscheint in der Hülle |
+| `namen` | – | `{namen:[[kennung, name, weiterer Name, …]]}`: alles, was es hat, mit allen Namen in allen Sprachen. Nur von Inhalten, die abgeglichen werden |
+| `benannt` | `{formen}` | `{treffer:[[form, [kennungen]], …]}`: welche seiner Dinge so heißen. Eine Form ist ein geglätteter Name (`formen` in `namen.js`) |
 | `mitnehmen` | – | `{adressen, seiten}`: was für den Betrieb ohne Netz zu holen ist. Dateien legt die App ab, `seiten` speichern sich selbst (unten). Im Katalog steht dazu `offline` (Größe in MB); `netz:true` heißt, der Baustein braucht immer Internet |
 | `aktion` | `{id, wert, ding}` | führt eine angebotene Aktion aus |
 
@@ -58,6 +60,13 @@ Diese kennen die mitgelieferten Ansichten, alle anderen werden überlesen:
 JSON mit `dinge` und `verbindungen`, dazu nach Wunsch `pakete`, `merkmale`, `quelle`. Fehlen die Pakete,
 entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 
+## Gleiches erkennen
+Verbunden wird immer über Kennungen (`paket/kennung`), nie über Namen. Sprachen sind nur Namensschilder: `name` ist der Hauptname, `auch` trägt alle weiteren (Englisch, Latein, gebräuchliche).
+Für Eigenes (Katalog: `abgleichen`, dazu jede Datei von Hand) sucht `abgleich.js` über alle Namen, was es schon gibt, und fragt nach. Nichts gilt ohne Bestätigung.
+Gemerkt wird das Paar aus zwei Kennungen; daraus wird eine Verbindung mit `art:'gleich'`. Neuer Text oder eine andere Sprache ändern daran nichts. Zeigt eine Ansicht ein Ding nicht, zeigt sie das gleiche.
+Klar ist ein Treffer nur, wenn er allein vorn liegt und nicht bloß auf einem Kürzel wie „SMA“ beruht; sonst wählt der Mensch.
+Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im Katalog unter `namen` eine Datei mit: `{"paket/kennung":["Name", …]}`.
+
 ## Fremde Seiten
 `ansichten/fremd.html` zeigt jede Seite über ein Adressmuster. Kennt die Seite den Baukasten, darf sie ihrem Rahmen (`parent.postMessage`) sagen:
 - `{jsonrpc:'2.0', method:'bereit'}`: Sie folgt einem neuen `#…` selbst, der Rahmen lädt sie dann nicht neu.
@@ -87,7 +96,9 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
 | `verbindet` | Brücke | Platten, die sie mit ihrer eigenen verbindet |
 | `anfang` | Inhalt | das Ding, mit dem es losgeht, wenn man eine App nur mit diesem Inhalt öffnet |
-| `eigenes` | Ansicht | `{name, adresse}`: Dort gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist |
+| `eigenes` | Ansicht | `{name, adresse, inhalt}`: `inhalt` ist der Baustein, der dieses Eigene auch den anderen Ansichten gibt. Unter `adresse` gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist |
+| `abgleichen` | Inhalt | Eigenes: wird mit dem verglichen, was schon da ist, und kommt nur auf Wunsch dazu |
+| `namen` | beide | Datei mit weiteren Namen, siehe „Gleiches erkennen“ |
 | `kurz` | beide | die kleine Zeile auf dem Stein |
 
 Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.

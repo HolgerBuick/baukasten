@@ -1,15 +1,22 @@
 // Hilfe für Datenquellen, deren Inhalt in den Speicher passt: aus Listen werden die Dienste des Vertrags.
 import { modul } from './vertrag.js';
-const falte = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+import { falte, formen } from './namen.js';
 
 export class Vorrat {
-  #such = new Map(); dinge = new Map(); kinder = new Map(); kanten = new Map();
+  #such = new Map(); #formen = null; dinge = new Map(); kinder = new Map(); kanten = new Map();
+  leere() { for (const m of [this.#such, this.dinge, this.kinder, this.kanten]) m.clear(); this.#formen = null; }
   fuege({ dinge = [], verbindungen = [] }) {
+    this.#formen = null;
     for (const d of dinge) { this.dinge.set(d.id, d); if (d.teilVon) this.#haenge(this.kinder, d.teilVon, d); }
     for (const v of verbindungen) { this.#haenge(this.kanten, v.von, v); if (v.nach !== v.von) this.#haenge(this.kanten, v.nach, v); }
   }
   #haenge(m, k, x) { m.has(k) ? m.get(k).push(x) : m.set(k, [x]); }
   #wort(d) { let s = this.#such.get(d); if (s == null) this.#such.set(d, s = falte([d.name, ...d.auch ?? []].join(' '))); return s; }
+  /** Namensform → Kennungen */
+  #verzeichnis() {
+    if (!this.#formen) { this.#formen = new Map(); for (const d of this.dinge.values()) for (const f of new Set([d.name, ...d.auch ?? []].flatMap(formen))) this.#haenge(this.#formen, f, d.id); }
+    return this.#formen;
+  }
   gib(d) { return { ...d, teile:this.kinder.get(d.id)?.length ?? 0 }; }
   /** `vor(ids)` darf fehlende Pakete nachladen */
   dienste(vor = async () => {}) {
@@ -20,6 +27,8 @@ export class Vorrat {
         return { gesamt:l.length, dinge:l.slice(ab, ab + anzahl).map(d => this.gib(d)) };
       },
       verbindungen: async ({ ids }) => { await vor(ids); return { verbindungen:[...new Set(ids.flatMap(i => this.kanten.get(i) ?? []))] }; },
+      namen: async () => { await vor(); return { namen:[...this.dinge.values()].map(d => [d.id, d.name, ...d.auch ?? []]) }; },
+      benannt: async ({ formen }) => { await vor(); const v = this.#verzeichnis(); return { treffer:formen.filter(f => v.has(f)).map(f => [f, v.get(f)]) }; },
       suche: async ({ text, anzahl = 20 }) => {
         await vor(); const w = falte(text).split(/\s+/).filter(Boolean); if (!w.length) return { dinge:[] };
         const punkte = d => { const n = falte(d.name); return n === falte(text) ? 0 : n.startsWith(w[0]) ? 1 : 2; };
