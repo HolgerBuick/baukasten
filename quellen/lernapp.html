@@ -2,6 +2,7 @@
 <script type="module">
 // Übersetzt Datensätze im Format der Lern-App in den Vertrag. Jeder Datensatz ist ein Paket und wird erst bei Bedarf geladen.
 // Einstellungen: ort (Ordner mit index.json, sonst die Lern-App selbst), name (wer sie anbietet), quelle (Satz unter den Texten),
+// nur / ohne (Listen von Datensätzen, damit zwei Bausteine sich die Lern-App teilen können),
 // geo (Name des Merkmals, das nur Dinge mit einem Ort auf der Erde bekommen; sein Wert ist ihre Kennung)
 import { Vorrat, quelle, liesJson } from '../quelle.js';
 import { uebersetze, MERKMALE } from '../lernformat.js';
@@ -24,8 +25,10 @@ if (l) try {
   einst = l.umgebung.einstellungen; const e = einst.ort;
   if (einst.quelle) l.melde('karte', { quelle:einst.quelle });
   ort = e ? new URL(e, l.umgebung.basis) : new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
-  liste = (await lies('index.json')).datasets.filter(d => d.de && !d.type).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file, verweist:!!d.pattern })).map(p => ({ ...p, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) }));
-  for (const p of liste) { paket.set(p.id, p); nachTitel.set(p.titel, p.id); }
+  const alle = (await lies('index.json')).datasets.filter(d => d.de && !d.type), kurz = d => d.file.replace('.json', '');
+  for (const d of alle) nachTitel.set(d.title, kurz(d));   // Verweise dürfen auch in Datensätze führen, die ein anderer Baustein bringt
+  liste = alle.filter(d => (!einst.nur || einst.nur.includes(kurz(d))) && !einst.ohne?.includes(kurz(d))).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file, verweist:!!d.pattern })).map(p => ({ ...p, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) }));
+  for (const p of liste) paket.set(p.id, p);
   l.melde('karte', { stoerung:null, pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.wurzel })) });
 } catch { l.melde('karte', { stoerung:weg() }); } finally { fertig(); }
 </script>

@@ -32,9 +32,9 @@ BAU = 'im Baukasten: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
 pruefe('inhalte/querverweise.json', [x[e] for x in quer for e in ('von', 'nach')], da, 'Kennung dort anpassen')
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
-for kid, ort in (('lernapp', LERN), ('geschichte', GESCH)):
-    a, b = set(katalog[kid]['pakete']), set(je[ort])
-    pruefe(f'katalog.json, pakete von {kid}', a ^ b, set(), 'pakete im Katalog angleichen')
+for kids, ort in ((('lernapp', 'biochemie'), LERN), (('geschichte',), GESCH)):
+    a, b = {p for k in kids for p in katalog[k]['pakete']}, set(je[ort])
+    pruefe(f"katalog.json, pakete von {' und '.join(kids)}", a ^ b, set(), 'pakete im Katalog angleichen')
 apps = json.loads(eigen('apps.json')); ziele = [b['id'] for a in apps for b in a.get('beispiele', [])] + [a['start'] for a in apps if a.get('start')]
 pruefe('apps.json, Beispiele', [z for z in ziele if z.split('/')[0] in knoten], da, 'Beispiel in apps.json anpassen')
 

@@ -116,6 +116,35 @@
   ]
  },
  {
+  "id": "chemielernen",
+  "name": "Chemie lernen",
+  "text": "Lies im Chemie-Buch der Lern-App und dreh das Molekül in 3D.",
+  "farbe": "#1f5fbf",
+  "module": [
+   "chemie",
+   "lernen"
+  ],
+  "beispiele": [
+   {
+    "id": "molekuele/glucose",
+    "name": "Traubenzucker"
+   },
+   {
+    "id": "molekuele/atp",
+    "name": "ATP"
+   },
+   {
+    "id": "molekuele/wasser",
+    "name": "Wasser"
+   }
+  ],
+  "start": "molekuele/glucose",
+  "ansichten": [
+   "chemie",
+   "lernen"
+  ]
+ },
+ {
   "id": "eigen",
   "name": "Frei bauen",
   "text": "Leer anfangen und jeden Baustein einzeln einstecken.",

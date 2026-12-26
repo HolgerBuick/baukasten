@@ -4,7 +4,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const EIGEN = 'http://localhost:8811/', FREMD = 'http://localhost:8812/', server = [await starte(8811), await starte(8812)];
 const browser = await chromium.launch({ args:['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), pruefungen = [];
 const pruefe = (name, tu, erlaubt, speicher) => pruefungen.push({ name, tu, erlaubt, speicher });   // speicher: mit Service Worker
-const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', de:{ file:'de/cell-biology.json', label:'Zelle' } }] },
+const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', de:{ file:'de/cell-biology.json', label:'Zelle' } }, { file:'biochemistry.json', de:{ file:'de/biochemistry.json', label:'Biochemie' } }] },
+  'de/biochemistry.json':{ meta:{}, nodes:[{ id:'biochemistry', name:'Biochemie', parent:null }, { id:'water', name:'Wasser', parent:'biochemistry' }, { id:'glucose', name:'Glukose', parent:'biochemistry', function:'Zucker im Blut.' }], edges:[{ from:'glucose', to:'water', name:'wird zu' }] },
   'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
   'de/cell-biology.json':{ meta:{ label:'Zelle' }, nodes:[{ id:'cell', name:'Zelle', parent:null }], edges:[] } };
 const E = (id, name, year, geo) => ({ id, name, year, geo, parent:'thema-seuchen', place:'Irgendwo', function:name + ' geschah.' });
@@ -32,7 +33,7 @@ const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
 // ---------- Fünf Fachgebiete ----------
 pruefe('Startseite zeigt die Apps, Tippen öffnet eine', async p => { await p.goto(EIGEN); await p.locator('.paar').first().waitFor(); assert(await frei(p));
   assert.deepEqual(await p.locator('.stein').evaluateAll(l => l.map(s => [s.querySelector('h2').textContent, !!s.querySelector('.marke'), !!s.closest('#beispiele')].join())), ['Frei bauen,false,false', 'Chemie,true,true', 'Motor,true,true', 'Ablauf,true,true', 'Alles zusammen,true,true']);
-  assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper lernen: HumanMed + Lern-App', 'Geschichte lernen: Lern-App + ChronoGlobe', 'Geschichte hören: ChronoGlobe + Radio', 'Hören und lesen: Lern-App + Radio']); await p.getByText('Werkstatt und Beispiele').click();
+  assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper lernen: HumanMed + Lern-App', 'Geschichte lernen: Lern-App + ChronoGlobe', 'Geschichte hören: ChronoGlobe + Radio', 'Hören und lesen: Lern-App + Radio', 'Chemie lernen: Lern-App + Chemie 3D']); await p.getByText('Werkstatt und Beispiele').click();
   await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); });
 pruefe('Chemie: Element antippen, Molekül sehen, zurück', async p => {
   await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
@@ -139,7 +140,7 @@ pruefe('Selbst verbinden: was passt, warum etwas nicht passt, öffnen', async p 
   await p.goto(EIGEN + '?apps=lernen,globus'); await heisst(p, 'Die Pest'); await p.goto(EIGEN + '?apps=globus'); await heisst(p, 'ChronoGlobe'); await aktiv(p, 'ChronoGlobe'); assert.equal(await zweite(p).isVisible(), false); await p.goto(EIGEN + '?apps=nix'); await p.locator('.paar').first().waitFor(); });
 pruefe('Eine App allein: Thema wählen, eigene Inhalte', async p => {
   await seiten(p); await p.goto(EIGEN); const s = p.locator('#verbinden'), t = n => s.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }); await t('Lern-App').click(); await s.getByText('Nur Lern-App öffnen mit:').waitFor(); assert(await frei(p));
-  assert.deepEqual(await s.locator('.womit .knopf').allTextContents(), ['Körper', 'Geschichte', 'Eigene Inhalte']); assert.match(await s.getByText('Eigene Inhalte').getAttribute('href'), /learning-app\/de\.html#own$/); assert(!await s.locator('.knopf.haupt').last().isVisible());
+  assert.deepEqual(await s.locator('.womit .knopf').allTextContents(), ['Körper', 'Geschichte', 'Chemie', 'Eigene Inhalte']); assert.match(await s.getByText('Eigene Inhalte').getAttribute('href'), /learning-app\/de\.html#own$/); assert(!await s.locator('.knopf.haupt').last().isVisible());
   await t('HumanMed').click(); await s.getByText('Lern-App + HumanMed öffnen').waitFor(); assert.deepEqual(await s.locator('.womit').locator('.knopf').allTextContents(), ['Eigene Inhalte'], 'zu zweit steht das Thema fest, Eigenes auf Wunsch'); await t('HumanMed').click(); await s.getByRole('button', { name:'Geschichte', exact:true }).click();
   await aktiv(p, 'Lern-App'); assert.equal(await zweite(p).isVisible(), false); await sicht(p).frameLocator('iframe').getByText('#id=weltgeschichte-1900-1991/mondlandung').waitFor(); await heisst(p, 'Mondlandung'); await p.locator('#pfad button').first().click(); await heisst(p, 'Lern-App: Geschichte');
   assert.equal(await p.locator('#karte').isVisible(), false, 'eine App allein bekommt am Handy den ganzen Platz'); await p.getByRole('button', { name:'Karte wieder zeigen' }).click();
@@ -163,16 +164,16 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.textContent))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; Werkstatt darunter', async p => {
-  await seiten(p); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 1, 'ChronoGlobe'); let l = await lager(p); assert.equal(await l.locator('.platte').count(), 0); assert.equal(await lagen(l), 'fremd passt an an'); assert(await frei(p));
+  await seiten(p); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 1, 'ChronoGlobe'); let l = await lager(p); assert.equal(await l.locator('.platte').count(), 0); assert.equal(await lagen(l), 'fremd passt an an fremd fremd'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
-  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="1"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt an passt'); await taste(l, 'Schließen').click();
+  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="1"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt an passt fremd fremd'); await taste(l, 'Schließen').click();
   await p.locator('.reiter').getByRole('button', { name:'Radio', exact:true }).waitFor({ state:'detached', timeout:500 }); await titel(p, 0, 'ChronoGlobe'); assert.equal(await p.locator('#buehne iframe').count(), 1); assert.equal(await p.evaluate(() => document.querySelector('#buehne iframe').gleich), 1); await heisst(p, 'Mondlandung');
   // Neu laden und die fertige App bleiben, was sie sind
   await p.reload(); await titel(p, 0, 'ChronoGlobe'); assert.equal((await steht(p)).reiter, 'ChronoGlobe'); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 0, 'Radio'); await titel(p, 1, 'ChronoGlobe');
   // Nichts geändert: nichts passiert. Werkstatt und zurück.
-  l = await lager(p); await taste(l, 'Fertig').click(); await titel(p, 1, 'ChronoGlobe'); l = await lager(p); await l.locator('#werk').click(); await platte(l, 'Geschichte').getByText('Weltgeschichte', { exact:true }).waitFor(); await l.locator('#zurAuswahl').click(); assert.equal(await lagen(l), 'fremd passt an an');
+  l = await lager(p); await taste(l, 'Fertig').click(); await titel(p, 1, 'ChronoGlobe'); l = await lager(p); await l.locator('#werk').click(); await platte(l, 'Geschichte').getByText('Weltgeschichte', { exact:true }).waitFor(); await l.locator('#zurAuswahl').click(); assert.equal(await lagen(l), 'fremd passt an an fremd fremd');
   // Alles abgewählt führt zur Startseite
-  await kachel(p, l, 'Radio').click(); await kachel(p, l, 'ChronoGlobe').click(); assert.equal(await lagen(l), 'frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#verbinden').waitFor();
+  await kachel(p, l, 'Radio').click(); await kachel(p, l, 'ChronoGlobe').click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#verbinden').waitFor();
   // Eine kaputte alte Auswahl heilt sich
   await p.evaluate(() => { localStorage['baukasten:app:radioglobus'] = '["globus","geschichte"]'; }); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 0, 'Radio'); await titel(p, 1, 'ChronoGlobe');
 });
@@ -206,7 +207,7 @@ pruefe('Wegnehmen und Einlegen, wird gemerkt und lässt sich zurücksetzen', asy
   await heisst(p, 'Chemie'); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor(); await p.goto(EIGEN + '?app=chemie#alles'); await p.reload(); await p.locator('#karte').getByRole('button', { name:'Städte' }).waitFor();
   l = await lager(p); await taste(l, 'Alles wie am Anfang').click(); await p.locator('#karte').getByRole('button', { name:'Periodensystem' }).first().waitFor(); });
 pruefe('Grundplatten: HumanMed steht allein, die Lern-App bringt Texte mit und nimmt sie wieder mit', async p => {
-  await p.goto(EIGEN + '?app=eigen'); const l = p.locator('#lager'), k = platte(l, 'Körper'); await l.getByText('Hier fehlt noch ein Inhalt').waitFor(); assert.equal(await l.locator('.moeglich').count(), 8); assert.equal(await l.locator('.moeglich .marke').count(), 5); assert(await frei(p));
+  await p.goto(EIGEN + '?app=eigen'); const l = p.locator('#lager'), k = platte(l, 'Körper'); await l.getByText('Hier fehlt noch ein Inhalt').waitFor(); assert.equal(await l.locator('.moeglich').count(), 8); assert.equal(await l.locator('.moeglich .marke').count(), 4); assert(await frei(p));
   await taste(l, 'HumanMed dazustecken').click(); await k.getByText('Namen der Körperteile').waitFor(); await taste(k, 'Lern-App dazustecken').waitFor(); await taste(l, 'Schließen').click();
   // Ohne Auswahl der ganze Körper, Antippen darin zeigt den Namen
   await aktiv(p, 'HumanMed'); const innen = () => p.frames().find(f => f.url().includes('/humanmed/')); await p.waitForFunction(() => document.querySelector('#buehne iframe[data-platz="0"]:not([hidden])')); await sicht(p).locator('iframe').waitFor(); assert(innen().url().endsWith('/humanmed/#'));
@@ -218,7 +219,7 @@ pruefe('Grundplatten: HumanMed steht allein, die Lern-App bringt Texte mit und n
 pruefe('Grundplatten: loser Stein sagt, was fehlt; Nachfrage, wenn ein Stein den Inhalt braucht; Platte einklappen und entfernen', async p => {
   await p.goto(EIGEN + '?app=eigen'); await p.evaluate(() => { localStorage['baukasten:app:eigen'] = '["raster","karte"]'; }); await p.reload(); const l = p.locator('#lager'), o = platte(l, 'Orte');
   await l.getByText('Hier fehlt ein Inhalt mit Orten').waitFor(); await taste(l, 'Städte einlegen').click(); await o.getByText('Landkarte', { exact:true }).waitFor(); assert.equal(await l.locator('.lose').count(), 0);
-  await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Chemie nehmen').click(); const c = platte(l, 'Chemie'); await taste(c, 'Moleküle').click(); await c.getByText('Chemie 3D und MolView brauchen das').waitFor(); await taste(c, 'Zusammen entfernen').click(); await taste(c, 'MolView dazustecken').waitFor({ state:'detached' }); await taste(c, 'Chemie 3D dazustecken').waitFor({ state:'detached' }); await taste(c, 'Moleküle dazulegen').waitFor(); await taste(c, 'Raum dazustecken').waitFor({ state:'detached' });
+  await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Chemie nehmen').click(); const c = platte(l, 'Chemie'); await taste(c, 'Moleküle').click(); await c.getByText('Chemie 3D und MolView brauchen das').waitFor(); await taste(c, 'Zusammen entfernen').click(); await taste(c, 'Moleküle dazulegen').waitFor(); await taste(c, 'Raum dazustecken').waitFor({ state:'detached' });
   await o.locator('.titel').click(); await o.getByText(/^\d Steine · Städte$/).waitFor(); assert.equal(await o.locator('.klotz').count(), 0);
   await taste(l, 'Mehr zu Orte').click(); await o.getByText('Beim Entfernen gehen mit: Landkarte und Städte.').or(o.getByText('Beim Entfernen gehen mit: Städte und Landkarte.')).waitFor(); await taste(l, 'Platte Orte entfernen').click(); await o.waitFor({ state:'detached' }); assert.equal(await l.locator('.lose').getByText('Landkarte').count(), 0); await c.waitFor(); });
 pruefe('Grundplatten: viele Platten sind eingeklappt, alte Auswahl gilt weiter', async p => {
@@ -234,6 +235,8 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
       for (const m of [...h.module]) h.ziehe(m); }
     return aus; });
   assert.deepEqual(r.filter(x => !/^lernapp × (fluss)/.test(x)), []); });
+pruefe('Chemie lernen: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Chemie lernen' }).click(); await heisst(p, 'Traubenzucker');
+  await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p)); });
 // ---------- Eigenes abgleichen ----------
 pruefe('Eigenes aus der Lern-App: Baukasten findet Gleiches über lateinische Namen, fragt und merkt es sich', async p => {
   await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=humanmed,lernen&mit=eigenes'); const karte = p.locator('#karte'), d = p.locator('#abgleich');
@@ -336,7 +339,7 @@ pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter V
   let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
-  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 3);
+  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 4);
   await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
 for (const [a, was] of Object.entries({ raster:'Fe', raum:null, fluss:'Lager prüfen', werte:'Drehzahl', fremd:null })) pruefe(`Ansicht allein: ${a}`, async p => {
   await p.goto(EIGEN + `ansichten/${a}.html`); if (was) await p.getByText(was, { exact:true }).first().waitFor(); else if (a === 'fremd') await p.locator('iframe[src*="openstreetmap"]').waitFor();

@@ -17,8 +17,7 @@
  {
   "id": "chemie",
   "name": "Chemie",
-  "farbe": "#1f5fbf",
-  "beispiel": true
+  "farbe": "#1f5fbf"
  },
  {
   "id": "orte",

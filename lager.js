@@ -18,7 +18,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     return m.doppelt.length && !imWechsel() ? `„${m.doppelt.map(p => p.name).join('“, „')}“ gibt es schon von einem anderen Baustein` : null;
   }
   /** Inhalte, die ausdrücklich gewählt sind, aber nur zu dieser Ansicht gehören: Sie gehen mit ihr */
-  const nurVon = t => P.mitVon(P.k(t), teile()).filter(id => teile().includes(id) && P.traeger(id, teile()).length < 2);
+  const nurVon = t => P.mitVon(P.k(t), teile()).filter(id => !P.k(id).einzeln && teile().includes(id) && P.traeger(id, teile()).length < 2);
   /** Die Auswahl der Apps gilt: Bleibt es bei denselben, passiert nichts. mit: ausdrücklich dieser Inhalt */
   function fertig(ids, mit) { wahl = null; dialog.close(); ids.length ? apps.wechsle(ids, mit) : apps.keine(); }
   function beginne() { wahl = apps && appwahl({ P, oeffne:fertig, jetzt:{ ids:apps.ids(), themen:apps.themen() }, fehler:id => fehlerVon(modulVon(id)) }); }
@@ -45,7 +45,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     if (offen !== `${ort}|${name(id)}`) return null;
     const k = P.k(id), los = P.haengen(teile(), [id], kaputt, modulVon), schlecht = fehlerVon(modulVon(id));
     return streifen(h('p', null, h('b', null, k.name), ' ', k.text), schlecht && h('p.schlecht', null, schlecht), los.length && h('p', null, `${und(los.map(name))} ${los.length > 1 ? 'brauchen' : 'braucht'} das und ${los.length > 1 ? 'stehen' : 'steht'} sonst lose da.`),
-      h('div', null, los.length ? [knopf('Zusammen entfernen', () => wechsle([id, ...los])), knopf(`Nur „${k.name}“ entfernen`, () => wechsle([id]))] : knopf('Entfernen', () => wechsle([id]), '', { ariaLabel:k.name + ' entfernen' })));
+      h('div', null, los.length ? [knopf('Zusammen entfernen', () => wechsle([id, ...los])), !(k.einzeln && P.traeger(id, teile()).length) && knopf(`Nur „${k.name}“ entfernen`, () => wechsle([id]))] : knopf('Entfernen', () => wechsle([id]), '', { ariaLabel:k.name + ' entfernen' })));
   }
 
   function platte(p, bild) {

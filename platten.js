@@ -16,7 +16,7 @@ export class Platten {
   k(t) { return typeof t === 'string' ? this.katalog.find(k => k.id === t) : undefined; }
   #inhalte(p) { return this.katalog.filter(k => k.art === 'inhalt' && k.platte === p.id); }
   /** Was von selbst kommt: Ansichten bringen Inhalte mit, Ersatz gibt es nur, wo nichts Besseres liegt. */
-  vonSelbst(k) { return !!k.ersatz || this.katalog.some(v => v.mit?.includes(k.id)); }
+  vonSelbst(k) { return !!k.ersatz || !k.einzeln && this.katalog.some(v => v.mit?.includes(k.id)); }
 
   /** Der Inhalt, der dieses Paket bringt. `drin` (Kennungen) hat Vorrang, sonst der beste, nie ein Ersatz. */
   bringer(paket, drin = []) { const l = this.katalog.filter(k => k.pakete?.includes(paket)); return l.find(k => drin.includes(k.id)) ?? l.find(k => !k.ersatz); }
@@ -87,8 +87,10 @@ export class Platten {
   traeger(id, teile) { return teile.filter(t => this.mitVon(this.k(t), teile).includes(id)); }
   /** Besondere Ansichten, die ohne diese Einträge lose dastünden. Allgemeine bleiben immer: Sie passen zu jedem Inhalt. */
   haengen(teile, weg, kaputt, modulVon) {
-    const vorher = this.bild(teile, kaputt, modulVon), nachher = this.bild(teile.filter(t => !weg.includes(t)), kaputt, modulVon), lose = b => b.lose.flatMap(l => l.steine);
-    const schon = lose(vorher); return lose(nachher).filter(t => !schon.includes(t) && this.k(t) && !this.k(t).allgemein);
+    // Ein einzeln wählbarer Inhalt käme über `mit` sofort zurück: Seine Ansichten müssen dann mit
+    const mit = [...new Set(weg.flatMap(id => this.k(id)?.einzeln ? this.traeger(id, teile) : []))].filter(t => !weg.includes(t)), ohne = [...weg, ...mit];
+    const vorher = this.bild(teile, kaputt, modulVon), nachher = this.bild(teile.filter(t => !ohne.includes(t)), kaputt, modulVon), lose = b => b.lose.flatMap(l => l.steine);
+    const schon = lose(vorher); return [...mit, ...lose(nachher).filter(t => !schon.includes(t) && !mit.includes(t) && this.k(t) && !this.k(t).allgemein)];
   }
   /** Was mit einer Platte verschwindet (weg). Eine Ansicht mit mehreren Themen bleibt und behält die übrigen (her). */
   mitPlatte(p, teile, kaputt, modulVon) {

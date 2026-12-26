@@ -12,9 +12,9 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 21 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 22 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (60 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (63 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
 ## Startseite
@@ -63,6 +63,13 @@ Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezu
 - In jedem der vier anderen Projekte steht in `CLAUDE.md` der Abschnitt „Gehört zum Baukasten“ mit dem, was der Baukasten von dort nutzt. Ein neues Projekt bekommt ihn auch.
 - `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `modelle/verweise.json` von HumanMed (Ordner daneben).
 - Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
+
+## Chemie (26.12.2026)
+- Holger nennt die Biochemie der Lern-App sein „Chemie-Buch“. Sie ist der Inhalt `biochemie` (Platte Chemie); `lernapp` lässt sie aus (`ohne`), damit jedes Paket genau einen Besitzer hat.
+- Chemie 3D und MolView sind eigene Apps auf der Startseite, Paar „Chemie lernen“. Verbunden über Querverweise `gleich` zwischen `molekuele/…` und `biochemistry/…`; ein neues Molekül braucht dort eine Zeile.
+- `einzeln` (Katalog): „Moleküle“ bleibt in der Werkstatt einzeln wählbar, obwohl beide 3D-Ansichten sie mitbringen.
+- MolView ist aus der Arbeitsumgebung nicht erreichbar, also dort nie gesehen.
+- Die Browser-Prüfungen scheitern unter Last gelegentlich an einer Zeitgrenze; einzeln wiederholen.
 
 ## HumanMed
 Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In beide Richtungen verbunden (seit 25.12.2026):

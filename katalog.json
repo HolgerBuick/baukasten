@@ -95,7 +95,8 @@
   ],
   "mit": [
    "lernapp",
-   "geschichte"
+   "geschichte",
+   "biochemie"
   ],
   "app": true,
   "bild": "bilder/app-lernen.png",
@@ -170,7 +171,12 @@
   "fehlt": "Molekülen",
   "braucht": [
    "formel"
-  ]
+  ],
+  "mit": [
+   "molekuele"
+  ],
+  "app": true,
+  "bild": "bilder/app-chemie.png"
  },
  {
   "id": "molview",
@@ -187,7 +193,12 @@
   "fehlt": "Molekülen",
   "braucht": [
    "pubchem"
-  ]
+  ],
+  "mit": [
+   "molekuele"
+  ],
+  "app": true,
+  "bild": "bilder/app-molview.png"
  },
  {
   "id": "karte",
@@ -234,6 +245,7 @@
   "einstellungen": {
    "datei": "inhalte/molekuele.json"
   },
+  "einzeln": true,
   "platte": "chemie",
   "bringt": [
    "form",
@@ -281,6 +293,11 @@
   "text": "Texte zu Körper und Krankheiten, damit jede Ansicht sie zeigen kann.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
+  "einstellungen": {
+   "ohne": [
+    "biochemistry"
+   ]
+  },
   "offline": 3,
   "platte": "koerper",
   "bringt": [
@@ -304,6 +321,29 @@
    "skeletal-system",
    "skin-and-senses",
    "urinary-system"
+  ]
+ },
+ {
+  "id": "biochemie",
+  "name": "Biochemie der Lern-App",
+  "text": "Das Chemie-Buch: die Biochemie aus der Lern-App, von Wasser und Zucker bis zum Stoffwechsel.",
+  "art": "inhalt",
+  "adresse": "quellen/lernapp.html",
+  "einstellungen": {
+   "nur": [
+    "biochemistry"
+   ]
+  },
+  "offline": 1,
+  "platte": "chemie",
+  "bringt": [
+   "lernapp",
+   "teile",
+   "verbindungen"
+  ],
+  "anfang": "biochemistry/biochemistry",
+  "pakete": [
+   "biochemistry"
   ]
  },
  {
