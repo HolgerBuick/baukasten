@@ -77,6 +77,7 @@ Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
   Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Passt keins genau, gilt das erste, bei dem die Eigenschaft aus der Einstellung `auch` diesen Wert hat (beim Radio das Jahr). Gibt es auch das nicht, bleibt die andere Ansicht stehen.
 - `{jsonrpc:'2.0', method:'platz', params:{ganz:true}}`: Bei ihr ist ein Fenster aufgegangen, für das die Höhe nicht reicht. Auf dem Handy bekommt sie allen Platz, bis sie `{ganz:false}` meldet. Was der Mensch selbst groß gestellt hat, bleibt groß.
+  Wird sie bei wenig Höhe enger, darf sie das Feld, in dem gerade getippt wird, nicht ausblenden: Sonst geht am Handy die Tastatur sofort wieder zu.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
 Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).

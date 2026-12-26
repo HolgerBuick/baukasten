@@ -104,7 +104,7 @@ function starteApp() {
   // ---------- Ansichten ----------
   // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn man ihn will.
   // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
-  const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), wie:h('span.wie'), griffe:h('div.leiste') };
+  const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), was:h('span.was'), wie:h('span.wie'), griffe:h('div.leiste') };
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
   const gemerkt = merkeDir.lies('ansichten:' + app.id), stimmt = !app.ansichten || !!gemerkt?.wunsch?.every(id => !P.k(id) || P.soll(teile).includes(id)), wunsch = [0, 1].map(i => (stimmt && gemerkt?.wunsch || app.ansichten)?.[i] ?? null); let frisch = null, zwei = stimmt && gemerkt?.zwei != null ? gemerkt.zwei : !!app.ansichten?.[1];
   const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
@@ -112,6 +112,7 @@ function starteApp() {
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
   const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
+  const wortknopf = (name, wort, onclick) => h('button.wort.nurHandy', { title:name, ariaLabel:name, onclick }, wort);
   // Wer am Handy den Platz bekommt. `voll`: von Hand groß gemacht. `bitte`: Die Ansicht hat ein Fenster offen und braucht kurz alles. `tippt`: Die Tastatur ist offen.
   // Am großen Bildschirm ist genug Platz, da macht huelle.css daraus nichts.
   const allein = () => app.ansichten?.length === 1 && innerWidth < 860; let voll = null, bitte = null, tippt = false, erstGross = allein() && !merkeDir.lies('karte:' + app.id), hoehe = [0, 0];
@@ -148,9 +149,10 @@ function starteApp() {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
       const rand = h('span.rand', null, ...[!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
           bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, app.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
-        plaetze[1].aktiv && p.aktiv && (voll === p.nr ? bildknopf('Wieder beide zeigen', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => macheVoll(null), '.nurHandy') : bildknopf(p.aktiv.modul.name + ' groß', 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => macheVoll(p.nr), '.nurHandy')),
+        plaetze[1].aktiv && p.aktiv && (voll === p.nr ? wortknopf('Wieder beide zeigen', 'Beide zeigen', () => macheVoll(null)) : wortknopf(p.aktiv.modul.name + ' groß', 'Groß', () => macheVoll(p.nr))),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
-      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name))), rand);
+      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name))), p.was, rand);
+      r.classList.toggle('nur', !!alleDa);
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
     verteile();
@@ -173,9 +175,11 @@ function starteApp() {
   }
   function zeigeAn(...neu) { maleBuehne(); maleGriffe(); neu.forEach(zeigePlatz); }
   async function zeigePlatz(p) {
-    const t = p.aktiv; if (!t) return;
-    const eins = t.ids.length === 1 && huelle.wahl !== t.ids[0] ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
-    p.wie.textContent = t.wie === 'gleich' ? (eins ? `Zeigt „${eins}“, das ist dasselbe.` : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
+    const t = p.aktiv; if (!t) return void (p.was.textContent = '');
+    const name = t.ids.length === 1 ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
+    // Die Überschrift des Fensters sagt, was darin steht; darunter nur noch, was man sich nicht denken kann
+    p.was.textContent = name ?? ''; maleLeiste(); const eins = huelle.wahl !== t.ids[0] ? name : null;
+    p.wie.textContent = t.wie === 'gleich' ? (t.ids.length === 1 ? '' : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
     try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
   }
@@ -261,7 +265,10 @@ function starteApp() {
     return { text:`„${d.name}“ ist noch mit nichts verbunden.`, knopf:[weg('Verbinden', () => vonHand(d)), h('button.still', { title:'Für dieses Thema nicht mehr fragen', ariaLabel:'Für dieses Thema nicht mehr fragen', onclick:() => { merkeDir.schreib('ohneHand', [...ruhig(), paketVon(d)]); maleLeiste(); } }, bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z'))] };
   }
   /** Wo die Karte zu ist, stehen Querverweise in der Leiste, sonst sähe man sie am Handy nie. Wann die Leiste zu sehen ist, steht in huelle.css. */
-  let weiter = []; const querLeiste = () => ding && weiter.length ? { quer:true, text:'Mehr dazu:', knopf:weiter.slice(0, 3).map(d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name)) } : null;
+  let weiter = []; const querLeiste = () => { // Nur Dasselbe zählt: Anderes aus einem Fenster darf man antippen, um dorthin zu gehen
+    const doppelt = d => quer.some(q => q.art === 'gleich' && [q.von, q.nach].includes(d.id) && [q.von, q.nach].includes(ding.id)) && plaetze.some(p => p.aktiv?.ids.includes(d.id));
+    const neu = ding ? weiter.filter(d => !doppelt(d)) : [];
+    return neu.length ? { quer:true, text:'Mehr dazu:', knopf:neu.slice(0, 3).map(d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name)) } : null; };
   function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? querLeiste() ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   const chip = d => h('button', { onclick:() => waehle(d.id) }, abgleich.verbunden(d.id) ? '↔ ' : '', d.name);
   function einige(ds, n = 12, mehr) { const e = h('div.chips', null, ds.slice(0, n).map(chip)); if (ds.length > n || mehr) e.append(h('button.mehr', { onclick:async ev => { ev.target.disabled = true; const alle = mehr ? await mehr() : ds; ev.target.remove(); e.append(...alle.slice(n).map(chip)); } }, 'Mehr zeigen')); return e; }

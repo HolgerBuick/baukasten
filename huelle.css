@@ -33,6 +33,13 @@ header { display:flex; gap:4px; padding:6px; }
 .reiter button[data-hat]::after { content:''; display:inline-block; width:8px; height:8px; margin-left:6px; border-radius:50%; background:var(--gelb); box-shadow:0 0 0 1px #0003; vertical-align:2px; }
 @keyframes gluehen { 20%, 65% { background:color-mix(in oklab, var(--gelb) 60%, transparent); color:var(--tinte); } 42% { background:color-mix(in oklab, var(--gelb) 15%, transparent); } }
 .rand { flex:none; display:flex; margin-left:auto; position:sticky; right:-4px; background:var(--flaeche); } .rand button { color:var(--tinte); padding:3px 11px 0; } .rand svg { width:20px; height:20px; }
+/* Zwei Fenster: Jedes hat eine Überschrift (wer, was), dazwischen ein deutlicher Strich */
+.was { display:none; }
+.doppelt .was { display:block; flex:1 1 0; min-width:0; align-self:center; padding-left:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
+.reiter.nur button[aria-pressed=true] { border-color:transparent; }
+.doppelt .reiter[data-platz='1'] { border-top:3px solid var(--f0); }
+.rand button.wort { min-height:32px; margin:5px 2px; padding:0 12px; border:0; border-radius:6px; background:var(--grund); font-size:14px; font-weight:600; align-self:center; }
+@container (min-width:640px) { .doppelt .reiter[data-platz='1'] { border-top:0; } }
 /* Bühne: je Platz Reiter, Ansicht, Fuß. Zwei Plätze stehen untereinander, bei genug Breite nebeneinander. */
 #sicht { container-type:size; } #buehne { flex:1; min-height:0; display:grid; grid-template:'r0' auto 'v0' minmax(0, 1fr) 'f0' auto / minmax(0, 1fr); } #buehne > [hidden] { display:none; }
 .doppelt #buehne { grid-template:'r0' auto 'v0' minmax(0, 1fr) 'f0' auto 'r1' auto 'v1' minmax(0, 1.4fr) 'f1' auto / minmax(0, 1fr); }

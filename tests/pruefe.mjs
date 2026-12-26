@@ -113,7 +113,7 @@ pruefe('Zweite Ansicht: dazu, tauschen, schließen, wird gemerkt', async p => {
   await p.reload(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor(); await p.setViewportSize({ width:1200, height:800 });
   const [a, b] = await p.locator('#buehne iframe:not([hidden])').evaluateAll(l => l.sort((a, b) => a.dataset.platz - b.dataset.platz).map(r => r.getBoundingClientRect().toJSON())); assert(b.left >= a.right - 1 && a.top === b.top && a.width > 300, 'nebeneinander');
   await p.setViewportSize({ width:390, height:800 }); await p.getByRole('button', { name:'Raum schließen' }).click(); assert(await p.locator('#karte').isVisible()); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 1); await aktiv(p, 'Werte');
-  await p.locator('#pfad button').first().click(); await heisst(p, 'Chemie'); assert(!await p.locator('#sicht').isVisible()); });
+  await p.locator('#pfad button').first().click(); await heisst(p, 'Chemie'); await titel(p, 0, 'Chemie 3D'); });   // die Übersicht behält die Ansicht, die auch ohne Auswahl etwas zeigt
 
 pruefe('Chemie: ein Molekül geht in der 3D-Ansicht der Seite Chemie auf, auch ein einzelnes Atom', async p => { await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/koffein'); await aktiv(p, 'Chemie 3D'); await sicht(p).frameLocator('iframe').getByText('#s=molekuele/koffein').waitFor();
   await p.locator('#suche').fill('wasser'); await p.locator('#treffer button').first().click(); await heisst(p, 'Wasser'); await sicht(p).frameLocator('iframe').getByText('#s=molekuele/wasser').waitFor();
@@ -236,7 +236,11 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
     return aus; });
   assert.deepEqual(r.filter(x => !/^lernapp × (fluss)/.test(x)), []); });
 pruefe('Chemie lernen: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Chemie lernen' }).click(); await heisst(p, 'Traubenzucker');
-  await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p)); });
+  await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
+  // Jedes Fenster sagt, was darin steht, Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern
+  for (const [i, n] of ['Traubenzucker', 'Glukose'].entries()) await p.locator('.reiter').nth(i).locator('.was').getByText(n, { exact:true }).waitFor();
+  assert.equal(await p.locator('#leiste').getByRole('button', { name:'Glukose' }).count(), 0);
+  await p.evaluate(() => location.hash = '#biochemistry/water'); await heisst(p, 'Wasser'); await p.evaluate(() => location.hash = '#alles'); await heisst(p, 'Chemie lernen'); for (const i of [0, 1]) await p.locator('#buehne iframe[data-platz="' + i + '"]:not([hidden])').waitFor(); });
 // ---------- Eigenes abgleichen ----------
 pruefe('Eigenes aus der Lern-App: Baukasten findet Gleiches über lateinische Namen, fragt und merkt es sich', async p => {
   await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=humanmed,lernen&mit=eigenes'); const karte = p.locator('#karte'), d = p.locator('#abgleich');

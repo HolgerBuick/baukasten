@@ -163,6 +163,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/chemie/#s={paket}/{kennung}",
+   "ohne": "https://holgerbuick.github.io/chemie/#",
    "nur": "inhalte/chemie.json",
    "quelle": "Chemie 3D"
   },
