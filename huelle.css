@@ -29,6 +29,9 @@ header { display:flex; gap:4px; padding:6px; }
 #sicht { grid-area:3 / 1; display:flex; flex-direction:column; border-block:1px solid var(--linie); }
 .reiter { display:flex; overflow-x:auto; scrollbar-width:none; background:var(--flaeche); padding:0 4px; min-width:0; }
 .reiter button { flex:none; border:0; background:none; min-height:42px; padding:0 12px; font-size:15px; color:var(--leise); border-bottom:3px solid transparent; } .reiter button[aria-pressed=true] { color:var(--tinte); font-weight:600; border-color:var(--blau); }
+.reiter button[data-hat] { border-radius:6px 6px 0 0; animation:gluehen 3s ease-in-out; }
+.reiter button[data-hat]::after { content:''; display:inline-block; width:8px; height:8px; margin-left:6px; border-radius:50%; background:var(--gelb); box-shadow:0 0 0 1px #0003; vertical-align:2px; }
+@keyframes gluehen { 20%, 65% { background:color-mix(in oklab, var(--gelb) 60%, transparent); color:var(--tinte); } 42% { background:color-mix(in oklab, var(--gelb) 15%, transparent); } }
 .rand { flex:none; display:flex; margin-left:auto; position:sticky; right:-4px; background:var(--flaeche); } .rand button { color:var(--tinte); padding:3px 11px 0; } .rand svg { width:20px; height:20px; }
 /* Bühne: je Platz Reiter, Ansicht, Fuß. Zwei Plätze stehen untereinander, bei genug Breite nebeneinander. */
 #sicht { container-type:size; } #buehne { flex:1; min-height:0; display:grid; grid-template:'r0' auto 'v0' minmax(0, 1fr) 'f0' auto / minmax(0, 1fr); } #buehne > [hidden] { display:none; }

@@ -122,18 +122,34 @@ function starteApp() {
   const schau = () => { if (innerWidth !== hoehe[0]) hoehe = [innerWidth, 0]; hoehe[1] = Math.max(hoehe[1], innerHeight); tippt = document.activeElement?.tagName === 'IFRAME' && innerHeight < hoehe[1] * .75; verteile(); };
   schau(); addEventListener('resize', schau); addEventListener('blur', () => setTimeout(schau));
   const macheVoll = nr => { voll = nr; maleBuehne(); };
+  // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
+  // Nur bei besonderen Ansichten (Radio, Weltkugel …): Die allgemeinen können fast immer etwas und würden ständig leuchten.
+  const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
+  const sichtbar = m => { const q = steht(m); return !!q && (voll === null || q.nr === voll); };
+  function merkeGesehen() {
+    if (hin.ding !== ding?.id) { hin.ding = ding?.id; hin.gesehen.clear(); hin.seit.clear(); }
+    for (const p of plaetze) if (p.aktiv && sichtbar(p.aktiv.modul)) hin.gesehen.add(p.aktiv.modul);
+  }
+  function glueht(t, b) {
+    const m = t.modul, k = P.k(m.schluessel);
+    if (!ding || trefferFuer !== ding.id || !t.ids.length || t.wie === 'ganz' || !k || k.allgemein || sichtbar(m) || hin.gesehen.has(m)) return b;
+    if (!hin.seit.has(m)) hin.seit.set(m, Date.now());
+    b.dataset.hat = ''; b.ariaDescription = 'hat dazu etwas'; b.style.animationDelay = `${hin.seit.get(m) - Date.now()}ms`;   // neu gemalte Knöpfe glühen weiter, nicht von vorn
+    return b;
+  }
   function maleBuehne() {
     const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, app = $('app').classList;
     $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); else if (erstGross) { erstGross = false; app.add('gross'); } const gross = app.contains('gross');
     app.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
+    merkeGesehen();
     for (const p of plaetze) {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
       const rand = h('span.rand', null, ...[!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
           bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, app.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
         plaetze[1].aktiv && p.aktiv && (voll === p.nr ? bildknopf('Wieder beide zeigen', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => macheVoll(null), '.nurHandy') : bildknopf(p.aktiv.modul.name + ' groß', 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => macheVoll(p.nr), '.nurHandy')),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
-      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name)), rand);
+      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name))), rand);
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
     verteile();
@@ -187,8 +203,8 @@ function starteApp() {
       for (const p of plaetze) if (!offen().includes(p) || !fest.has(p.nr) && [...fest.values()].includes(p.aktiv?.modul)) p.aktiv = null;
       if (neu.length) zeigeAn(...neu); else if (fest.size || jetzt === 'ende') maleBuehne(); };
     let neues = false; const frueh = setTimeout(() => neues && nimm(true), 700);   // vorher stehen in `treffer` noch die des vorigen Dings
-    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; neues = true; treffer = t; nimm(huelle.module.filter(m => m.kannst('kennt')).length === t.length); } });
-    clearTimeout(frueh); if (!gilt()) return; treffer = alle; nimm('ende');
+    const alle = await huelle.ansichtenFuer(id, { gilt, bei:t => { if (!gilt()) return; neues = true; treffer = t; trefferFuer = id; nimm(huelle.module.filter(m => m.kannst('kennt')).length === t.length); } });
+    clearTimeout(frueh); if (!gilt()) return; treffer = alle; trefferFuer = id; nimm('ende');
   }
 
   // ---------- Aktionen: Knöpfe, Auswahl, Regler, Schalter ----------

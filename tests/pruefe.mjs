@@ -153,6 +153,13 @@ pruefe('Radio: folgt den Ereignissen, Drehen führt die andere App', async p => 
   await p.goto(EIGEN + '?apps=radio'); await heisst(p, 'Radio'); await sicht(p).frameLocator('iframe').getByText('#1969').waitFor(); await sicht(p).frameLocator('iframe').getByText('1930').click(); await heisst(p, 'Salzmarsch');
   await sicht(p).frameLocator('iframe').getByText('1961').click(); await heisst(p, 'Gagarin');   // Ereignis mit eigenem Anlass, gefunden über sein Jahr
   await p.waitForTimeout(1500); assert.ok(!(await sicht(p).frameLocator('iframe').locator('b').textContent()).includes('#gagarin'), 'das Radio bleibt auf dem gedrehten Jahr'); });
+pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat', async p => {
+  await seiten(p); await p.route(/\/radiotimemachine\//, r => r.fulfill({ contentType:'text/html', body:'<b></b>' }));
+  await p.goto(EIGEN + '?app=radioglobus'); await heisst(p, 'Mondlandung'); await titel(p, 1, 'ChronoGlobe');
+  const reiter = p.locator('.reiter').getByRole('button', { name:'Radio', exact:true }), hat = () => reiter.getAttribute('data-hat');
+  assert.equal(await hat(), null, 'beide zu sehen: kein Hinweis'); await p.getByRole('button', { name:'ChronoGlobe groß' }).click(); assert.equal(await hat(), null, 'schon gesehen');
+  await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/salzmarsch'); await heisst(p, 'Salzmarsch'); await p.locator('.reiter button[data-hat]').filter({ hasText:'Radio' }).waitFor();
+  await reiter.click(); assert.equal(await hat(), null, 'angesehen: Hinweis weg'); await p.getByRole('button', { name:'ChronoGlobe schließen' }).waitFor(); });
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.textContent))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; Werkstatt darunter', async p => {
