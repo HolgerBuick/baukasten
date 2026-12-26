@@ -64,6 +64,7 @@ Themen wie „Seuchen & Natur“ haben keinen Ort; die Kugel zeigt dann ein Erei
 Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschichtsdaten, nicht am Globus: Ereignisse von 1900 bis 1991 haben in `chronoglobe/lernen/` ein Feld `radio` (Jahr oder Anlass im Radio).
 - Ein Ereignis soll nie nur auf sein Jahr zeigen, wenn es eine passende Aufnahme gibt, sonst laufen beliebige Sender. Neuer Anlass: in `radiotimemachine/tools/add_events.py`, Liste `K`, dann `--ausgesucht`; in ChronoGlobe `| radio anlass` ans Ereignis, dann `lernen/bauen.py` und `build.py`.
 - Dreht man am Radio ein Jahr ein, findet der Baukasten das Ereignis auch über das Jahr (`auch` im Katalog), selbst wenn es einen eigenen Anlass hat.
+- Ausgesuchte Aufnahmen je Ereignis stehen in `radiotimemachine/tools/add_events.py` (Liste `K`, eintragen mit `--ausgesucht`). Ohne eigene Aufnahme, also nur mit Jahr: Tsushima, Gallipoli, Somme, Spanische Grippe.
 - Hin: `#1930` oder `#mauerfall`. Zurück: Das Radio meldet beim Drehen `gewaehlt {wert}`, der Rahmen sucht das Ereignis dazu.
 - Im kleinen Fenster sitzt der Ein/Aus-Schalter über der Zeitwalze.
 - Hören braucht immer Internet. Ton ließ sich in der Arbeitsumgebung nicht prüfen (Quellen gesperrt).
