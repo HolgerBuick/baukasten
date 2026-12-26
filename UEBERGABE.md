@@ -47,13 +47,12 @@ Holger: Die Einteilung darf sich nicht nach etwas richten, was wir noch nicht wi
 ## Themen verbinden (26.12.2026)
 Die Verbindung zwischen zwei Themen gehört keinem von beiden, darum steht sie in `inhalte/querverweise.json` (`VERTRAG.md`, „Querverweise“). So muss kein Fach das andere kennen, und ein neues Fach braucht nur neue Zeilen.
 Der Anfang: Spanische Grippe → Grippe, Pest → Lymphknoten, Pocken → Immungedächtnis, Vasco da Gama → Skorbut. Pest und Pocken stehen nicht unter den Krankheiten der Lern-App, darum führen sie gleich zum Körper.
+Auch Chemie und Medizin (Eisen → Blutfarbstoff, Harnstoff als Molekül) stehen dort; den früheren Baustein „Brücken“, den man selbst einstecken musste, gibt es nicht mehr.
 Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezuege.py` prüft sie, dann mit den echten Apps ausprobieren.
 
 ## Offen
 - Querverweise sieht man nur im Baukasten, nicht in der Lern-App oder im ChronoGlobe allein.
-- `inhalte/bruecken.json` (Chemie und Medizin) ist noch ein eigener Baustein, den man selbst einsteckt. Es könnte in den Querverweisen aufgehen.
 - `bringt`, `platte` und `pakete` stehen im Katalog je Inhalt von Hand; drei Wurzeln sind in `quellen/lernapp.html` fest eingetragen.
-- `vorarbeit/` löschen (braucht niemand mehr).
 
 ## Erkenntnisse, die nicht verloren gehen sollen
 - „Abspielen“ braucht keine eigene Fähigkeit; Steuern geht über Aktionen, der Zustand einer Ansicht sind ihre Aktionswerte.
@@ -102,8 +101,6 @@ Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bau
 - Beim Lernen meldet sie eine Struktur erst nach der Antwort, damit das Modell nichts verrät. Eine Auswahl von außen unterbricht die Runde nicht, sie bietet nur „Öffnen“ an.
 - Hat sie wenig Höhe, blendet sie ihr Suchfeld aus und macht die untere Leiste schmal (Klasse `hosted`).
 - Das Muster nutzt `{lernapp}` statt `{paket}`: Diese Eigenschaft setzt nur `quellen/lernapp.html`, so passt die Ansicht nur zu Dingen der Lern-App.
-
-`vorarbeit/` ist ein früherer, abgelöster Versuch derselben Verbindung und wird nicht mehr gebraucht.
 
 ## Veröffentlichung
 Das Repository ist öffentlich. Die App läuft über GitHub Pages direkt aus den Dateien auf `main` („Deploy from a branch“, Ordner `/ (root)`): https://holgerbuick.github.io/baukasten/

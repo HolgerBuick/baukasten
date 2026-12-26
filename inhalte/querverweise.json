@@ -2,5 +2,19 @@
  { "von":"weltgeschichte-1900-1991/spanische-grippe", "nach":"common-diseases/influenza", "name":"Krankheit", "art":"betrifft", "text":"Auslöser war ein Grippevirus." },
  { "von":"weltgeschichte-1347-1789/pest", "nach":"immune-system/lymph_node", "name":"betrifft", "art":"betrifft", "text":"Bei der Beulenpest schwellen die Lymphknoten zu den Beulen an, von denen sie ihren Namen hat." },
  { "von":"weltgeschichte-1347-1789/pocken", "nach":"immune-system/immune_memory_vaccination", "name":"betrifft", "art":"betrifft", "text":"Wer die Pocken überlebt hatte, war danach geschützt. In Amerika kannte kein Körper die Krankheit." },
- { "von":"weltgeschichte-1347-1789/gama", "nach":"common-diseases/scurvy", "name":"Krankheit an Bord", "art":"betrifft", "text":"Auf der langen Fahrt fehlte frische Nahrung. Viele Seeleute erkrankten an Skorbut." }
+ { "von":"weltgeschichte-1347-1789/gama", "nach":"common-diseases/scurvy", "name":"Krankheit an Bord", "art":"betrifft", "text":"Auf der langen Fahrt fehlte frische Nahrung. Viele Seeleute erkrankten an Skorbut." },
+ { "von":"elemente/Fe", "nach":"cardiovascular-system/haemoglobin_group", "name":"steckt in", "text":"Mitten in jeder Häm-Gruppe des Blutfarbstoffs sitzt ein Eisenatom. Daran bindet der Sauerstoff." },
+ { "von":"elemente/Fe", "nach":"muscular-system/myoglobin", "name":"steckt in", "text":"Mit seinem Eisen hält Myoglobin im Muskel einen Vorrat an Sauerstoff." },
+ { "von":"elemente/Fe", "nach":"digestive-system/iron_absorption", "name":"wird aufgenommen", "text":"Der Darm holt Eisen aus der Nahrung, vor allem im Zwölffingerdarm." },
+ { "von":"common-diseases/iron_deficiency", "nach":"elemente/Fe", "name":"Mangel an", "text":"Fehlt Eisen, kann der Körper nicht genug Blutfarbstoff bilden." },
+ { "von":"elemente/Ca", "nach":"skeletal-system/hydroxyapatite", "name":"steckt in", "text":"Hydroxylapatit ist eine Calciumverbindung und macht Knochen hart." },
+ { "von":"elemente/Ca", "nach":"cell-biology/calcium_signal", "name":"wirkt als Signal", "text":"Strömt Calcium in die Zelle, löst das Vorgänge aus, etwa die Muskelbewegung." },
+ { "von":"elemente/I", "nach":"endocrine-system/t4", "name":"steckt in", "text":"Das Schilddrüsenhormon T4 trägt vier Iodatome." },
+ { "von":"elemente/Na", "nach":"cell-biology/sodium_potassium_pump", "name":"wird gepumpt von", "text":"Die Pumpe schafft Natrium aus der Zelle hinaus." },
+ { "von":"elemente/K", "nach":"cell-biology/sodium_potassium_pump", "name":"wird gepumpt von", "text":"Die Pumpe holt Kalium in die Zelle hinein." },
+ { "von":"elemente/P", "nach":"cell-biology/atp", "name":"steckt in", "text":"ATP trägt drei Phosphatgruppen. Beim Abspalten wird Energie frei." },
+ { "von":"bestellung/versand", "nach":"orte/hamburg", "name":"findet statt in" },
+ { "von":"molekuele/harnstoff", "nach":"urinary-system/urea", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"molekuele/sauerstoff", "nach":"respiratory-system/oxygen", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"molekuele/kohlendioxid", "nach":"respiratory-system/carbon_dioxide", "name":"dasselbe wie", "art":"gleich" }
 ]

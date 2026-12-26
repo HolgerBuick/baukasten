@@ -53,8 +53,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     const klein = p.eigen ? p.eigen.daten ? 'dein eigener Inhalt' : modulVon(p.eigen).eigen ? 'eigener Baustein' : 'fremd, abgeschottet' : p.wahl.length > 1 ? null : p.fest.map(name).join(', ');
     const chips = zu ? [] : [...p.wahl.length > 1 || p.wahl.some(id => P.vonSelbst(P.k(id))) ? p.wahl.map(id => p.fest.includes(id)
         ? h('button', { ariaExpanded:String(offen === `${p.id}|${name(id)}`), onclick:auf(`${p.id}|${name(id)}`) }, name(id))
-        : h('button.leer', { ariaLabel:name(id) + ' dazulegen', onclick:() => nimm(id) }, '+ ' + name(id))) : [],
-      ...p.bruecken.map(b => b.drin ? h('button', { ariaExpanded:String(offen === `${p.id}|${name(b.id)}`), onclick:auf(`${p.id}|${name(b.id)}`) }, `↔ ${b.ganz ? 'Verbunden' : 'Wartet auf eine Verbindung'} mit ${und(b.namen)}`) : h('button.leer', { onclick:() => nimm(b.id) }, `↔ Mit ${und(b.namen)} verbinden`))];
+        : h('button.leer', { ariaLabel:name(id) + ' dazulegen', onclick:() => nimm(id) }, '+ ' + name(id))) : []];
     const mit = offen === key ? P.mitPlatte(p, teile(), kaputt, modulVon).weg.filter(t => t !== p.eigen) : [], schlecht = p.fest.concat(p.eigen ?? []).map(modulVon).map(fehlerVon).find(Boolean);
     return h('section.platte', { style:`--s:${p.farbe ?? GRAU}`, ariaLabel:'Platte ' + p.name },
       !zu && h('div.steine', null, p.steine.map(t => stein(t, p.id)), p.dazu.map(id => leer(id, [id]))),
@@ -62,7 +61,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
         h('button.mehr', { ariaLabel:`Mehr zu ${p.name}`, title:'Mehr', ariaExpanded:String(offen === key), onclick:auf(key) }, bildchen(MEHR)), chips.length > 0 && h('div.inhalte', null, chips)),
       offen === key && streifen(h('p', null, p.eigen?.daten ? 'Die Datei liegt nur in dieser App. Nach dem Entfernen ist sie hier weg.' : p.eigen ? modulVon(p.eigen).eigen ? 'Ein eigener Baustein.' : 'Ein Baustein von einer fremden Adresse oder aus einer Datei. Fremd, abgeschottet.' : p.fest.map(id => P.k(id).text).join(' ')), mit.length > 0 && h('p', null, `Beim Entfernen ${mit.length > 1 ? 'gehen' : 'geht'} mit: ${und(mit.map(name))}.`),
         h('div', null, p.fest.concat(p.eigen ?? []).map(modulVon).filter(gleiche.gibt).map(m => knopf('Mit anderen Inhalten vergleichen', () => gleiche.oeffne(m))), knopf('Platte entfernen', () => { const m = P.mitPlatte(p, teile(), kaputt, modulVon); wechsle(m.weg, m.her); }, '', { ariaLabel:`Platte ${p.name} entfernen` }))),
-      !zu && p.steine.map(t => steinStreifen(t, p.id, bild)), !zu && [...p.wahl, ...p.bruecken.map(b => b.id)].map(id => inhaltStreifen(id, p.id)));
+      !zu && p.steine.map(t => steinStreifen(t, p.id, bild)), !zu && p.wahl.map(id => inhaltStreifen(id, p.id)));
   }
 
   function lose(l, i, bild, oeffne) {

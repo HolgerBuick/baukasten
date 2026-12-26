@@ -202,6 +202,9 @@
   "bringt": [
    "teile",
    "werte"
+  ],
+  "pakete": [
+   "elemente"
   ]
  },
  {
@@ -219,6 +222,9 @@
    "teile",
    "werte",
    "pubchem"
+  ],
+  "pakete": [
+   "molekuele"
   ]
  },
  {
@@ -328,21 +334,6 @@
   ]
  },
  {
-  "id": "bruecken",
-  "name": "Brücken",
-  "text": "Verbindet Chemie und Medizin, zum Beispiel Eisen mit dem Blutfarbstoff.",
-  "art": "inhalt",
-  "adresse": "quellen/datei.html",
-  "einstellungen": {
-   "datei": "inhalte/bruecken.json"
-  },
-  "platte": "chemie",
-  "bringt": [],
-  "verbindet": [
-   "koerper"
-  ]
- },
- {
   "id": "motor",
   "name": "Motor",
   "text": "Ein laufender Viertaktmotor zum Bedienen.",
@@ -370,6 +361,9 @@
    "teile",
    "verbindungen",
    "werte"
+  ],
+  "pakete": [
+   "bestellung"
   ]
  },
  {
@@ -387,6 +381,9 @@
    "breite",
    "teile",
    "werte"
+  ],
+  "pakete": [
+   "orte"
   ]
  },
  {

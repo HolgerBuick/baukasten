@@ -82,13 +82,6 @@ schreibe('orte.json', name='Orte', pakete=[{'id': 'orte', 'name': 'Städte', 'wu
          dinge=[{'id': 'orte/alle', 'name': 'Städte', 'text': 'Die vier größten Städte Deutschlands.', 'eigenschaften': {}}] + [{'id': 'orte/' + i, 'name': n, 'text': t, 'teilVon': 'orte/alle', 'eigenschaften': {'breite': b, 'laenge': l, 'einwohner': e}} for i, n, b, l, e, t in O],
          merkmale={'einwohner': {'name': 'Einwohner (gerundet)', 'einheit': 'Mio.'}})
 
-# ---- Brücken: nur Verbindungen, deren Enden in fremden Paketen liegen
-B = [('elemente/Fe', 'cardiovascular-system/haemoglobin_group', 'steckt in'), ('elemente/Fe', 'muscular-system/myoglobin', 'steckt in'), ('elemente/Fe', 'digestive-system/iron_absorption', 'wird aufgenommen'), ('common-diseases/iron_deficiency', 'elemente/Fe', 'Mangel an'),
-     ('elemente/Ca', 'skeletal-system/hydroxyapatite', 'steckt in'), ('elemente/Ca', 'cell-biology/calcium_signal', 'wirkt als Signal'), ('elemente/I', 'endocrine-system/t4', 'steckt in'), ('elemente/Na', 'cell-biology/sodium_potassium_pump', 'wird gepumpt von'), ('elemente/K', 'cell-biology/sodium_potassium_pump', 'wird gepumpt von'), ('elemente/P', 'cell-biology/atp', 'steckt in'),
-     ('bestellung/versand', 'orte/hamburg', 'findet statt in')]
-G = [('molekuele/harnstoff', 'urinary-system/urea'), ('molekuele/sauerstoff', 'respiratory-system/oxygen'), ('molekuele/kohlendioxid', 'respiratory-system/carbon_dioxide')]
-schreibe('bruecken.json', name='Brücken', pakete=[], dinge=[], verbindungen=[v(f'b{n}', *x) for n, x in enumerate(B)] + [v(f'g{n}', a, b, 'dasselbe wie', 'gleich') for n, (a, b) in enumerate(G)])
-
 # ---- Welche Dinge der Lern-App HumanMed zeigen kann (Kennungen sind dort dieselben)
 # Quelle ist die Zuordnung aus dem Repository HumanMed, das dafür neben diesem Ordner liegen muss.
 nur = {}

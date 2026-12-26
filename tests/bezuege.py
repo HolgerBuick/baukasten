@@ -29,9 +29,8 @@ da = set(namen)
 for f in ('elemente', 'molekuele', 'bestellung', 'orte'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
 
 BAU = 'im Baukasten: python3 inhalte/bau.py'
-for f in ('querverweise', 'bruecken'):
-    v = json.loads(eigen(f'inhalte/{f}.json')); v = v['verbindungen'] if isinstance(v, dict) else v
-    pruefe(f'inhalte/{f}.json', [x[e] for x in v for e in ('von', 'nach')], da, 'Kennung dort anpassen' if f == 'querverweise' else 'Kennung in inhalte/bau.py anpassen, dann bauen')
+quer = json.loads(eigen('inhalte/querverweise.json'))
+pruefe('inhalte/querverweise.json', [x[e] for x in quer for e in ('von', 'nach')], da, 'Kennung dort anpassen')
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
 for kid, ort in (('lernapp', LERN), ('geschichte', GESCH)):
     a, b = set(katalog[kid]['pakete']), set(je[ort])
