@@ -1,5 +1,5 @@
 """Erzeugt die Beispielinhalte. python3 inhalte/bau.py
-HumanMed und die Lern-App (colab-knowledge-graph) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
+HumanMed, Chemie und die Lern-App (colab-knowledge-graph) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
 Ob danach alles zusammenpasst, sagt python3 tests/bezuege.py."""
 import json, math, os, re, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -41,32 +41,23 @@ assert len(dinge) == 119 and len({(d['eigenschaften'].get('zeile'), d['eigenscha
 schreibe('elemente.json', name='Elemente', pakete=[{'id': 'elemente', 'name': 'Chemische Elemente', 'wurzel': 'elemente/alle'}], dinge=dinge,
          merkmale={'ordnungszahl': {'name': 'Ordnungszahl'}, 'masse': {'name': 'Atommasse', 'einheit': 'u'}, 'klasse': {'name': 'Gruppe'}})
 
-# ---- Moleküle: Atome sind Dinge mit einer Form, Bindungen sind Verbindungen
-FARBE = {'H': '#f2f2f2', 'C': '#555b66', 'O': '#e0412f', 'N': '#3d63dd', 'Cl': '#45b34a', 'Na': '#9a5fd0'}
-RADIUS = {'H': .32, 'C': .5, 'O': .48, 'N': .49, 'Cl': .62, 'Na': .75}
-c, s = math.cos, math.sin
-te = lambda r: [(r*.9428, -r/3, 0), (-r*.4714, -r/3, r*.8165), (-r*.4714, -r/3, -r*.8165)]
-M = [
- ('wasser', 'Wasser', 'H₂O', 962, 'Zwei Wasserstoffatome und ein Sauerstoffatom, gewinkelt angeordnet.', [('O', 0, 0, 0), ('H', .757, -.586, 0), ('H', -.757, -.586, 0)], [(0, 1, 1), (0, 2, 1)]),
- ('kohlendioxid', 'Kohlendioxid', 'CO₂', 280, 'Entsteht beim Verbrennen und Atmen. Gestreckt gebaut.', [('C', 0, 0, 0), ('O', 1.16, 0, 0), ('O', -1.16, 0, 0)], [(0, 1, 2), (0, 2, 2)]),
- ('sauerstoff', 'Sauerstoffgas', 'O₂', 977, 'So kommt Sauerstoff in der Luft vor: immer zu zweit.', [('O', -.6, 0, 0), ('O', .6, 0, 0)], [(0, 1, 2)]),
- ('methan', 'Methan', 'CH₄', 297, 'Hauptbestandteil von Erdgas. Die vier Wasserstoffe bilden ein Tetraeder.', [('C', 0, 0, 0), ('H', 0, 1.09, 0)] + [('H', *p) for p in te(1.09)], [(0, i, 1) for i in range(1, 5)]),
- ('ammoniak', 'Ammoniak', 'NH₃', 222, 'Stechend riechendes Gas, Ausgangsstoff für Dünger.', [('N', 0, 0, 0)] + [('H', .94*c(a), -.38, .94*s(a)) for a in (0, 2.0944, 4.1888)], [(0, i, 1) for i in range(1, 4)]),
- ('harnstoff', 'Harnstoff', 'CH₄N₂O', 1176, 'So scheidet der Körper überschüssigen Stickstoff aus.', [('C', 0, 0, 0), ('O', 0, 1.25, 0), ('N', 1.16, -.69, 0), ('N', -1.16, -.69, 0), ('H', 2.02, -.2, 0), ('H', 1.14, -1.7, 0), ('H', -2.02, -.2, 0), ('H', -1.14, -1.7, 0)], [(0, 1, 2), (0, 2, 1), (0, 3, 1), (2, 4, 1), (2, 5, 1), (3, 6, 1), (3, 7, 1)]),
- ('benzol', 'Benzol', 'C₆H₆', 241, 'Ein Ring aus sechs Kohlenstoffatomen.', [('C', 1.4*c(i*math.pi/3), 1.4*s(i*math.pi/3), 0) for i in range(6)] + [('H', 2.48*c(i*math.pi/3), 2.48*s(i*math.pi/3), 0) for i in range(6)], [(i, (i+1) % 6, 1 + (i+1) % 2) for i in range(6)] + [(i, i+6, 1) for i in range(6)]),
- ('salzsaeure', 'Chlorwasserstoff', 'HCl', 313, 'In Wasser gelöst: Salzsäure, wie im Magen.', [('Cl', 0, 0, 0), ('H', 1.27, 0, 0)], [(0, 1, 1)]),
-]
-NAME = {'H': 'Wasserstoffatom', 'C': 'Kohlenstoffatom', 'O': 'Sauerstoffatom', 'N': 'Stickstoffatom', 'Cl': 'Chloratom'}
-dinge = [{'id': 'molekuele/alle', 'name': 'Moleküle', 'text': 'Einige einfache Moleküle.', 'eigenschaften': {}}]; verb = []
-for i, name, formel, cid, text, atome, bind in M:
-    dinge.append({'id': 'molekuele/' + i, 'name': name, 'auch': [formel], 'teilVon': 'molekuele/alle', 'text': text, 'eigenschaften': {'formel': formel, 'atome': len(atome), 'pubchem': cid, 'kuerzel': formel, 'szene': True}})
-    for n, (el, *xyz) in enumerate(atome):
+# ---- Moleküle: aus dem Modul Chemie (Kennungen sind dort dieselben). Atome sind Dinge mit einer Form, Bindungen sind Verbindungen
+C = json.load(open(nachbar('chemie', 'daten/molekuele.json')))
+RADIUS = {'H': .32, 'C': .5, 'O': .48, 'N': .49, 'Cl': .62, 'Na': .75, 'S': .6, 'P': .6}
+dinge = [{'id': 'molekuele/alle', 'name': 'Moleküle', 'text': 'Moleküle und Kristalle aus dem Modul Chemie.', 'eigenschaften': {}}]; verb = []
+for m in C['verbindungen']:
+    i, kristall = m['id'], m['gruppe'] == 'kristalle'
+    dinge.append({'id': 'molekuele/' + i, 'name': m['name'], 'auch': [*m['auch'], m['formel']], 'teilVon': 'molekuele/alle', 'text': m['text'],
+                  'eigenschaften': {'formel': m['formel'], 'atome': len(m['atome']), 'kuerzel': m['formel'], 'szene': True, **({'pubchem': m['pubchem']} if 'pubchem' in m else {})}})
+    for n, (el, *xyz) in enumerate(m['atome']):
         a = f'molekuele/{i}.{n}'
-        dinge.append({'id': a, 'name': NAME[el], 'teilVon': 'molekuele/' + i, 'eigenschaften': {'form': {'art': 'kugel', 'r': RADIUS[el]}, 'farbe': FARBE[el], 'lage': [round(x, 3) for x in xyz]}})
+        dinge.append({'id': a, 'name': C['elemente'][el]['name'] + 'atom', 'teilVon': 'molekuele/' + i, 'eigenschaften': {'form': {'art': 'kugel', 'r': RADIUS[el]}, 'farbe': C['elemente'][el]['farbe'], 'lage': xyz}})
         verb.append(v(f'molekuele/g.{i}.{n}', a, 'elemente/' + el, 'ist ein', 'gleich'))
-    for n, (a, b, w) in enumerate(bind): verb.append(v(f'molekuele/b.{i}.{n}', f'molekuele/{i}.{a}', f'molekuele/{i}.{b}', {1: 'Einfachbindung', 2: 'Doppelbindung'}[w]) | {'form': 'stab', 'staerke': w, 'gerichtet': False})
+    for n, (a, b, w) in enumerate(m['bindungen']): verb.append(v(f'molekuele/b.{i}.{n}', f'molekuele/{i}.{a}', f'molekuele/{i}.{b}', 'Nachbar' if kristall else {1: 'Einfachbindung', 2: 'Doppelbindung', 3: 'Dreifachbindung'}[w]) | {'form': 'stab', 'staerke': w, 'gerichtet': False})
 schreibe('molekuele.json', name='Moleküle', pakete=[{'id': 'molekuele', 'name': 'Moleküle', 'wurzel': 'molekuele/alle'}], dinge=dinge, verbindungen=verb,
          merkmale={'formel': {'name': 'Formel'}, 'atome': {'name': 'Anzahl Atome'}, 'pubchem': {'name': 'PubChem-Nummer'}})
+# Was die Seite Chemie zeigen kann (Ansicht „Chemie“): jede Verbindung und jedes ihrer Atome
+schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in dinge[1:]]})
 
 # ---- Ein Arbeitsablauf mit Verzweigung und Schleife
 S = [('eingang', 'Bestellung geht ein', 'Kunde schickt die Bestellung ab.', 0), ('pruefen', 'Lager prüfen', 'Ist die Ware da?', 5), ('nachbestellen', 'Nachbestellen', 'Beim Lieferanten anfordern.', 2880), ('packen', 'Packen', 'Ware verpacken und beschriften.', 15),

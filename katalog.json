@@ -155,6 +155,24 @@
   ]
  },
  {
+  "id": "chemie",
+  "name": "Chemie 3D",
+  "text": "Zeigt Moleküle in 3D: drehen und Atome antippen.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/chemie/#s={paket}/{kennung}",
+   "nur": "inhalte/chemie.json",
+   "quelle": "Chemie 3D"
+  },
+  "offline": 1,
+  "kurz": "Moleküle in 3D",
+  "fehlt": "Molekülen",
+  "braucht": [
+   "formel"
+  ]
+ },
+ {
   "id": "molview",
   "name": "MolView",
   "text": "Zeigt Moleküle auf der Seite MolView. Braucht Internet.",
@@ -210,7 +228,7 @@
  {
   "id": "molekuele",
   "name": "Moleküle",
-  "text": "Einfache Moleküle mit ihrer räumlichen Form.",
+  "text": "Moleküle und kleine Kristalle mit ihrer räumlichen Form.",
   "art": "inhalt",
   "adresse": "quellen/datei.html",
   "einstellungen": {
@@ -221,7 +239,8 @@
    "form",
    "teile",
    "werte",
-   "pubchem"
+   "pubchem",
+   "formel"
   ],
   "pakete": [
    "molekuele"

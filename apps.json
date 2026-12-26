@@ -135,6 +135,7 @@
   "farbe": "#1f5fbf",
   "start": "elemente/alle",
   "module": [
+   "chemie",
    "raum",
    "raster",
    "werte",
@@ -223,6 +224,7 @@
    "raster",
    "fluss",
    "werte",
+   "chemie",
    "molview",
    "elemente",
    "molekuele",

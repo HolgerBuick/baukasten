@@ -45,6 +45,11 @@ pruefe('inhalte/humanmed.json auf dem Stand von HumanMed', modell ^ liste, set()
 koerper = {d['id']: d['name'] for d in json.loads(eigen('inhalte/koerper.json'))['dinge']}
 pruefe('inhalte/koerper.json auf dem Stand der Lern-App', {i for i, n in koerper.items() if namen.get(i) != n} | (modell - set(koerper)), set(), BAU)
 
+verb = hol('chemie', 'daten/molekuele.json')['verbindungen']
+chemie = {f"molekuele/{m['id']}" for m in verb} | {f"molekuele/{m['id']}.{n}" for m in verb for n in range(len(m['atome']))}
+liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/chemie.json'))['nur'].items() for k in ks}
+pruefe('inhalte/chemie.json und molekuele.json auf dem Stand von Chemie', (chemie ^ liste) | (chemie - da), set(), BAU)
+
 momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
 pruefe('Radio-Momente im ChronoGlobe', [n['radio'] for p in je[GESCH] for n in knoten[p] if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in chronoglobe das Feld radio anpassen, dann lernen/bauen.py und build.py')
 

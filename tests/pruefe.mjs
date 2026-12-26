@@ -25,6 +25,8 @@ const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])'
 const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
 const taste = (l, n) => l.getByRole('button', { name:n, exact:true }).first(), platte = (l, n) => l.getByRole('region', { name:'Platte ' + n, exact:true });
 async function vonAdresse(p, url) { const l = await lager(p); if (!await l.locator('input[type=url]').count()) await l.getByRole('button', { name:'+ Neuer Inhalt' }).click(); await l.locator('input[type=url]').fill(url); await l.getByRole('button', { name:'Prüfen' }).click(); return l; }
+// Die Seite Chemie liegt draußen; hier genügt eine, die sagt, unter welcher Adresse sie geladen wurde
+const chemieStumm = p => p.route(/\/chemie\//, r => r.fulfill({ contentType:'text/html', body:'<i></i><script>const z = () => document.querySelector("i").textContent = location.hash; addEventListener("hashchange", z); z(); parent.postMessage({ jsonrpc:"2.0", method:"bereit" }, "*")</script>' }));
 const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // ---------- Fünf Fachgebiete ----------
@@ -104,13 +106,17 @@ pruefe('Lernen: Lern-App und 3D-Modell zugleich, jede Karte führt das Modell, o
   await p.locator('#suche').fill('skelett'); await p.locator('#treffer button').first().click(); await heisst(p, 'Skelett'); await unten.getByText('#id=skeletal-system/skeletal_system').waitFor(); await oben.getByText('#s=skeletal-system/skeletal_system').waitFor();
   assert.equal(geladen.length, 2, 'nichts lädt neu: ' + geladen); });
 pruefe('Zweite Ansicht: dazu, tauschen, schließen, wird gemerkt', async p => {
-  await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Raum'); assert.equal(await zweite(p).isVisible(), false); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await zweite(p).waitFor();
+  await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Chemie 3D'); await reiter(p, 'Raum').click(); await aktiv(p, 'Raum'); assert.equal(await zweite(p).isVisible(), false); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await zweite(p).waitFor();
   await zweite(p).getByRole('button', { name:'Werte', exact:true }).click(); await p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').getByText('PubChem-Nummer').first().waitFor(); await aktiv(p, 'Raum'); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 2);
   await reiter(p, 'Werte').click(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor();
   await p.reload(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor(); await p.setViewportSize({ width:1200, height:800 });
   const [a, b] = await p.locator('#buehne iframe:not([hidden])').evaluateAll(l => l.sort((a, b) => a.dataset.platz - b.dataset.platz).map(r => r.getBoundingClientRect().toJSON())); assert(b.left >= a.right - 1 && a.top === b.top && a.width > 300, 'nebeneinander');
   await p.setViewportSize({ width:390, height:800 }); await p.getByRole('button', { name:'Raum schließen' }).click(); assert(await p.locator('#karte').isVisible()); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 1); await aktiv(p, 'Werte');
   await p.locator('#pfad button').first().click(); await heisst(p, 'Chemie'); assert(!await p.locator('#sicht').isVisible()); });
+
+pruefe('Chemie: ein Molekül geht in der 3D-Ansicht der Seite Chemie auf, auch ein einzelnes Atom', async p => { await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/koffein'); await aktiv(p, 'Chemie 3D'); await sicht(p).frameLocator('iframe').getByText('#s=molekuele/koffein').waitFor();
+  await p.locator('#suche').fill('wasser'); await p.locator('#treffer button').first().click(); await heisst(p, 'Wasser'); await sicht(p).frameLocator('iframe').getByText('#s=molekuele/wasser').waitFor();
+  await p.goto(EIGEN + '?app=chemie#molekuele/wasser.0'); await heisst(p, 'Sauerstoffatom'); await sicht(p).frameLocator('iframe').getByText('#s=molekuele/wasser.0').waitFor(); });
 
 // ---------- Apps verbinden ----------
 const APPS = /\/(humanmed\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, seiten = p => p.route(APPS, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', r.request().url().includes('humanmed') ? 'skeletal-system/hydroxyapatite' : 'weltgeschichte-1347-1789/armada') }));
@@ -181,7 +187,7 @@ pruefe('Werkstatt: eine Ansicht mit zwei Themen behält das andere', async p => 
 pruefe('Suche über alle Quellen, Eingabetaste nimmt den ersten Treffer', async p => { await p.goto(EIGEN + '?app=alles#alles'); await p.locator('#suche').fill('eisen'); await p.locator('#treffer button').first().waitFor(); await p.waitForTimeout(400); await p.locator('#suche').press('Enter'); await heisst(p, 'Eisen'); await p.locator('#suche').fill('sauerstoffatom'); await p.locator('#treffer').getByText('Sauerstoffatom (Wasser)').waitFor();
   await p.locator('#suche').fill('gibtesnichtxyz'); await p.getByText('Nichts gefunden.').waitFor(); });
 pruefe('Ansicht groß und wieder klein', async p => { await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await p.getByRole('button', { name:'Ansicht groß' }).click(); assert(!await p.locator('#karte').isVisible()); await p.getByRole('button', { name:'Karte wieder zeigen' }).click(); assert(await p.locator('#karte').isVisible()); });
-pruefe('Selbst gewählte Ansicht bleibt', async p => { await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Raum'); await reiter(p, 'Werte').click(); await p.locator('#suche').fill('methan'); await p.locator('#treffer button').first().click(); await heisst(p, 'Methan'); await aktiv(p, 'Werte'); });
+pruefe('Selbst gewählte Ansicht bleibt', async p => { await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Chemie 3D'); await reiter(p, 'Raum').click(); await aktiv(p, 'Raum'); await reiter(p, 'Werte').click(); await p.locator('#suche').fill('methan'); await p.locator('#treffer button').first().click(); await heisst(p, 'Methan'); await aktiv(p, 'Werte'); });
 pruefe('Unbekannte Adresse wird freundlich beantwortet', async p => { await p.goto(EIGEN + '?app=ablauf#bestellung/nix'); await p.locator('#toast').getByText('Das gibt es hier nicht').waitFor({ timeout:20000 }); await heisst(p, 'Ablauf'); });
 
 pruefe('Dunkel und wieder hell, Ansichten machen mit', async p => { await p.emulateMedia({ colorScheme:'dark' }); await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); const art = () => sicht(p).locator('html').getAttribute('data-theme'); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); assert.equal(await art(), 'dark');
@@ -205,7 +211,7 @@ pruefe('Grundplatten: HumanMed steht allein, die Lern-App bringt Texte mit und n
 pruefe('Grundplatten: loser Stein sagt, was fehlt; Nachfrage, wenn ein Stein den Inhalt braucht; Platte einklappen und entfernen', async p => {
   await p.goto(EIGEN + '?app=eigen'); await p.evaluate(() => { localStorage['baukasten:app:eigen'] = '["raster","karte"]'; }); await p.reload(); const l = p.locator('#lager'), o = platte(l, 'Orte');
   await l.getByText('Hier fehlt ein Inhalt mit Orten').waitFor(); await taste(l, 'Städte einlegen').click(); await o.getByText('Landkarte', { exact:true }).waitFor(); assert.equal(await l.locator('.lose').count(), 0);
-  await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Chemie nehmen').click(); const c = platte(l, 'Chemie'); await taste(c, 'Moleküle').click(); await c.getByText('MolView braucht das').waitFor(); await taste(c, 'Zusammen entfernen').click(); await taste(c, 'MolView dazustecken').waitFor({ state:'detached' }); await taste(c, 'Moleküle dazulegen').waitFor(); await taste(c, 'Raum dazustecken').waitFor({ state:'detached' });
+  await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Chemie nehmen').click(); const c = platte(l, 'Chemie'); await taste(c, 'Moleküle').click(); await c.getByText('Chemie 3D und MolView brauchen das').waitFor(); await taste(c, 'Zusammen entfernen').click(); await taste(c, 'MolView dazustecken').waitFor({ state:'detached' }); await taste(c, 'Chemie 3D dazustecken').waitFor({ state:'detached' }); await taste(c, 'Moleküle dazulegen').waitFor(); await taste(c, 'Raum dazustecken').waitFor({ state:'detached' });
   await o.locator('.titel').click(); await o.getByText(/^\d Steine · Städte$/).waitFor(); assert.equal(await o.locator('.klotz').count(), 0);
   await taste(l, 'Mehr zu Orte').click(); await o.getByText('Beim Entfernen gehen mit: Landkarte und Städte.').or(o.getByText('Beim Entfernen gehen mit: Städte und Landkarte.')).waitFor(); await taste(l, 'Platte Orte entfernen').click(); await o.waitFor({ state:'detached' }); assert.equal(await l.locator('.lose').getByText('Landkarte').count(), 0); await c.waitFor(); });
 pruefe('Grundplatten: viele Platten sind eingeklappt, alte Auswahl gilt weiter', async p => {
@@ -320,7 +326,7 @@ pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p =>
   await p.goto(HIER + '?app=alles#orte/hamburg'); await heisst(p, 'Hamburg'); await reiter(p, 'Landkarte').click(); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/(humanmed\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
   assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 3);
