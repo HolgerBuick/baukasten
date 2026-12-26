@@ -20,3 +20,5 @@
 - Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
 - Passen die Kennungen aller Projekte noch zusammen? `python3 tests/bezuege.py` (Stand auf GitHub) oder `--hier` (Ordner daneben, vor dem Hochladen). Nach jeder Änderung an Kennungen in Lern-App, HumanMed, ChronoGlobe oder Radio, und nach jedem `inhalte/bau.py`.
 - Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.
+- **Am Anfang jeder Sitzung `python3 tests/bezuege.py`:** Die Nachbarprojekte wachsen auch ohne den Baukasten (so fehlten am 26.12.2026 die „Großen Feldzüge“). Meldet er etwas, gleich nachziehen oder Holger sagen.
+- Ein neues Paket (Datensatz) von nebenan: `katalog.json`, `pakete` des Inhalts, und prüfen, ob dessen Beschreibung noch stimmt. Darin keine Anzahlen oder Jahresspannen, die veralten.

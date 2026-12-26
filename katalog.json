@@ -327,7 +327,7 @@
  {
   "id": "geschichte",
   "name": "Weltgeschichte",
-  "text": "134 Ereignisse von 1347 bis 1789 und von 1900 bis 1991: Ort, Jahr, Ursachen und Folgen, aus ChronoGlobe.",
+  "text": "Weltgeschichte und große Feldzüge: Ort, Jahr, Ursachen und Folgen, aus ChronoGlobe.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
   "einstellungen": {
@@ -349,6 +349,7 @@
   ],
   "anfang": "weltgeschichte-1900-1991/mondlandung",
   "pakete": [
+   "feldzuege",
    "weltgeschichte-1347-1789",
    "weltgeschichte-1900-1991"
   ]
