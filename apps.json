@@ -168,7 +168,6 @@
    "raum",
    "raster",
    "werte",
-   "molview",
    "elemente",
    "molekuele"
   ],
@@ -254,7 +253,6 @@
    "fluss",
    "werte",
    "chemie",
-   "molview",
    "elemente",
    "molekuele",
    "motor",

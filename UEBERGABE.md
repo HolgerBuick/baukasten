@@ -66,9 +66,9 @@ Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezu
 
 ## Chemie (26.12.2026)
 - Holger nennt die Biochemie der Lern-App sein „Chemie-Buch“. Sie ist der Inhalt `biochemie` (Platte Chemie); `lernapp` lässt sie aus (`ohne`), damit jedes Paket genau einen Besitzer hat.
-- Chemie 3D und MolView sind eigene Apps auf der Startseite, Paar „Chemie lernen“. Verbunden über Querverweise `gleich` zwischen `molekuele/…` und `biochemistry/…`; ein neues Molekül braucht dort eine Zeile.
-- `einzeln` (Katalog): „Moleküle“ bleibt in der Werkstatt einzeln wählbar, obwohl beide 3D-Ansichten sie mitbringen.
-- MolView sucht Moleküle über die PubChem-Nummer (`chemie/build/molekuele.py`), bei allen außer den drei Kristallen eingetragen.
+- Chemie 3D ist eine eigene App auf der Startseite, Paar „Chemie lernen“. Verbunden über Querverweise `gleich` zwischen `molekuele/…` und `biochemistry/…`; ein neues Molekül braucht dort eine Zeile.
+- `einzeln` (Katalog): „Moleküle“ bleibt in der Werkstatt einzeln wählbar, obwohl Chemie 3D sie mitbringt.
+- MolView ist seit 26.12.2026 nicht mehr dabei (doppelt zu Chemie 3D). Die PubChem-Nummer bleibt in den Molekül-Daten.
 - Die Browser-Prüfungen scheitern unter Last gelegentlich an einer Zeitgrenze; einzeln wiederholen.
 
 ## HumanMed

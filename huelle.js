@@ -14,7 +14,8 @@ let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = f
 const [katalog, apps, grund, quer] = await Promise.all(['katalog.json', 'apps.json', 'platten.json', 'inhalte/querverweise.json'].map(json));
 const P = new Platten(katalog, grund), gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x)), appsIn = teile => teile.filter(t => P.k(t)?.app);
 /** Was in einer App steckt. Ein fertiges Paar bleibt dieses Paar: Andere Apps sind eine andere App (zieheUm), gemerkt wird nur, was sonst dazukam. */
-const stand = a => { const l = a.id && merkeDir.lies('app:' + a.id); return l && !(a.ansichten && !gleichViel(appsIn(l), appsIn(a.module))) && !a.wahl?.some(id => !l.includes(id)) ? l : a.module; };
+const stand = a => { const l = a.id && merkeDir.lies('app:' + a.id)?.filter(t => typeof t !== 'string' || P.k(t));   // Gemerktes, das es nicht mehr gibt, fällt weg
+  return l && !(a.ansichten && !gleichViel(appsIn(l), appsIn(a.module))) && !a.wahl?.some(id => !l.includes(id)) ? l : a.module; };
 /** Eigene Auswahl von Apps (?apps=a,b, mit &mit=inhalt nur dieser Inhalt): die fertige App, wenn es genau diese gibt, sonst eine neue */
 function ausApps(ids, mit) {
   ids = P.apps().filter(id => ids.includes(id)); if (!ids.length) return undefined;

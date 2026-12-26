@@ -179,28 +179,6 @@
   "bild": "bilder/app-chemie.png"
  },
  {
-  "id": "molview",
-  "name": "MolView",
-  "text": "Zeigt Moleküle auf der Seite MolView. Braucht Internet.",
-  "art": "ansicht",
-  "adresse": "ansichten/fremd.html",
-  "einstellungen": {
-   "muster": "https://embed.molview.org/v1/?mode=balls&cid={pubchem}",
-   "quelle": "MolView"
-  },
-  "netz": true,
-  "kurz": "Moleküle drehen",
-  "fehlt": "Molekülen",
-  "braucht": [
-   "pubchem"
-  ],
-  "mit": [
-   "molekuele"
-  ],
-  "app": true,
-  "bild": "bilder/app-molview.png"
- },
- {
   "id": "karte",
   "name": "Landkarte",
   "text": "Zeigt Orte auf OpenStreetMap. Braucht Internet.",
