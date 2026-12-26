@@ -7,7 +7,7 @@ export function uebersetze(d, p, { geo, spitze, nachTitel = new Map() } = {}) {
       eigenschaften:{ lernapp:p.id, ...n.etymology && { herkunft:n.etymology }, ...n.year != null && { jahr:String(n.year) }, ...n.place && { ort:n.place }, ...n.radio && { radio:n.radio },
         ...n.geo && { breite:n.geo[0], laenge:n.geo[1], ...geo && { [geo]:n.id } } } }))],
     verbindungen:[...(d.edges ?? []).map((e, i) => ({ id:a(e.id ?? `${e.from}>${e.to}:${i}`), von:a(e.from), nach:a(e.to), name:e.name, text:e.function })),
-      ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft' })))],
+      ...d.nodes.flatMap(n => (n.refs ?? []).filter(r => nachTitel.has(r[0])).map(r => ({ id:a(n.id) + '>' + r[1], von:a(n.id), nach:nachTitel.get(r[0]) + '/' + r[1], name:'betrifft', art:'betrifft' })))],
   };
 }
 export const MERKMALE = { herkunft:{ name:'Wortherkunft' }, jahr:{ name:'Jahr' }, ort:{ name:'Ort' } };

@@ -38,7 +38,7 @@ sie leitet an die richtige Quelle weiter. Dazu `pakete` → `{pakete:[{id, name,
 
 ## Formen
 - **Ding** `{id:"paket/id", name, text, teilVon, eigenschaften, teile, auch}` (`teile` = Anzahl, `auch` = weitere Namen)
-- **Verbindung** `{id, von, nach, name, art, text, form, staerke, gerichtet}`; `form:"stab"` zeichnet im Raum einen Stab; `art:"gleich"` heißt: dasselbe Ding in einem anderen Paket
+- **Verbindung** `{id, von, nach, name, art, text, form, staerke, gerichtet}`; `form:"stab"` zeichnet im Raum einen Stab; `art:"gleich"` heißt: dasselbe Ding in einem anderen Paket; `art:"betrifft"` heißt: `von` hat vielleicht kein eigenes Bild, zeigt sich aber an `nach` (Krankheit → Organ)
 - **Aktion** `{id, name, art:"knopf"|"wahl"|"regler"|"schalter", werte | von, bis, wert, einheit, fuer:[ids]}`; ohne `fuer` gilt sie immer
 - **Paket** `{id, name, wurzel}`
 
@@ -119,6 +119,6 @@ Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben 
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
 - Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.
   Jedes eingesteckte Modul kann über die Hülle alle Inhalte lesen.
-- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, seine Teile (höchstens etwa 600), sein Oberbegriff.
+- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, seine Teile (höchstens etwa 600), sein Oberbegriff, zuletzt der Oberbegriff des Betroffenen.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.
 - Fremder Text wird nie als HTML eingesetzt.

@@ -38,7 +38,15 @@ Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort s
 - HumanMed läuft allein: Fehlen die Texte der Lern-App, kommen von selbst die „Namen der Körperteile“ (`inhalte/koerper.json`). Mit der Lern-App kommen ihre Texte und ersetzen die Namen.
 - Ohne Auswahl zeigt HumanMed den ganzen Körper (`ohne` in den Einstellungen).
 
+## Inhalte richten sich nie nach Ansichten (26.12.2026)
+Holger: Die Einteilung darf sich nicht nach etwas richten, was wir noch nicht wissen; es muss flexibel bleiben. Darum:
+- Fest sind nur die Kennung (`paket/kennung`) und die Verbindungen. Fächer, Platten und Startseite sind Beschriftung und dürfen sich jederzeit ändern.
+- Kein Inhalt nennt eine Ansicht. Jede Ansicht sagt bei jedem einzelnen Ding selbst, ob sie es zeigen kann (`kennt`).
+- Hat ein Ding kein eigenes Bild, hilft eine Verbindung: `art:"betrifft"` führt zum Organ. So haben alle 275 Krankheiten ein Bild in HumanMed, bei 58 ist es nur ein ganzes Organsystem (z. B. Diabetes: Hormonsystem). Genauer wird es durch mehr Zuordnungen in HumanMed, nicht hier.
+
 ## Offen
+- Verweise (`refs`) finden nur Datensätze desselben Katalogs (`nachTitel` in `quellen/lernapp.html`). Bevor ein neues Fach aus einem eigenen Projekt auf den Körper verweist, muss das über Kataloge hinweg gehen.
+- `bringt` und `platte` stehen im Katalog je Inhalt von Hand; `common-diseases` und drei Wurzeln sind in `quellen/lernapp.html` fest eingetragen.
 - `vorarbeit/` löschen (braucht niemand mehr).
 
 ## Erkenntnisse, die nicht verloren gehen sollen

@@ -262,7 +262,8 @@ export class Huelle extends EventTarget {
   }
   /**
    * Fragt jede Ansicht, was sie von einem Ding zeigen kann. Der Reihe nach:
-   * es selbst, was dasselbe ist (Verbindung „gleich“), seine Unterteile, sein Oberbegriff.
+   * es selbst, was dasselbe ist (Verbindung „gleich“), was es betrifft (Verbindung „betrifft“), seine Unterteile, sein Oberbegriff,
+   * zuletzt der Oberbegriff von dem, was es betrifft.
    * `bei(treffer)` bekommt Zwischenstände, `gilt()` bricht ab, sobald etwas anderes gewählt ist.
    */
   async ansichtenFuer(id, { bei = () => {}, gilt = () => true } = {}) {
@@ -280,8 +281,11 @@ export class Huelle extends EventTarget {
     const [ding] = await this.dinge([id]); if (!ding) return [];
     await probiere([ding], 'genau');
     if (!offen.length || !gilt()) return treffer;
-    const gleich = (await this.verbindungen([id])).filter(v => v.art === 'gleich').map(v => v.von === id ? v.nach : v.von);
+    const v = await this.verbindungen([id]), gleich = v.filter(v => v.art === 'gleich').map(v => v.von === id ? v.nach : v.von);
     await probiere(await this.dinge(gleich.slice(0, 50)), 'gleich');
+    // nur vom Ding weg: Eine Krankheit zeigt ihr Organ, ein Organ aber nicht, was seine Krankheiten sonst noch betreffen
+    const betroffen = !offen.length || !gilt() ? [] : await this.dinge([...new Set(v.filter(v => v.art === 'betrifft' && v.von === id).map(v => v.nach))].slice(0, 50));
+    await probiere(betroffen, 'betrifft');
     const unten = new Map();
     for (let stufe = [id]; offen.length && stufe.length && unten.size < 600 && gilt();) {
       const { dinge } = await this.teile({ ids:stufe }), neu = dinge.filter(d => d.id !== id && !unten.has(d.id));   // Ringe nicht endlos ablaufen
@@ -290,9 +294,15 @@ export class Huelle extends EventTarget {
     }
     await probiere([...unten.values()], 'teile');
     const gesehen = new Set([id]);
-    for (let d = ding; offen.length && d?.teilVon && !gesehen.has(d.teilVon) && gilt();) {
-      gesehen.add(d.teilVon); [d] = await this.dinge([d.teilVon]); if (d) await probiere([d], 'oberbegriff');
-    }
+    // Stufe für Stufe und für alle zugleich: So gewinnt das Nächstliegende, nicht die Spitze des Ersten
+    const hinauf = async (stufe, wie) => {
+      while (offen.length && gilt()) {
+        const ober = [...new Set(stufe.map(d => d.teilVon))].filter(i => i && !gesehen.has(i)); if (!ober.length) return;
+        ober.forEach(i => gesehen.add(i)); stufe = await this.dinge(ober); await probiere(stufe, wie);
+      }
+    };
+    await hinauf([ding], 'oberbegriff');
+    await hinauf(betroffen, 'betrifft');
     return treffer;
   }
 }
