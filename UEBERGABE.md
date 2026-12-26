@@ -14,12 +14,19 @@ Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den
 ## Was da ist
 Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 21 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (54 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (57 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
 ## Startseite
 Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen Apps. Darum zeigt die Startseite (`start.js`) nur Apps: fertig verbundene Paare und „Selbst verbinden“ (antippen, sehen was passt, öffnen). Bausteine und Platten stehen zugeklappt in der Werkstatt.
 Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
+
+## Platz auf dem Handy
+Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
+- Zwei Ansichten teilen sich den Bildschirm. Jede lässt sich groß stellen und zurück.
+- Eine App allein beginnt groß, ohne die doppelte Textkarte. Ob die Karte offen ist, merkt sich die Hülle je App.
+- Geht in einer Ansicht ein Fenster auf, das zu niedrig wäre, meldet sie `platz` (`VERTRAG.md`, „Fremde Seiten“) und ist danach wieder klein. So löst die Hülle es für alle Ansichten, nicht jede für sich.
+- tsoo.de zeigt den Baukasten und seine Teile in einem gemeinsamen Rahmen (`family` in `home/index.html`).
 
 ## Apps auswählen
 Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grün mit Plus = passt dazu, blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
@@ -61,6 +68,7 @@ Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschi
 
 ## Daten und Apps sind getrennt
 `geschichte` und `lernapp` sind Inhalte, `globus`, `lernen`, `radio`, `humanmed` Ansichten. Die Lern-App allein fragt auf der Startseite: Körper, Geschichte oder eigene Inhalte (`#own` in der Lern-App).
+Ohne Baukasten geöffnet fragt sie dasselbe selbst. Themen kommen aus den Katalogen (`about` in deren `index.json`), die App kennt kein Fach. Ein neues Thema braucht nur einen neuen Katalog.
 
 ## Eigene Inhalte und Abgleich (26.12.2026)
 Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt ein selbst geschriebener Eintrag „Knochen“ zu HumanMed? Regel: verbunden wird über die Kennung, Namen in allen Sprachen helfen beim Finden, der Mensch bestätigt (`VERTRAG.md`, „Gleiches erkennen“).
@@ -68,7 +76,7 @@ Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt 
 - Die Paketkennung entsteht aus dem Titel (`eigeneKennung` in `lernformat.js`, `ownSlug` in der Lern-App, beide müssen gleich rechnen). Ein umbenannter Datensatz gilt darum als neu.
 - `inhalte/koerper-namen.json` enthält lateinische Namen für Teile, die in der Lern-App keinen haben (`inhalte/bau.py`).
 - Der Auftrag für die KI in der Lern-App verlangt zusätzlich den Fachnamen, in der Anatomie den lateinischen. Von Kennungen muss die KI nichts wissen.
-- Ohne Treffer bleibt der Eintrag lernbar, nur ohne 3D-Bild. „↔“ in der Liste zeigt, was verbunden ist.
+- Ohne Treffer bleibt der Eintrag lernbar, nur ohne 3D-Bild. „↔“ in der Liste zeigt, was verbunden ist. Von Hand verbinden und lösen geht auf der Karte.
 
 ## Lern-App
 Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).

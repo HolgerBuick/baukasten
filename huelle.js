@@ -81,7 +81,7 @@ function starteApp() {
   /** Aus der App wird ohne Neuladen eine andere: Was bleibt, läuft weiter, was neu ist, steht gleich da */
   function zieheUm(ziel, neu) {
     const da = wunsch.filter(id => neu.includes(id)), dazu = appsIn(neu).filter(id => !teile.includes(id)), rest = appsIn(neu).filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
-    app = ziel; frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; merkeAnsichten(); erste = false;
+    app = ziel; erstGross = allein() && !merkeDir.lies('karte:' + app.id); if (!erstGross) $('app').classList.remove('gross'); frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; merkeAnsichten(); erste = false;
     history.replaceState(null, '', appAdresse() + location.hash); setze(neu); malePfad();
     if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
   }
@@ -98,19 +98,32 @@ function starteApp() {
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
   const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
+  // Wer am Handy den Platz bekommt. `voll`: von Hand groß gemacht. `bitte`: Die Ansicht hat ein Fenster offen und braucht kurz alles. `tippt`: Die Tastatur ist offen.
+  // Am großen Bildschirm ist genug Platz, da macht huelle.css daraus nichts.
+  const allein = () => app.ansichten?.length === 1 && innerWidth < 860; let voll = null, bitte = null, tippt = false, erstGross = allein() && !merkeDir.lies('karte:' + app.id), hoehe = [0, 0];
+  function verteile() {
+    const a = $('app'), eng = [bitte && steht(bitte)?.nr, tippt && plaetze.find(p => p.aktiv && p.aktiv.modul.rahmen === document.activeElement)?.nr].find(Number.isInteger); if (!plaetze[1].aktiv) voll = null;
+    const nr = eng ?? voll; if (nr === null) delete a.dataset.voll; else a.dataset.voll = nr; a.classList.toggle('eng', eng !== undefined); a.classList.toggle('tippt', eng !== undefined && tippt);
+  }
+  huelle.addEventListener('platz', ev => { const { modul, ganz } = ev.detail; if (ganz) bitte = modul; else if (bitte === modul) bitte = null; else return; verteile(); });
+  const schau = () => { if (innerWidth !== hoehe[0]) hoehe = [innerWidth, 0]; hoehe[1] = Math.max(hoehe[1], innerHeight); tippt = document.activeElement?.tagName === 'IFRAME' && innerHeight < hoehe[1] * .75; verteile(); };
+  schau(); addEventListener('resize', schau); addEventListener('blur', () => setTimeout(schau));
+  const macheVoll = nr => { voll = nr; maleBuehne(); };
   function maleBuehne() {
     const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, app = $('app').classList;
-    $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); const gross = app.contains('gross');
+    $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); else if (erstGross) { erstGross = false; app.add('gross'); } const gross = app.contains('gross');
     app.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
     for (const p of plaetze) {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
       const rand = h('span.rand', null, ...[!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
-          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
+          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, app.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
+        plaetze[1].aktiv && p.aktiv && (voll === p.nr ? bildknopf('Wieder beide zeigen', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => macheVoll(null), '.nurHandy') : bildknopf(p.aktiv.modul.name + ' groß', 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => macheVoll(p.nr), '.nurHandy')),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
-      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name)), rand);
+      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name)), rand);
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
+    verteile();
   }
   /** Gezogene Ansichten gleich von der Bühne nehmen: Reiter und Plätze zeigen nur, was es noch gibt */
   function raeumeAuf() {
@@ -123,7 +136,7 @@ function starteApp() {
     if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); zeigeAn(p, ...q ? [q] : []);
   }
   /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
-  function schliesse(p) { const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
+  function schliesse(p) { voll = null; const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
   function teile2(an) {
     const [a, b] = plaetze; zwei = an; merkeAnsichten(); if (!an) { b.aktiv = null; return zeigeAn(); }
     const rest = treffer.filter(t => t.modul !== a.aktiv?.modul).sort((x, y) => reihe(x) - reihe(y)); b.aktiv = rest.find(t => t.modul.schluessel === wunsch[1]) ?? rest[0] ?? null; zeigeAn(b);
@@ -204,7 +217,19 @@ function starteApp() {
     return [n && { text:n > 1 ? `${n} deiner Einträge gibt es anscheinend schon.` : 'Einen deiner Einträge gibt es anscheinend schon.', knopf:h('button.knopf.haupt', { onclick:() => frageNach() }, 'Vergleichen') },
       leer && { text:leer[1].stoerung, knopf:an ? h('a.knopf', { href:an, target:'_blank' }, 'Anlegen') : '' }].filter(Boolean);
   }
-  function maleLeiste() { const [w] = hinweisEigenes(); $('leiste').hidden = !w; $('leiste').replaceChildren(...w ? [h('span', null, w.text), w.knopf] : []); }
+  // Von Hand: Man startet bei einem eigenen Eintrag und tippt dann an, was dasselbe ist, egal in welcher Ansicht oder über die Suche.
+  let hand = null; const eigener = d => !!d && istEigen(huelle.quelleVon(d.id)), paketVon = d => d.id.split('/')[0];
+  const kannVonHand = d => eigener(d) && !abgleich.verbunden(d.id) && !huelle.pakete().some(p => p.wurzel === d.id) && huelle.module.some(m => m.kannst('benannt') && !istEigen(m));
+  function vonHand(d) { hand = d && { id:d.id, name:d.name, ziel:null }; if (hand) { voll = null; maleBuehne(); } maleLeiste(); }
+  function verbindeHand() { const { id, ziel } = hand; vonHand(null); sag(abgleich.verbinde(id, ziel.id) ? 'Verbunden' : 'Das ließ sich nicht merken'); waehle(id); }
+  const ruhig = () => merkeDir.lies('ohneHand') ?? [];
+  function handLeiste() {
+    const weg = (name, tu) => h('button.knopf', { onclick:tu }, name);
+    if (hand) return { an:true, text:hand.ziel ? `Ist „${hand.name}“ dasselbe wie „${hand.ziel.name}“?` : `Tippe an oder suche, was „${hand.name}“ ist.`, knopf:[hand.ziel && h('button.knopf.haupt', { onclick:verbindeHand }, 'Verbinden'), weg('Abbrechen', () => vonHand(null))] };
+    if (!kannVonHand(ding) || ruhig().includes(paketVon(ding))) return null; const d = ding;
+    return { text:`„${d.name}“ ist noch mit nichts verbunden.`, knopf:[weg('Verbinden', () => vonHand(d)), h('button.still', { title:'Für dieses Thema nicht mehr fragen', ariaLabel:'Für dieses Thema nicht mehr fragen', onclick:() => { merkeDir.schreib('ohneHand', [...ruhig(), paketVon(d)]); maleLeiste(); } }, bildchen('m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z'))] };
+  }
+  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   const chip = d => h('button', { onclick:() => waehle(d.id) }, abgleich.verbunden(d.id) ? '↔ ' : '', d.name);
   function einige(ds, n = 12, mehr) { const e = h('div.chips', null, ds.slice(0, n).map(chip)); if (ds.length > n || mehr) e.append(h('button.mehr', { onclick:async ev => { ev.target.disabled = true; const alle = mehr ? await mehr() : ds; ev.target.remove(); e.append(...alle.slice(n).map(chip)); } }, 'Mehr zeigen')); return e; }
   function malePfad() {
@@ -229,7 +254,8 @@ function starteApp() {
     const gruppen = Map.groupBy(rest, x => (x.gerichtet === false ? '' : x.von === d.id ? '→ ' : '← ') + (x.name ?? 'verbunden mit'));
     unten.append(...[
       abgleich.offen.some(x => x.id === d.id) && h('section.schongibts', null, h('p', null, 'Das gibt es anscheinend schon.'), h('button.knopf', { onclick:() => frageNach({ nur:d.id }) }, 'Vergleichen')),
-      gleich.length && h('section', null, h('h2', null, 'Dasselbe woanders'), einige(await mitOber(gleich))),
+      gleich.length && h('section', null, h('h2', null, 'Dasselbe woanders'), einige(await mitOber(gleich)), eigener(d) && abgleich.verbunden(d.id) && h('button.loese', { onclick:() => { abgleich.loese(d.id); sag('Verbindung gelöst'); } }, 'Verbindung lösen')),
+      kannVonHand(d) && !abgleich.offen.some(x => x.id === d.id) && h('section.schongibts', null, h('p', null, 'Gibt es das schon woanders? Dann zeige, was dasselbe ist.'), h('button.knopf', { onclick:() => vonHand(d) }, 'Selbst verbinden')),
       t.gesamt && h('section', null, h('h2', null, 'Teile ', h('span', null, t.gesamt.toLocaleString('de-DE'))), einige(t.dinge, 12, t.gesamt > 12 ? async () => (await huelle.teile({ ids:[d.id], anzahl:200 })).dinge : null)),
       gruppen.size && h('section', null, h('h2', null, 'Verbindungen'), [...gruppen].map(([n, x]) => { const texte = [...new Set(x.map(y => y.text).filter(Boolean))]; return h('div.bind', null, h('small', null, n), einige([...new Map(x.map(y => [andere(y), namen.get(andere(y))])).values()]), texte.length === 1 ? h('p', null, texte[0]) : null); })),
     ].filter(Boolean)); for (const s of [...unten.children].slice(1)) s.style.marginTop = '18px';
@@ -239,7 +265,7 @@ function starteApp() {
     return ds.map(d => ({ id:d.id, name:ober.has(d.teilVon) && ober.get(d.teilVon) !== d.name ? `${d.name} (${ober.get(d.teilVon)})` : d.name }));
   }
   function maleUebersicht() {
-    karteGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
+    karteGilt(); ding = null; maleLeiste(); ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
     zeigeGanz(); malePfad(); document.title = app.name + ' · Baukasten';
     const alle = huelle.pakete(), meine = alle.filter(x => istEigen(huelle.quelleVon(x.id + '/'))), p = alle.filter(x => !meine.includes(x)), bsp = (app.beispiele ?? []);
     const inhalte = l => einige(l.filter(x => x.wurzel).map(x => ({ id:x.wurzel, name:x.name })), 30);
@@ -253,10 +279,11 @@ function starteApp() {
 
   // ---------- Auswahl ----------
   function geh(h) { if (location.hash !== h) history.pushState(null, '', h); folge(); }
-  function folge() { const id = ausAdresse(); if (id.includes('/')) waehle(id, 0); else maleUebersicht(); }
+  // Wer selbst irgendwohin geht, bekommt nicht hinterher noch den Anfang vorgesetzt
+  function folge() { const id = ausAdresse(); erste = erstesPaket = false; if (id.includes('/')) waehle(id, 0); else { huelle.lass(); maleUebersicht(); } }
   let erste = true, erstesPaket = location.hash === '';
   huelle.addEventListener('gewaehlt', async ev => {
-    frisch = null; const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
+    frisch = null; const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
@@ -311,5 +338,5 @@ function starteApp() {
   const startId = leer ? null : ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
   if (!startId) { erste = false; maleUebersicht(); if (leer) bausteine.oeffne(); }
   else { $('karte').replaceChildren(h('p.leer', null, 'Wird geladen …')); $('app').classList.add('ohne');
-    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = von && werte.length ? await findeStart() : startId; if (id) waehle(id, 15000); }); }
+    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = von && werte.length ? await findeStart() : startId; if (id && erste) waehle(id, 15000); }); }
 }

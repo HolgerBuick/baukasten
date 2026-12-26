@@ -61,7 +61,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     folgt = false;
     // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
     const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-    rahmen?.remove(); fuss.before(rahmen = r);
+    rahmen?.remove(); l.melde('platz', { ganz:false }); fuss.before(rahmen = r);
   },
 }, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },
   module:[{ adresse:'../quellen/datei.html?datei=../inhalte/orte.json' }], start:'orte/hamburg' });
@@ -71,6 +71,7 @@ addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
+  if (method === 'platz') l.melde('platz', { ganz:params?.ganz === true });
   if (method !== 'gewaehlt') return;
   const von = rahmen, gilt = neueMeldung(), { unter } = l.umgebung.einstellungen;
   if (typeof id !== 'string') {

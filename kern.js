@@ -129,6 +129,7 @@ export class Huelle extends EventTarget {
         return this.umgebung(m);
       },
       karte: k => { this.#karte(m, k); this.#sag('module'); },
+      platz: k => this.#sag('platz', { modul:m, ganz:k?.ganz === true }),
       pakete: () => ({ pakete:this.pakete() }),
       ding: async ({ ids }) => ({ dinge:await this.dinge(ids) }),
       teile: p => this.teile(p), verbindungen: async ({ ids }) => ({ verbindungen:await this.verbindungen(ids) }),
@@ -243,6 +244,8 @@ export class Huelle extends EventTarget {
   }
 
   // ---------- Auswahl und passende Ansichten ----------
+  /** Nichts ist mehr gewählt, und was noch gesucht wird, kommt nicht mehr dazwischen. */
+  lass() { this.#lauf++; this.wahl = null; }
   /** `geduld`: so lange auf eine Quelle warten, die sich noch nicht gemeldet hat (beim Start). */
   async waehle(id, modul = null, geduld = 0) {
     const lauf = ++this.#lauf, ende = Date.now() + geduld;

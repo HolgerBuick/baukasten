@@ -32,6 +32,7 @@ sie leitet an die richtige Quelle weiter. Dazu `pakete` → `{pakete:[{id, name,
 ## Meldungen
 - vom Modul: `gewaehlt {id | name}`, `wert {werte:[{id, eigenschaften}]}`, `geaendert {paket}`,
   `karte {name, pakete, merkmale, aktionen, quelle, stoerung}` (nur, was sich an der Anmeldung ändert; `stoerung:null` hebt sie auf)
+- `platz {ganz}` von einer Ansicht: Sie braucht gerade den ganzen Bildschirm (`true`) oder nicht mehr (`false`)
 - `gewaehlt` nur mit `name` startet eine Suche in der Hülle
 - von der Hülle: `umgebung`, `wert` (nur an sichtbare Ansichten), `geaendert`
 
@@ -64,6 +65,7 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 Verbunden wird immer über Kennungen (`paket/kennung`), nie über Namen. Sprachen sind nur Namensschilder: `name` ist der Hauptname, `auch` trägt alle weiteren (Englisch, Latein, gebräuchliche).
 Für Eigenes (Katalog: `abgleichen`, dazu jede Datei von Hand) sucht `abgleich.js` über alle Namen, was es schon gibt, und fragt nach. Nichts gilt ohne Bestätigung.
 Gemerkt wird das Paar aus zwei Kennungen; daraus wird eine Verbindung mit `art:'gleich'`. Neuer Text oder eine andere Sprache ändern daran nichts. Zeigt eine Ansicht ein Ding nicht, zeigt sie das gleiche.
+Auf der Karte lässt sich ein eigener Eintrag auch von Hand verbinden („Selbst verbinden“: suchen, antippen) und wieder lösen.
 Klar ist ein Treffer nur, wenn er allein vorn liegt und nicht bloß auf einem Kürzel wie „SMA“ beruht; sonst wählt der Mensch.
 Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im Katalog unter `namen` eine Datei mit: `{"paket/kennung":["Name", …]}`.
 
@@ -74,6 +76,7 @@ Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
   Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Gibt es keins, bleibt die andere Ansicht stehen.
+- `{jsonrpc:'2.0', method:'platz', params:{ganz:true}}`: Bei ihr ist ein Fenster aufgegangen, für das die Höhe nicht reicht. Auf dem Handy bekommt sie allen Platz, bis sie `{ganz:false}` meldet. Was der Mensch selbst groß gestellt hat, bleibt groß.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
 Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).

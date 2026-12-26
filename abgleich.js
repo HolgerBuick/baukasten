@@ -35,6 +35,7 @@ export class Abgleich extends EventTarget {
     const gefunden = zeilen.map(([id, ...namen]) => {
       const k = new Map();   // Kennung → {selbst: der Hauptname passt, sicher: nicht nur ein Kürzel, wieOft: wie viele Namen passen}
       namen.forEach((n, i) => { for (const f of formen(n)) for (const z of new Set([...treffer.get(f) ?? [], ...extra.get(f) ?? []])) { const e = k.get(z) ?? { selbst:false, sicher:false, wieOft:new Set() }; e.selbst ||= !i; e.sicher ||= !istKuerzel(n); e.wieOft.add(f); k.set(z, e); } });
+      if (stand.ja[id]) { const e = k.get(stand.ja[id]) ?? { selbst:true, wieOft:new Set() }; k.set(stand.ja[id], { ...e, sicher:true }); }   // was verbunden ist, steht immer dabei, auch wenn die Namen nicht passen
       return { id, name:namen[0], k };
     }).filter(x => x.k.size);
     const ids = [...new Set(gefunden.flatMap(x => [...x.k.keys()]))], dinge = await this.#dinge(ids), zeigen = await huelle.gezeigt([...dinge.values()]);
@@ -45,8 +46,8 @@ export class Abgleich extends EventTarget {
         .sort((a, b) => a.rang - b.rang || b.zeigt.length - a.zeigt.length);
       // Dasselbe Ding steht oft in mehreren Paketen: Einmal genügt, und zwar da, wo es am meisten zu sehen gibt
       const gleich = (a, b) => a.id.split('/')[1] === b.id.split('/')[1] || a.name === b.name && [...a.alle].filter(f => b.alle.has(f)).length > 1, wahl = [];
-      for (const z of l) { const i = wahl.findIndex(w => gleich(w, z)); if (i < 0) wahl.push(z); else if (z.zeigt.length > wahl[i].zeigt.length) wahl[i] = { ...z, rang:wahl[i].rang, sicher:wahl[i].sicher }; }
-      const kandidaten = wahl.slice(0, HOECHSTENS), [a, b] = kandidaten, nein = stand.nein[id] ?? [];
+      for (const z of l) { const i = wahl.findIndex(w => gleich(w, z)); if (i < 0) wahl.push(z); else if (wahl[i].id !== stand.ja[id] && (z.id === stand.ja[id] || z.zeigt.length > wahl[i].zeigt.length)) wahl[i] = { ...z, rang:wahl[i].rang, sicher:wahl[i].sicher }; }
+      const kandidaten = [...wahl].sort((a, b) => (b.id === stand.ja[id]) - (a.id === stand.ja[id])).slice(0, HOECHSTENS), [a, b] = kandidaten, nein = stand.nein[id] ?? [];
       return { id, name, kandidaten:kandidaten.map(({ alle, rang, ...z }) => z), jetzt:stand.ja[id] ?? null, neu:kandidaten.some(z => !nein.includes(z.id)), abgelehnt:nein.length > 0,
         vorschlag:a?.sicher && !(b?.rang === a.rang) ? a.id : null };
     }).filter(x => x.kandidaten.length && (auch || x.neu)).sort((a, b) => !!a.vorschlag - !!b.vorschlag);
@@ -55,8 +56,12 @@ export class Abgleich extends EventTarget {
   /** antworten: [[eintrag, kennung oder null]] */
   entscheide(antworten) {
     for (const [x, ziel] of antworten) { if (ziel) { this.stand.ja[x.id] = ziel; delete this.stand.nein[x.id]; } else { delete this.stand.ja[x.id]; this.stand.nein[x.id] = x.kandidaten.map(z => z.id); } }
-    this.offen = this.offen.filter(x => !antworten.some(([y]) => y.id === x.id)); const gemerkt = this.merke.schreib('gleich', this.stand); this.dispatchEvent(new CustomEvent('offen', { detail:{ entschieden:true } })); return gemerkt;
+    return this.#fertig(antworten.map(([x]) => x.id));
   }
+  /** Von Hand: diese beiden sind dasselbe, ob die Namen passen oder nicht */
+  verbinde(id, ziel) { this.stand.ja[id] = ziel; delete this.stand.nein[id]; return this.#fertig([id]); }
+  loese(id) { const ziel = this.stand.ja[id]; delete this.stand.ja[id]; this.stand.nein[id] = [...new Set([...this.stand.nein[id] ?? [], ziel])]; return this.#fertig([id]); }
+  #fertig(ids) { this.offen = this.offen.filter(x => !ids.includes(x.id)); const gemerkt = this.merke.schreib('gleich', this.stand); this.dispatchEvent(new CustomEvent('offen', { detail:{ entschieden:true } })); return gemerkt; }
 }
 
 /** Der Dialog dazu: Klares ist schon angehakt, bei Mehrdeutigem wählt man, und nichts gilt ohne Bestätigung. */

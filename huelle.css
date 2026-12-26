@@ -22,7 +22,7 @@ input[type=search], input[type=url] { width:100%; height:44px; border:0; border-
 /* App */
 #app { height:100dvh; display:grid; grid-template:auto auto minmax(0, 47%) minmax(0, 1fr) / minmax(0, 1fr); position:relative; }
 #app.ohne { grid-template-rows:auto auto 0 minmax(0, 1fr); } #app.gross { grid-template-rows:auto auto minmax(0, 1fr) 0; }
-@media (max-width:859.98px) { #app.doppelt { grid-template-rows:auto auto minmax(0, 1fr) 0; } #app.doppelt #karte, .doppelt .weit { display:none; } }   /* zwei Ansichten brauchen am Handy den ganzen Platz */
+@media (max-width:859.98px) { #app.doppelt { grid-template-rows:auto auto minmax(0, 1fr) 0; } #app.doppelt #karte, .doppelt .weit { display:none; } } @media (min-width:860px) { .nurHandy { display:none; } }   /* zwei Ansichten brauchen am Handy den ganzen Platz */
 header { display:flex; gap:4px; padding:6px; } 
 #pfad { display:flex; overflow-x:auto; scrollbar-width:none; padding:0 10px 4px; font-size:14px; white-space:nowrap; color:var(--leise); }
 #pfad button { border:0; background:none; padding:6px 4px; flex:none; color:inherit; } #pfad button:last-child { color:var(--tinte); font-weight:600; } #pfad button + button::before { content:'›'; content:'›' / ''; margin-right:7px; color:var(--leise); font-weight:400; }
@@ -35,6 +35,16 @@ header { display:flex; gap:4px; padding:6px; }
 .doppelt #buehne { grid-template:'r0' auto 'v0' minmax(0, 1fr) 'f0' auto 'r1' auto 'v1' minmax(0, 1.4fr) 'f1' auto / minmax(0, 1fr); }
 @container (min-width:640px) { .doppelt #buehne { grid-template:'r0 r1' auto 'v0 v1' minmax(0, 1fr) 'f0 f1' auto / minmax(0, 1fr) minmax(0, 1fr); } .doppelt #buehne > [data-platz='1'] { border-left:1px solid var(--linie); } }
 [data-platz='0'] { grid-area:v0; } [data-platz='1'] { grid-area:v1; } .reiter[data-platz='0'] { grid-area:r0; } .reiter[data-platz='1'] { grid-area:r1; } .fuss[data-platz='0'] { grid-area:f0; } .fuss[data-platz='1'] { grid-area:f1; }
+/* Handy: Eine von zweien groß, von der anderen bleibt der Reiter. Sie behält ihre Größe, ist nur nicht zu sehen (sonst fängt 3D von vorn an). */
+@media (max-width:859.98px) {
+  [data-voll] #buehne { grid-template:'r0' auto 'r1' auto 'v' minmax(0, 1fr) 'f' auto / minmax(0, 1fr); } [data-voll='0'] #buehne { grid-template:'r0' auto 'v' minmax(0, 1fr) 'f' auto 'r1' auto / minmax(0, 1fr); }
+  [data-voll] #buehne > :is(iframe, .meldung) { grid-area:v; } [data-voll] #buehne > .fuss { grid-area:f; }
+  [data-voll='0'] #buehne > [data-platz='1']:not(.reiter), [data-voll='1'] #buehne > [data-platz='0']:not(.reiter) { visibility:hidden; }
+  [data-voll='0'] #buehne > .fuss[data-platz='1'], [data-voll='1'] #buehne > .fuss[data-platz='0'] { display:none; }
+  @container (min-width:640px) { [data-voll] #buehne, [data-voll='0'] #buehne { grid-template:'r0 r1' auto 'v v' minmax(0, 1fr) 'f f' auto / minmax(0, 1fr) minmax(0, 1fr); } }
+  /* Fenster offen: alles für diese Ansicht. Tastatur offen: auch noch die Kopfzeile. */
+  #app.eng { grid-template-rows:auto auto minmax(0, 1fr) 0; } .eng :is(#pfad, #karte, #leiste), .eng[data-voll='0'] .reiter[data-platz='1'], .eng[data-voll='1'] .reiter[data-platz='0'], .tippt :is(header, .reiter, .fuss) { display:none !important; }
+}
 #buehne iframe { width:100%; height:100%; border:0; box-sizing:border-box; min-height:0; }
 .meldung { z-index:1; margin:0; display:grid; place-content:center; padding:20px; text-align:center; color:var(--leise); background:var(--grund); }
 .fuss { display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; padding:0 10px; font-size:14px; min-width:0; } .wie { color:var(--leise); padding:5px 0; flex:1 1 auto; min-width:150px; line-height:1.3; } .wie:empty, .leiste:empty { display:none; }
@@ -103,7 +113,9 @@ dialog form { display:flex; gap:8px; } .unten { padding-block:18px 28px; display
 .auswahl { padding-top:8px; padding-bottom:4px; } .auswahl .los { width:100%; min-height:52px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--blau); }
 /* Eigenes abgleichen */
 #leiste { display:none; margin:0; padding:6px 8px 6px 14px; gap:12px; align-items:center; justify-content:space-between; font-size:15px; line-height:1.3; background:var(--grund); border-top:1px solid var(--linie); } #leiste .knopf { flex:none; }
-@media (max-width:859.98px) { .doppelt #leiste:not([hidden]) { display:flex; } }   /* bei zwei Ansichten am Handy ist die Karte zu, der Hinweis bleibt */
+#leiste.an:not([hidden]) { display:flex; flex-wrap:wrap; gap:6px 12px; } #leiste.an > :first-child { flex:1 1 260px; } #leiste .knoepfe { display:flex; gap:6px; flex:none; align-items:center; } #leiste .still { width:40px; height:40px; border:0; background:none; color:var(--leise); display:grid; place-content:center; } #leiste .still svg { width:18px; height:18px; fill:currentColor; }
+.loese { border:0; background:none; padding:10px 0 4px; color:var(--leise); text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:859.98px) { :is(.doppelt, .gross) #leiste:not([hidden]) { display:flex; } }   /* bei zwei Ansichten am Handy ist die Karte zu, der Hinweis bleibt */
 .schongibts { padding:12px 14px; border-radius:6px; background:var(--flaeche); } .schongibts p { margin:0 0 10px; }
 .vergleiche { display:grid; gap:10px; padding-block:12px; } .vergleich { margin:0; padding:12px 14px; border:0; border-radius:6px; background:var(--flaeche); min-width:0; } .vergleich legend { float:left; width:100%; padding:0; margin-bottom:6px; } .vergleich legend + * { clear:both; }
 .vergleich label, label.vergleich { display:flex; gap:12px; align-items:flex-start; cursor:pointer; } .vergleich label { padding-block:8px; } .vergleich input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--blau, #1f5fbf); } .vergleich small { display:block; } .vergleich .zeigt { font-weight:600; }
