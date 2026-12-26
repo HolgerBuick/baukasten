@@ -48,14 +48,14 @@ dinge = [{'id': 'molekuele/alle', 'name': 'Moleküle', 'text': 'Moleküle und Kr
 for m in C['verbindungen']:
     i, kristall = m['id'], m['gruppe'] == 'kristalle'
     dinge.append({'id': 'molekuele/' + i, 'name': m['name'], 'auch': [*m['auch'], m['formel']], 'teilVon': 'molekuele/alle', 'text': m['text'],
-                  'eigenschaften': {'formel': m['formel'], 'atome': len(m['atome']), 'kuerzel': m['formel'], 'szene': True, **({'pubchem': m['pubchem']} if 'pubchem' in m else {})}})
+                  'eigenschaften': {'formel': m['formel'], 'atome': len(m['atome']), 'kuerzel': m['formel'], 'szene': True}})
     for n, (el, *xyz) in enumerate(m['atome']):
         a = f'molekuele/{i}.{n}'
         dinge.append({'id': a, 'name': C['elemente'][el]['name'] + 'atom', 'teilVon': 'molekuele/' + i, 'eigenschaften': {'form': {'art': 'kugel', 'r': RADIUS[el]}, 'farbe': C['elemente'][el]['farbe'], 'lage': xyz}})
         verb.append(v(f'molekuele/g.{i}.{n}', a, 'elemente/' + el, 'ist ein', 'gleich'))
     for n, (a, b, w) in enumerate(m['bindungen']): verb.append(v(f'molekuele/b.{i}.{n}', f'molekuele/{i}.{a}', f'molekuele/{i}.{b}', 'Nachbar' if kristall else {1: 'Einfachbindung', 2: 'Doppelbindung', 3: 'Dreifachbindung'}[w]) | {'form': 'stab', 'staerke': w, 'gerichtet': False})
 schreibe('molekuele.json', name='Moleküle', pakete=[{'id': 'molekuele', 'name': 'Moleküle', 'wurzel': 'molekuele/alle'}], dinge=dinge, verbindungen=verb,
-         merkmale={'formel': {'name': 'Formel'}, 'atome': {'name': 'Anzahl Atome'}, 'pubchem': {'name': 'PubChem-Nummer'}})
+         merkmale={'formel': {'name': 'Formel'}, 'atome': {'name': 'Anzahl Atome'}})
 # Was die Seite Chemie zeigen kann (Ansicht „Chemie“): jede Verbindung und jedes ihrer Atome
 schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in dinge[1:]]})
 

@@ -108,7 +108,7 @@ pruefe('Lernen: Lern-App und 3D-Modell zugleich, jede Karte führt das Modell, o
   assert.equal(geladen.length, 2, 'nichts lädt neu: ' + geladen); });
 pruefe('Zweite Ansicht: dazu, tauschen, schließen, wird gemerkt', async p => {
   await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Chemie 3D'); await reiter(p, 'Raum').click(); await aktiv(p, 'Raum'); assert.equal(await zweite(p).isVisible(), false); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await zweite(p).waitFor();
-  await zweite(p).getByRole('button', { name:'Werte', exact:true }).click(); await p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').getByText('PubChem-Nummer').first().waitFor(); await aktiv(p, 'Raum'); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 2);
+  await zweite(p).getByRole('button', { name:'Werte', exact:true }).click(); await p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').getByText('Anzahl Atome').first().waitFor(); await aktiv(p, 'Raum'); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 2);
   await reiter(p, 'Werte').click(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor();
   await p.reload(); await aktiv(p, 'Werte'); await zweite(p).locator('[aria-pressed=true]').getByText('Raum', { exact:true }).waitFor(); await p.setViewportSize({ width:1200, height:800 });
   const [a, b] = await p.locator('#buehne iframe:not([hidden])').evaluateAll(l => l.sort((a, b) => a.dataset.platz - b.dataset.platz).map(r => r.getBoundingClientRect().toJSON())); assert(b.left >= a.right - 1 && a.top === b.top && a.width > 300, 'nebeneinander');
