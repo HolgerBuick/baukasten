@@ -75,7 +75,7 @@ Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die Hülle zeigt den Text dazu.
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
-  Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Gibt es keins, bleibt die andere Ansicht stehen.
+  Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Passt keins genau, gilt das erste, bei dem die Eigenschaft aus der Einstellung `auch` diesen Wert hat (beim Radio das Jahr). Gibt es auch das nicht, bleibt die andere Ansicht stehen.
 - `{jsonrpc:'2.0', method:'platz', params:{ganz:true}}`: Bei ihr ist ein Fenster aufgegangen, für das die Höhe nicht reicht. Auf dem Handy bekommt sie allen Platz, bis sie `{ganz:false}` meldet. Was der Mensch selbst groß gestellt hat, bleibt groß.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 

@@ -8,9 +8,11 @@
 // Weiß sie vom Baukasten, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
 // Kennt sie keine Dinge, meldet sie `gewaehlt {wert}`: den Wert, der im Muster an der Stelle der Klammer stünde. Der Rahmen sucht dann das Ding dazu.
 // Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name}),
-// ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` und `finde` gesucht wird)
+// ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` und `finde` gesucht wird),
+// auch (Eigenschaft, unter deren Wert ein Ding ebenfalls gefunden wird, wenn keins genau dazu passt: beim Radio das Jahr)
 import { ansicht, h, letzte } from '../ansicht.js';
-let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false, verzeichnis;
+let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, gemeint = null, folgt = false, verzeichnis;
+// gemeint: das Ding, das zu einem gemeldeten Wert gefunden wurde. Die Seite bleibt dann bei ihrem Wert, auch wenn das Ding selbst eine andere Adresse hätte.
 const fuss = document.getElementById('fuss'), hinweis = h('span');
 function adresse(d) {
   const [paket, ...k] = d.id.split('/'), kennung = k.join('/'), werte = { ...d.eigenschaften, kennung, paket, name:d.name };
@@ -28,16 +30,16 @@ const ohneRaute = a => a.split('#')[0];
 // Seiten unter derselben Adresse können sich selbst gespeichert haben
 const ohneNetz = async a => new URL(a).origin === location.origin && !!await navigator.serviceWorker?.getRegistration(ohneRaute(a));
 /** Alle Dinge unter `unter`, nach der Adresse, unter der die Seite sie zeigt. Zeigen mehrere dasselbe, gilt das erste. */
-async function sammle(id, nach = new Map()) {
+async function sammle(id, nach = new Map(), sonst = new Map()) {
   for (let ab = 0, gesamt = 1; ab < gesamt;) {
     const t = await l.frage('teile', { ids:[id], ab, anzahl:200 }); if (!t.dinge.length) break; gesamt = t.gesamt; ab += t.dinge.length;
-    for (const d of t.dinge) { const a = adresse(d); if (a && !nach.has(a)) nach.set(a, d.id); if (d.teile) await sammle(d.id, nach); }
+    for (const d of t.dinge) { const a = adresse(d); if (a && !nach.has(a)) nach.set(a, d.id); const w = d.eigenschaften?.[l.umgebung.einstellungen.auch]; if (w != null && !sonst.has(mitWert(w))) sonst.set(mitWert(w), d.id); if (d.teile) await sammle(d.id, nach, sonst); }
   }
   return nach;
 }
 const mitWert = w => l.umgebung.einstellungen.muster.replace(/\{\w+\}/, () => encodeURIComponent(w));
 /** Das Verzeichnis zu `unter`. Ist der Inhalt noch nicht da, wird beim nächsten Mal neu gesucht. */
-const schlageAuf = () => verzeichnis ??= sammle(l.umgebung.einstellungen.unter).catch(() => new Map()).then(v => { if (!v.size) verzeichnis = null; return v; });
+const schlageAuf = () => verzeichnis ??= (async () => { const sonst = new Map(), v = await sammle(l.umgebung.einstellungen.unter, new Map(), sonst); return new Map([...sonst, ...v]); })().catch(() => new Map()).then(v => { if (!v.size) verzeichnis = null; return v; });
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
@@ -54,7 +56,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   },
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids }) => {
-    await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], a = ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!a) throw Error('Dazu gibt es hier nichts');
+    await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (!a) throw Error('Dazu gibt es hier nichts');
     document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (a === zuletzt) return;
     if (!navigator.onLine && !await ohneNetz(a)) throw Error('Das braucht Internet'); zuletzt = a;
     if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
@@ -77,13 +79,13 @@ addEventListener('message', async ev => {
   if (typeof id !== 'string') {
     const wert = params?.wert; if (!unter || !['string', 'number'].includes(typeof wert)) return;
     const a = mitWert(wert); if (a === zuletzt) return;
-    zuletzt = a;
-    const ding = (await schlageAuf()).get(a); if (ding && gilt() && von === rahmen) l.melde('gewaehlt', { id:ding });   // steht dazu nichts da, bleibt alles, wie es ist
+    zuletzt = a; gemeint = null;
+    const ding = (await schlageAuf()).get(a); if (ding && gilt() && von === rahmen) l.melde('gewaehlt', { id:gemeint = ding });   // steht dazu nichts da, bleibt alles, wie es ist
     return;
   }
   const [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
   if (von !== rahmen || !gilt()) return;
-  if (a) zuletzt = a;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
+  gemeint = null; if (a) zuletzt = a;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
   l.melde('gewaehlt', { id });
 });
 </script>
