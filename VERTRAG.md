@@ -97,6 +97,8 @@ Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorg
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
 `?app=kennung` öffnet eine App aus `apps.json`, `?apps=a,b` verbindet beliebige Bausteine; ihre Inhalte kommen über `mit` von selbst.
 `&mit=inhalt` nimmt nur diesen Inhalt: `?apps=lernen&mit=geschichte`. Die Startseite fragt danach, wenn das Thema sonst offen wäre.
+`#paket/ding` zeigt gleich dieses Ding. Kennt eine App nur ihren eigenen Wert (Jahr, Moment), nimmt sie `?app=kennung&von=ansicht&wert=…`; mehrere `wert` heißen: der liebste zuerst.
+Die Hülle fragt dann die Ansicht `von` mit dem Dienst `finde {werte}` und bekommt `{id}` des passenden Dings zurück. `ansichten/fremd.html` kann das für jede fremde Seite mit Vorsatz.
 Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben an zwei von ihnen.
 
 ## Regeln

@@ -32,6 +32,13 @@ export class Platten {
     const l = [...new Set(ids.flatMap(id => this.mitVon(this.k(id), ids)))].filter(id => ids.every(a => this.themen(this.k(a)).includes(this.k(id).platte)));
     const je = [...Map.groupBy(l, id => this.k(id).platte)].map(([p, [id]]) => ({ id, name:this.platten.find(q => q.id === p)?.name ?? p })); return je.length > 1 ? je : [];
   }
+  /** Eine App antippen: dazu oder weg. Was dann mit keiner mehr zusammenhängt, geht mit. Passt die neue zu keiner, fängt die Auswahl mit ihr neu an. */
+  tippe(ids, id) {
+    if (!ids.includes(id)) return ids.length && !ids.some(a => this.passt(a, id)) ? [id] : [...ids, id];
+    let rest = ids.filter(a => a !== id); const allein = a => rest.length > 1 && !rest.some(b => a !== b && this.passt(a, b));
+    for (let a; a = rest.findLast(allein);) rest = rest.filter(b => b !== a);
+    return rest;
+  }
   apps() { return this.katalog.filter(k => k.app).map(k => k.id); }
   /** Die App, die zwischen zwei Apps ohne gemeinsames Thema vermittelt */
   vermittler(a, b) { return this.apps().find(c => c !== a && c !== b && this.passt(a, c) && this.passt(c, b)); }

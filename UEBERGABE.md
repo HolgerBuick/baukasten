@@ -14,12 +14,17 @@ Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den
 ## Was da ist
 Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 19 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
-Geprüft mit `node tests/pruefe.mjs` (44 Prüfungen, etwa eine halbe Minute; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
+Geprüft mit `node tests/pruefe.mjs` (50 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
 
 ## Startseite
 Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen Apps. Darum zeigt die Startseite (`start.js`) nur Apps: fertig verbundene Paare und „Selbst verbinden“ (antippen, sehen was passt, öffnen). Bausteine und Platten stehen zugeklappt in der Werkstatt.
 Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
+
+## Apps auswählen
+Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grün mit Plus = passt dazu, blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
+„Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
+HumanMed, ChronoGlobe und Radio haben einen Knopf „Im Baukasten öffnen“, der beim aktuellen Ding landet (Adressen siehe `VERTRAG.md`).
 
 ## Grundplatten
 Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort sehen, was zusammengehört, was nötig und was nur möglich ist; Puzzleteile schieden aus, weil eine Ansicht zu vielen Inhalten passt.

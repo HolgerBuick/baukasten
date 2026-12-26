@@ -8,7 +8,7 @@
 // Weiß sie vom Baukasten, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
 // Kennt sie keine Dinge, meldet sie `gewaehlt {wert}`: den Wert, der im Muster an der Stelle der Klammer stünde. Der Rahmen sucht dann das Ding dazu.
 // Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name}),
-// ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` gesucht wird)
+// ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` und `finde` gesucht wird)
 import { ansicht, h, letzte } from '../ansicht.js';
 let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, folgt = false, verzeichnis;
 const fuss = document.getElementById('fuss'), hinweis = h('span');
@@ -35,12 +35,23 @@ async function sammle(id, nach = new Map()) {
   }
   return nach;
 }
+const mitWert = w => l.umgebung.einstellungen.muster.replace(/\{\w+\}/, () => encodeURIComponent(w));
+/** Das Verzeichnis zu `unter`. Ist der Inhalt noch nicht da, wird beim nächsten Mal neu gesucht. */
+const schlageAuf = () => verzeichnis ??= sammle(l.umgebung.einstellungen.unter).catch(() => new Map()).then(v => { if (!v.size) verzeichnis = null; return v; });
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = false;
     if (e.nur && !nur) bereit = fetch(new URL(e.nur, u.basis)).then(r => r.json()).then(j => nur = j.nur, () => nur = {});
   },
   kennt:async ({ dinge }) => { await bereit; const d = dinge.find(adresse); return { ids:d ? [d.id] : [] }; },
+  // Werte der Seite, der liebste zuerst: genau dieses Ding, sonst bei Zahlen das nächstliegende
+  finde:async ({ werte }) => {
+    if (!l.umgebung.einstellungen.unter) return { id:null }; const v = await schlageAuf(); if (!v.size) throw Error('Noch kein Inhalt da');
+    for (const w of werte) if (v.has(mitWert(w))) return { id:v.get(mitWert(w)) };
+    const zahl = werte.map(Number).find(Number.isFinite), [vorn, hinten] = l.umgebung.einstellungen.muster.split(/\{\w+\}/); if (zahl === undefined) return { id:null };
+    const weit = a => Math.abs(decodeURIComponent(a.slice(vorn.length, a.length - hinten.length)) - zahl), nah = [...v.keys()].filter(a => Number.isFinite(weit(a))).sort((a, b) => weit(a) - weit(b))[0];
+    return { id:v.get(nah) ?? null };
+  },
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids }) => {
     await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], a = ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!a) throw Error('Dazu gibt es hier nichts');
@@ -61,12 +72,12 @@ addEventListener('message', async ev => {
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
   if (method !== 'gewaehlt') return;
-  const von = rahmen, gilt = neueMeldung(), { muster, unter } = l.umgebung.einstellungen;
+  const von = rahmen, gilt = neueMeldung(), { unter } = l.umgebung.einstellungen;
   if (typeof id !== 'string') {
     const wert = params?.wert; if (!unter || !['string', 'number'].includes(typeof wert)) return;
-    const a = muster.replace(/\{\w+\}/, () => encodeURIComponent(wert)); if (a === zuletzt) return;
-    zuletzt = a; verzeichnis ??= sammle(unter).catch(() => verzeichnis = null);
-    const ding = (await verzeichnis)?.get(a); if (ding && gilt() && von === rahmen) l.melde('gewaehlt', { id:ding });   // steht dazu nichts da, bleibt alles, wie es ist
+    const a = mitWert(wert); if (a === zuletzt) return;
+    zuletzt = a;
+    const ding = (await schlageAuf()).get(a); if (ding && gilt() && von === rahmen) l.melde('gewaehlt', { id:ding });   // steht dazu nichts da, bleibt alles, wie es ist
     return;
   }
   const [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);

@@ -11,15 +11,17 @@ const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('bau
 let uhr; function sag(t) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(uhr); uhr = setTimeout(() => e.hidden = true, 5000); }
 
 const [katalog, apps, grund] = await Promise.all(['katalog.json', 'apps.json', 'platten.json'].map(json));
-const P = new Platten(katalog, grund), stand = a => merkeDir.lies('app:' + a.id) ?? a.module, gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+const P = new Platten(katalog, grund), gleichViel = (a, b) => a.length === b.length && a.every(x => b.includes(x)), appsIn = teile => teile.filter(t => P.k(t)?.app);
+/** Was in einer App steckt. Ein fertiges Paar bleibt dieses Paar: Andere Apps sind eine andere App (zieheUm), gemerkt wird nur, was sonst dazukam. */
+const stand = a => { const l = a.id && merkeDir.lies('app:' + a.id); return l && !(a.ansichten && !gleichViel(appsIn(l), appsIn(a.module))) && !a.wahl?.some(id => !l.includes(id)) ? l : a.module; };
 /** Eigene Auswahl von Apps (?apps=a,b, mit &mit=inhalt nur dieser Inhalt): die fertige App, wenn es genau diese gibt, sonst eine neue */
 function ausApps(ids, mit) {
   ids = P.apps().filter(id => ids.includes(id)); if (!ids.length) return undefined;
   mit = mit.filter(id => P.k(id)?.art === 'inhalt'); const thema = [...new Set(mit.map(id => grund.find(p => p.id === P.k(id).platte)?.name))].join(' + ');
-  const nurApps = a => stand(a).filter(t => P.k(t)?.app); return !mit.length && apps.find(a => a.ansichten && gleichViel(nurApps(a), ids))
-    || { id:'apps:' + [...ids, ...mit].join(','), name:ids.map(id => P.k(id).name).join(' + ') + (thema && ': ' + thema), text:ids.length > 1 ? 'Tippst du in der einen App etwas an, zeigt die andere es auch.' : P.k(ids[0]).text, module:[...ids, ...mit], ansichten:ids.slice(0, 2), wahl:[...ids, ...mit], start:mit.map(id => P.k(id).anfang).find(Boolean) };
+  return !mit.length && apps.find(a => a.ansichten && gleichViel(appsIn(a.module), ids))
+    || { id:'apps:' + [...ids, ...mit].join(','), adresse:'?apps=' + ids.join(',') + (mit.length ? '&mit=' + mit.join(',') : ''), name:ids.map(id => P.k(id).name).join(' + ') + (thema && ': ' + thema), text:ids.length > 1 ? 'Tippst du in der einen App etwas an, zeigt die andere es auch.' : P.k(ids[0]).text, module:[...ids, ...mit], ansichten:ids.slice(0, 2), wahl:[...ids, ...mit], start:[...mit, ...ids.length > 1 ? ids.flatMap(id => P.mitVon(P.k(id), ids)) : []].map(id => P.k(id).anfang).find(Boolean) };
 }
-const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'), app = einzeln.length
+const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('module'); let app = einzeln.length
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
   : adresse.has('apps') ? ausApps(adresse.get('apps').split(','), adresse.get('mit')?.split(',') ?? []) : apps.find(a => a.id === adresse.get('app'));
 
@@ -36,8 +38,7 @@ function starteApp() {
   const waehle = (id, geduld) => huelle.waehle(id, null, geduld);
 
   // ---------- Bausteine einstecken ----------
-  const ablage = app.id && 'app:' + app.id;
-  let teile = (ablage && merkeDir.lies(ablage)) ?? app.module; if (app.wahl?.some(id => !teile.includes(id))) teile = app.module;   // der Link gilt
+  let teile = stand(app);
   const steckt = new Map();   // Eintrag → Modul
   function stecke(t) {
     const k = P.k(t);
@@ -47,32 +48,49 @@ function starteApp() {
     const m = huelle.module.at(-1); m.schluessel = k?.id ?? t.adresse ?? t.name; m.ruht = true; m.rahmen.hidden = true; if (!k || k.art !== 'ansicht') m.rahmen.hidden = !!m.rahmen.closest('#buehne');
     steckt.set(t, m); return p;
   }
-  function speichere() { if (ablage && !merkeDir.schreib(ablage, teile)) sag('Zu groß zum Merken: Der Baustein bleibt nur bis zum Schließen'); }
+  function speichere() { if (app.id && !merkeDir.schreib('app:' + app.id, gleichViel(teile, app.module) ? null : teile)) sag('Zu groß zum Merken: Der Baustein bleibt nur bis zum Schließen'); }
   const modulVon = t => steckt.get(t), bereit = m => m?.wunsch.length || m?.fehler || m?.stoerung;
   const kaputt = t => { const m = modulVon(t); return !!m && !!(m.fehler || m.stoerung) && !m.wunsch.length; };
   /** Steckt, was gebraucht wird, und zieht, was keiner mehr braucht. Ein Inhalt geht erst, wenn sein Nachfolger auf derselben Platte bereit ist: So bleibt immer etwas stehen. */
-  let dabei = false, nochmal = false;
+  let dabei = false, nochmal = false, gezogen = false;
   function gleicheAb() {
     if (dabei) { nochmal = true; return []; } dabei = true; const neu = [];
     do { nochmal = false; const soll = P.soll(teile, kaputt);
       for (const t of soll) if (!steckt.has(t)) { const p = stecke(t); if (p) neu.push(p); else teile = teile.filter(x => x !== t); }
       for (const [t, m] of [...steckt]) { if (soll.includes(t)) continue;
         if (teile.length && P.k(t)?.art === 'inhalt' && !soll.every(u => u === t || P.k(u)?.art !== 'inhalt' || P.k(u).platte !== P.k(t).platte || bereit(steckt.get(u)))) continue;
-        steckt.delete(t); for (const p of plaetze) if (p.aktiv?.modul === m) p.aktiv = null; huelle.ziehe(m); }
-    } while (nochmal); dabei = false; return neu;
+        steckt.delete(t); gezogen = true; huelle.ziehe(m); }
+    } while (nochmal); dabei = false; if (gezogen) { gezogen = false; raeumeAuf(); nachModul(); } return neu;
   }
   const imWechsel = () => { const soll = P.soll(teile, kaputt); return [...steckt.keys()].some(t => !soll.includes(t)); };
-  function tausche(weg, her = []) { teile = [...teile.filter(t => !weg.includes(t)), ...her.filter(t => !teile.includes(t) || weg.includes(t))]; speichere(); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); }
+  function setze(neu) { teile = neu; speichere(); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); }
+  /** Einzelne Bausteine weg oder dazu. Sind es danach andere Apps, ist es eine andere App. */
+  function tausche(weg, her = []) {
+    const neu = [...teile.filter(t => !weg.includes(t)), ...her.filter(t => !teile.includes(t) || weg.includes(t))], ids = appsIn(neu);
+    if (app.ansichten && ids.length && !gleichViel(ids, appsIn(app.module))) zieheUm(ausApps(ids, neu.filter(t => P.k(t)?.art === 'inhalt' && P.vonSelbst(P.k(t)))), neu); else setze(neu);
+  }
   const dazu = (...her) => tausche([], her);
-  /** Eine App kommt dazu: Ist neben der ersten noch Platz, steht sie gleich da */
-  function zeigeApp(id) { const da = teile.filter(t => P.k(t)?.app && t !== id); if (da.length < 2) { wunsch[0] = da[0] ?? id; wunsch[1] = da.length ? id : null; zwei = !!da.length; merkeAnsichten(); } dazu(id); }
+  /** Genau diese Apps, alles andere Eigene bleibt liegen. Ohne `mit` bleibt das Thema, das gerade da ist, solange jede App etwas damit anfangen kann. */
+  function wechsleApps(ids, mit) {
+    const je = ids.map(id => P.mitVon(P.k(id), ids)), alle = [...new Set(je.flat())], schon = alle.filter(id => steckt.has(id)), bleibt = schon.length < alle.length && je.every(l => l.some(id => schon.includes(id)));
+    const ziel = ausApps(ids, mit ? [mit] : bleibt ? schon : []); if (!ziel || ziel.id === app.id && ziel.module.every(t => teile.includes(t))) return;
+    zieheUm(ziel, [...new Set([...stand(ziel), ...teile.filter(t => !P.k(t)?.app && !(P.k(t)?.art === 'inhalt' && P.vonSelbst(P.k(t))))])]);
+  }
+  /** Aus der App wird ohne Neuladen eine andere: Was bleibt, läuft weiter, was neu ist, steht gleich da */
+  function zieheUm(ziel, neu) {
+    const da = wunsch.filter(id => neu.includes(id)), dazu = appsIn(neu).filter(id => !teile.includes(id)), rest = appsIn(neu).filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
+    app = ziel; frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; merkeAnsichten(); erste = false;
+    history.replaceState(null, '', appAdresse() + location.hash); setze(neu); malePfad();
+    if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
+  }
+  const appAdresse = () => app.adresse ?? '?app=' + app.id;
 
   // ---------- Ansichten ----------
   // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn man ihn will.
   // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
   const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), wie:h('span.wie'), griffe:h('div.leiste') };
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
-  const gemerkt = merkeDir.lies('ansichten:' + app.id), wunsch = [0, 1].map(i => (gemerkt?.wunsch ?? app.ansichten)?.[i] ?? null); let zwei = gemerkt?.zwei ?? !!app.ansichten?.[1];
+  const gemerkt = merkeDir.lies('ansichten:' + app.id), stimmt = !app.ansichten || !!gemerkt?.wunsch?.every(id => !P.k(id) || P.soll(teile).includes(id)), wunsch = [0, 1].map(i => (stimmt && gemerkt?.wunsch || app.ansichten)?.[i] ?? null); let frisch = null, zwei = stimmt && gemerkt?.zwei != null ? gemerkt.zwei : !!app.ansichten?.[1];
   const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
   const RANG = ['genau', 'gleich', 'teile', 'oberbegriff'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
@@ -91,6 +109,11 @@ function starteApp() {
       r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name)), rand);
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
+  }
+  /** Gezogene Ansichten gleich von der Bühne nehmen: Reiter und Plätze zeigen nur, was es noch gibt */
+  function raeumeAuf() {
+    const [a, b] = plaetze, da = t => t && huelle.module.includes(t.modul); treffer = treffer.filter(da); for (const p of plaetze) if (!da(p.aktiv)) p.aktiv = null;
+    if (!a.aktiv && b.aktiv) { a.aktiv = b.aktiv; b.aktiv = null; a.wie.textContent = b.wie.textContent; melde(a); if (wunsch[1] === a.aktiv.modul.schluessel) wunsch.reverse(); } maleBuehne();
   }
   /** Eine Ansicht auf einen Platz. Steht sie schon auf dem anderen, tauschen die beiden. */
   function nimmVonHand(p, t) {
@@ -125,11 +148,11 @@ function starteApp() {
     const nimm = jetzt => { if (!gilt()) return; const neu = [];
       // Die gewählten Apps bleiben stehen, auch wenn eine hierzu nichts Eigenes hat: Sie zeigt dann ihr Ganzes
       if (jetzt === 'ende' && app.ansichten && treffer.length) for (const p of offen()) { const m = !fest.has(p.nr) && huelle.module.find(m => m.schluessel === wunsch[p.nr]);
-        if (m?.ganz && !treffer.some(t => t.modul === m || !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
+        if (m?.ganz && !treffer.some(t => t.modul === m || m.schluessel !== frisch && !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
       for (const p of offen()) { if (fest.has(p.nr)) continue;
         const frei = treffer.filter(t => ![...fest.values()].includes(t.modul) && (t.modul !== melder || vorher[p.nr] === melder)), alt = frei.find(t => t.modul === vorher[p.nr]);
-        const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
-        const t = (melder && vorher[p.nr] === melder && alt) || lieb || bleib && alt || jetzt && beste && (jetzt === 'ende' || !fremd(beste)) && beste;
+        const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), wartet = frisch && wunsch[p.nr] === frisch, fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
+        const t = (melder && vorher[p.nr] === melder && alt) || lieb || !wartet && bleib && alt || jetzt && beste && (jetzt === 'ende' || !wartet) && (jetzt === 'ende' || !fremd(beste)) && beste;
         if (t) { fest.set(p.nr, t.modul); p.aktiv = t; neu.push(p); } else if (jetzt === 'ende') p.aktiv = null; }
       if (!treffer.length) { if (jetzt === 'ende') ohneAnsicht(); return; }
       // Bis alles feststeht, darf keine Ansicht auf zwei Plätzen stehen
@@ -213,7 +236,7 @@ function starteApp() {
   function folge() { const id = ausAdresse(); if (id.includes('/')) waehle(id, 0); else maleUebersicht(); }
   let erste = true, erstesPaket = location.hash === '';
   huelle.addEventListener('gewaehlt', async ev => {
-    const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
+    frisch = null; const { id, ding:d } = ev.detail, gilt = karteGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; ding = d;
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
@@ -225,15 +248,16 @@ function starteApp() {
   huelle.addEventListener('wert', ev => { for (const w of ev.detail.werte) if (ding && w.id === ding.id) { ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; maleWerte(wertFelder); } });
   huelle.addEventListener('unbekannt', ev => { const { id, name } = ev.detail; if (name) { $('suche').value = name; suche(); } else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
   huelle.addEventListener('geaendert', ev => { if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
-  let warte; const stand = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz])]);
-  huelle.addEventListener('module', () => {
-    if (dabei) { nochmal = true; return; } gleicheAb();
+  let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz])]);
+  huelle.addEventListener('module', () => { if (dabei) { nochmal = true; return; } gleicheAb(); nachModul(); });
+  function nachModul() {
     $('bausteine').querySelector('i').hidden = !huelle.module.some(m => m.fehler || m.stoerung || m.doppelt.length && !imWechsel()); maleGriffe(); bausteine.male();
-    clearTimeout(warte); warte = setTimeout(async () => { const s = stand(); if (s === sichten) return; sichten = s;
-      if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) return geh('#alles'); ding = neu; maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
+    clearTimeout(warte); warte = setTimeout(async () => { const s = lage(); if (s === sichten) return; sichten = s;
+      if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) { geh('#alles'); if (app.start) waehle(app.start, 15000); return; } ding = neu; maleKarte(ding, karteGilt()).catch(console.error); suchAnsichten(ding.id, { bleib:true }); } else if (!app.id && erstesPaket && huelle.pakete().length === 1 && huelle.pakete()[0].wurzel) { erstesPaket = false; erste = true; waehle(huelle.pakete()[0].wurzel); }   // ein einzelner Baustein zeigt sich gleich selbst
       else if (!erste || !startId) maleUebersicht(); }, 250);
-  });
-  addEventListener('popstate', folge);
+  }
+  // Zurück führt zu dem, was man vorher ansah, in der App, die jetzt läuft
+  addEventListener('popstate', () => { if (app.ansichten && location.search !== appAdresse()) history.replaceState(null, '', appAdresse() + location.hash); folge(); });
 
   // ---------- Suche ----------
   let tipp; const feld = $('suche'), aus = $('treffer');
@@ -250,14 +274,22 @@ function starteApp() {
   addEventListener('pointerdown', e => { if (!aus.contains(e.target) && e.target !== feld) aus.hidden = true; }); addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME') aus.hidden = true; });
 
   // ---------- Meine Bausteine ----------
-  const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel, einfach:!!app.ansichten, zeigeApp,
-    anfang:() => ablage && merkeDir.lies(ablage) && (() => { merkeDir.schreib(ablage, null); location.reload(); }) });
+  const bausteine = lager($('lager'), { platten:P, teile:() => teile, kaputt, modulVon, dazu, tausche, sag, bildchen, imWechsel,
+    apps:app.ansichten && { ids:() => appsIn(teile), themen:() => [...steckt.keys()].filter(t => P.k(t)?.art === 'inhalt'), wechsle:wechsleApps, keine:() => location.href = './' },
+    anfang:() => app.id && merkeDir.lies('app:' + app.id) && (() => { merkeDir.schreib('app:' + app.id, null); location.reload(); }) });
   $('bausteine').onclick = bausteine.oeffne;
 
   // ---------- Los ----------
+  /** ?von=ansicht&wert=…: Eine App gibt ihren eigenen Wert mit, die Ansicht dazu findet das Ding (`finde`). Mehrere Werte: der liebste zuerst. */
+  const von = adresse.get('von'), werte = adresse.getAll('wert'); if (von && app.ansichten) history.replaceState(null, '', appAdresse() + location.hash);
+  async function findeStart() {
+    for (const ende = Date.now() + 15000; Date.now() < ende; await new Promise(ja => setTimeout(ja, 200))) { const m = huelle.module.find(m => m.schluessel === von && m.kannst('finde')); if (ding) return null;
+      if (m) try { return (await m.leitung.frage('finde', { werte }, 8000)).id ?? app.start; } catch {} }
+    return app.start;
+  }
   const alle = gleicheAb(), leer = !P.soll(teile).some(t => P.k(t)?.art !== 'ansicht'); malePfad();
   const startId = leer ? null : ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
   if (!startId) { erste = false; maleUebersicht(); if (leer) bausteine.oeffne(); }
   else { $('karte').replaceChildren(h('p.leer', null, 'Wird geladen …')); $('app').classList.add('ohne');
-    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(() => waehle(startId, 15000)); }
+    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = von && werte.length ? await findeStart() : startId; if (id) waehle(id, 15000); }); }
 }

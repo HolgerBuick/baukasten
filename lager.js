@@ -1,13 +1,14 @@
 // „Meine Bausteine“: zeichnet die Grundplatten und nimmt Tipper entgegen. Was wo steht, rechnet platten.js aus.
 import { h } from './ansicht.js';
-import { appbild, warumNicht } from './start.js';
+import { appwahl } from './wahl.js';
 const ZU = 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', PFEIL = 'm9 5 7 7-7 7-1.5-1.5L13 12 7.5 6.5z', MEHR = 'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
 const GRAU = '#5d6472', gross = t => t.charAt(0).toUpperCase() + t.slice(1), und = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l.at(-1);
 
-/** einfach: oben stehen nur die Apps mit An und Aus, der Rest liegt zugeklappt in der Werkstatt.
+/** apps: {ids(), themen(), wechsle(ids, mit), keine()}: Oben wählt man nur Apps, der Rest liegt zugeklappt in der Werkstatt. Beim Schließen gilt, was gewählt ist.
+    Ohne apps gibt es nur die Werkstatt.
     Bekommt die Rechnung (platten), die Auswahl (teile), die Module dazu und die Wege, etwas zu ändern (dazu, tausche). */
-export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausche, sag, bildchen, anfang, imWechsel, einfach, zeigeApp }) {
-  let frage = null, offen = null, neu = false, werkstatt = false; const klapp = new Map(), name = t => P.k(t)?.name ?? modulVon(t)?.name ?? t.name ?? 'Baustein';
+export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausche, sag, bildchen, anfang, imWechsel, apps }) {
+  let frage = null, offen = null, neu = false, werkstatt = false, wahl = null; const klapp = new Map(), name = t => P.k(t)?.name ?? modulVon(t)?.name ?? t.name ?? 'Baustein';
   const knopf = (text, onclick, art = '', mehr = {}) => h('button.knopf' + art, { onclick, ...mehr }, text);
   const tu = f => (...x) => { offen = null; frage = null; f(...x); male(); };
   const nimm = tu((...t) => { neu = false; dazu(...t); }), wechsle = tu((weg, her = []) => tausche(weg, her));
@@ -18,11 +19,11 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
   }
   /** Inhalte, die ausdrücklich gewählt sind, aber nur zu dieser Ansicht gehören: Sie gehen mit ihr */
   const nurVon = t => P.mitVon(P.k(t), teile()).filter(id => teile().includes(id) && P.traeger(id, teile()).length < 2);
-  function appZeile(id) {
-    const k = P.k(id), an = teile().includes(id), andere = P.apps().filter(a => a !== id && teile().includes(a)), warum = warumNicht(P, id, andere), schlecht = an && fehlerVon(modulVon(id));
-    return h('label.appzeile', null, appbild(k), h('span', null, h('b', null, k.name), h('small' + (schlecht ? '.schlecht' : ''), null, schlecht || (warum ?? (andere.length ? `passt zu ${und(andere.filter(a => P.passt(a, id)).map(name))}` : k.kurz)))),
-      h('input', { type:'checkbox', checked:an, onchange:e => e.target.checked ? tu(zeigeApp)(id) : wechsle([id, ...nurVon(id)]) }));
-  }
+  /** Die Auswahl der Apps gilt: Bleibt es bei denselben, passiert nichts. mit: ausdrücklich dieser Inhalt */
+  function fertig(ids, mit) { wahl = null; dialog.close(); ids.length ? apps.wechsle(ids, mit) : apps.keine(); }
+  function beginne() { wahl = apps && appwahl({ P, oeffne:fertig, jetzt:{ ids:apps.ids(), themen:apps.themen() }, fehler:id => fehlerVon(modulVon(id)) }); }
+  /** In der Werkstatt gilt jeder Handgriff sofort, darum kommt die Auswahl vorher hinein */
+  function insWerk() { const ids = wahl.gewaehlt(); werkstatt = true; if (ids.length) apps.wechsle(ids); male(); dialog.scrollTop = 0; }
   /** Der Streifen unter einer Platte: was das ist und was man damit tun kann */
   const streifen = (...inhalt) => h('div.streifen', null, ...inhalt);
   const auf = key => () => { offen = offen === key ? null : key; male(); dialog.querySelector('.streifen')?.scrollIntoView({ block:'nearest' }); };
@@ -84,9 +85,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     const stumm = teile().filter(t => typeof t !== 'string' && !bild.platten.some(p => p.eigen === t || p.steine.includes(t)) && !bild.lose.some(l => l.steine.includes(t)));
     dialog.replaceChildren(...[
       h('div.kopf', null, h('h2', null, 'Meine Bausteine'), h('button.rund', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZU))),
-      ...einfach ? [h('p.unter', null, 'Schalte an, was hier zusammenarbeiten soll.'), h('div.appliste', null, P.apps().map(appZeile)),
-        h('button.knopf.neu', { id:'werk', ariaExpanded:String(werkstatt), onclick:() => { werkstatt = !werkstatt; male(); if (werkstatt) dialog.querySelector('#werk').scrollIntoView({ block:'start' }); } }, werkstatt ? 'Werkstatt schließen' : 'Werkstatt: jeden Baustein einzeln')] : [],
-      ...einfach && !werkstatt ? [h('div.unten', null, anfang() && knopf('Alles wie am Anfang', anfang()))] : [h('p.unter', null, 'Unten der Inhalt, oben die Ansichten dazu.'),
+      ...apps && !werkstatt ? [h('div.auswahl', null, wahl.teile), h('button.knopf.neu', { id:'werk', onclick:insWerk }, 'Werkstatt: jeden Baustein einzeln'), h('div.unten', null, anfang() && knopf('Alles wie am Anfang', anfang()))] : [apps && apps.ids().length > 0 && h('button.knopf', { id:'zurAuswahl', onclick:() => { werkstatt = false; beginne(); male(); dialog.scrollTop = 0; } }, '‹ Apps auswählen'), h('p.unter', null, 'Unten der Inhalt, oben die Ansichten dazu.'),
       frage && h('div.frage', null, h('p', null, h('b', null, `Baustein von ${frage.host} laden?`)), h('p', null, 'Er kommt von einer fremden Adresse und läuft abgeschottet. Er kann aber alles lesen, was in dieser App steckt, und es weitergeben. Lade ihn nur, wenn du der Adresse vertraust.'),
         h('div', null, knopf('Laden', () => nimm({ adresse:frage.href }), '.haupt'), knopf('Nicht laden', () => { frage = null; male(); }))),
       stumm.length && h('ul', null, stumm.map(t => { const f = fehlerVon(modulVon(t)); return h('li', null, h('div', null, name(t), h('small' + (f ? '.schlecht' : ''), null, f ?? 'Wird geladen …')), knopf('Entfernen', () => wechsle([t]), '', { ariaLabel:name(t) + ' entfernen' })); })),
@@ -99,5 +98,6 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     ].flat().filter(Boolean)); dialog.scrollTop = wo;
   }
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
-  return { male:() => dialog.open && male(), oeffne:() => { frage = offen = null; neu = werkstatt = false; male(); dialog.showModal(); dialog.scrollTop = 0; } };
+  dialog.onclose = () => { if (wahl && !werkstatt) fertig(wahl.gewaehlt()); };
+  return { male:() => { if (dialog.open) { wahl?.male(); male(); } }, oeffne:() => { frage = offen = null; neu = werkstatt = false; beginne(); male(); dialog.showModal(); dialog.scrollTop = 0; } };
 }
