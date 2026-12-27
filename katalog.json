@@ -156,6 +156,29 @@
   ]
  },
  {
+  "id": "kino",
+  "name": "Kino",
+  "text": "Zeigt das Video zum Ereignis groß, mit allen Infos und einem Programm zum Weiterschauen.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-kino.png",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de&ansicht=kino#{globus}",
+   "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de&ansicht=kino#",
+   "quelle": "ChronoGlobe Kino"
+  },
+  "netz": true,
+  "kurz": "Videos groß",
+  "fehlt": "Ereignissen mit Video",
+  "braucht": [
+   "globus"
+  ],
+  "mit": [
+   "geschichte"
+  ]
+ },
+ {
   "id": "chemie",
   "name": "Chemie 3D",
   "text": "Zeigt Moleküle in 3D: drehen und Atome antippen.",

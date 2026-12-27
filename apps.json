@@ -116,6 +116,35 @@
   ]
  },
  {
+  "id": "kinolernen",
+  "name": "Sehen und lesen",
+  "text": "Schau den Film zum Ereignis und lies in der Lern-App, was geschah.",
+  "farbe": "#7a4a12",
+  "module": [
+   "kino",
+   "lernen"
+  ],
+  "beispiele": [
+   {
+    "id": "weltgeschichte-1900-1991/mauerfall",
+    "name": "Mauerfall"
+   },
+   {
+    "id": "weltgeschichte-1900-1991/mondlandung",
+    "name": "Mondlandung"
+   },
+   {
+    "id": "weltgeschichte-1347-1789/pest",
+    "name": "Die Pest"
+   }
+  ],
+  "start": "weltgeschichte-1900-1991/mauerfall",
+  "ansichten": [
+   "kino",
+   "lernen"
+  ]
+ },
+ {
   "id": "chemielernen",
   "name": "Chemie lernen",
   "text": "Lies im Chemie-Buch der Lern-App und dreh das Molekül in 3D.",

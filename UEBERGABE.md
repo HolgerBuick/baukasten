@@ -12,7 +12,7 @@
 Konzept als Dokument: https://claude.ai/artifact/ULXLi4MXUYjUVNXwkokMgA (vor den Erkenntnissen unten geschrieben)
 
 ## Was da ist
-Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 22 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
+Die erste benutzbare Fassung: Startseite mit fertigen Paaren (`apps.json`, `ansichten`), „Selbst verbinden“ und der Werkstatt samt Beispielen (`beispiel`), 23 Bausteine (`katalog.json`) auf sechs Grundplatten (`platten.json`), Hülle fürs Handy und für
 breite Bildschirme, hell und dunkel, Laden aus Liste, Adresse und Datei. Jedes Modul läuft auch allein.
 Geprüft mit `node tests/pruefe.mjs` (63 Prüfungen, unter zwei Minuten, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder bringt, siehe `VERTRAG.md`, „Grundplatten“), bei Bedarf in `apps.json`. Eine Prüfung gleicht ab, ob der Katalog zu dem passt, was die Ansichten wirklich zeigen können.
@@ -20,6 +20,9 @@ Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder br
 ## Startseite
 Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen Apps. Darum zeigt die Startseite (`start.js`) nur Apps: fertig verbundene Paare und „Selbst verbinden“ (antippen, sehen was passt, öffnen). Bausteine und Platten stehen zugeklappt in der Werkstatt.
 Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
+
+## Kino
+Der Baustein `kino` ist ChronoGlobe mit `?ansicht=kino`: dieselbe Seite, das Video groß. Kein eigenes Modul zu pflegen; Gestaltung und Programm liegen in ChronoGlobe (`src/app.html`, „Kino“).
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
