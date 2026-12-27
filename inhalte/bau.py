@@ -43,7 +43,7 @@ schreibe('elemente.json', name='Elemente', pakete=[{'id': 'elemente', 'name': 'C
 
 # ---- Moleküle: aus dem Modul Chemie (Kennungen sind dort dieselben). Atome sind Dinge mit einer Form, Bindungen sind Verbindungen
 C = json.load(open(nachbar('chemie', 'daten/molekuele.json')))
-RADIUS = {'H': .32, 'C': .5, 'O': .48, 'N': .49, 'Cl': .62, 'Na': .75, 'S': .6, 'P': .6}
+RADIUS = {'H': .32, 'C': .5, 'O': .48, 'N': .49, 'Cl': .62, 'Na': .75, 'S': .6, 'P': .6, 'Fe': .7}
 dinge = [{'id': 'molekuele/alle', 'name': 'Moleküle', 'text': 'Moleküle und Kristalle aus dem Modul Chemie.', 'eigenschaften': {}}]; verb = []
 for m in C['verbindungen']:
     i, kristall = m['id'], m['gruppe'] == 'kristalle'
