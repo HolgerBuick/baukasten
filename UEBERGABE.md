@@ -23,8 +23,8 @@ Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; f
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
-- Zwei Ansichten teilen sich den Bildschirm. Jede lässt sich groß stellen und zurück.
-- Holger fand „Chemie lernen“ chaotisch (26.12.2026): Jedes Fenster hat darum eine Überschrift (Name und was darin steht) und Knöpfe mit Wörtern („Groß“, „Beide zeigen“). Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
+- Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, oben Umschalter (die eine, die andere, „Beide“). Holger will das in jeder App gleich (27.12.2026), darum macht es allein die Hülle.
+- Holger fand „Chemie lernen“ chaotisch (26.12.2026): Seit es die Umschalter gibt, hat ein festes Paar am Handy keine Fensterüberschriften und keine „Groß“-Knöpfe mehr. Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
 - Eine eingebettete Seite darf bei wenig Höhe nie das Feld ausblenden, in dem gerade getippt wird: Die Tastatur macht das Fenster niedrig, das Feld verschwindet, die Tastatur geht zu (so war es in der Lern-App).
 - Eine App allein beginnt groß, ohne die doppelte Textkarte. Ob die Karte offen ist, merkt sich die Hülle je App.
 - Geht in einer Ansicht ein Fenster auf, das zu niedrig wäre, meldet sie `platz` (`VERTRAG.md`, „Fremde Seiten“) und ist danach wieder klein. So löst die Hülle es für alle Ansichten, nicht jede für sich.

@@ -114,7 +114,7 @@ Sie gelten in beide Richtungen. Die Hülle holt den Inhalt am anderen Ende erst,
 Ein so geholter Inhalt ist leise: Karte und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App. Am Handy steht der Verweis in der Leiste („Mehr dazu“), weil die Karte dort zu ist.
 
 ## Zwei Ansichten zugleich
-Die Bühne hat zwei Plätze. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
+Die Bühne hat zwei Plätze. Dazwischen liegt ein Balken zum Ziehen (die Teilung gilt für alle Apps), am Handy stehen darüber Umschalter: die eine, die andere oder beide. Das macht allein die Hülle, für jedes Paar gleich; kein Modul baut so etwas selbst. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
 `?app=kennung` öffnet eine App aus `apps.json`, `?apps=a,b` verbindet beliebige Bausteine; ihre Inhalte kommen über `mit` von selbst.
 `&mit=inhalt` nimmt nur diesen Inhalt: `?apps=lernen&mit=geschichte`. Die Startseite fragt danach, wenn das Thema sonst offen wäre.

@@ -106,28 +106,46 @@ function starteApp() {
   // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
   const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), was:h('span.was'), wie:h('span.wie'), griffe:h('div.leiste') };
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
+  // Zwei Ansichten: am Handy oben die Umschalter (eine oder beide), dazwischen ein Balken zum Ziehen. In jeder App gleich.
+  const umschalter = h('div.umschalter', { role:'group', ariaLabel:'Eine oder beide zeigen', hidden:true }); buehne.before(umschalter);
+  const teiler = h('div.teiler', { role:'separator', tabIndex:0, title:'Ziehen: größer oder kleiner', ariaLabel:'Größe der beiden Ansichten', hidden:true }); buehne.append(teiler);
   const gemerkt = merkeDir.lies('ansichten:' + app.id), stimmt = !app.ansichten || !!gemerkt?.wunsch?.every(id => !P.k(id) || P.soll(teile).includes(id)), wunsch = [0, 1].map(i => (stimmt && gemerkt?.wunsch || app.ansichten)?.[i] ?? null); let frisch = null, zwei = stimmt && gemerkt?.zwei != null ? gemerkt.zwei : !!app.ansichten?.[1];
-  const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei });
+  const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei, voll });
   const RANG = ['genau', 'gleich', 'betrifft', 'teile', 'oberbegriff', 'vorkommen'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
   const bildknopf = (name, d, onclick, art = '') => h('button' + art, { title:name, ariaLabel:name, onclick }, bildchen(d));
-  const wortknopf = (name, wort, onclick) => h('button.wort.nurHandy', { title:name, ariaLabel:name, onclick }, wort);
-  // Wer am Handy den Platz bekommt. `voll`: von Hand groß gemacht. `bitte`: Die Ansicht hat ein Fenster offen und braucht kurz alles. `tippt`: Die Tastatur ist offen.
+    // Wer am Handy den Platz bekommt. `voll`: von Hand groß gemacht. `bitte`: Die Ansicht hat ein Fenster offen und braucht kurz alles. `tippt`: Die Tastatur ist offen.
   // Am großen Bildschirm ist genug Platz, da macht huelle.css daraus nichts.
-  const allein = () => app.ansichten?.length === 1 && innerWidth < 860; let voll = null, bitte = null, tippt = false, erstGross = allein() && !merkeDir.lies('karte:' + app.id), hoehe = [0, 0];
+  const allein = () => app.ansichten?.length === 1 && innerWidth < 860; let voll = stimmt && (gemerkt?.voll === 0 || gemerkt?.voll === 1) ? gemerkt.voll : null, bitte = null, tippt = false, erstGross = allein() && !merkeDir.lies('karte:' + app.id), hoehe = [0, 0];
   function verteile() {
-    const a = $('app'), eng = [bitte && steht(bitte)?.nr, tippt && plaetze.find(p => p.aktiv && p.aktiv.modul.rahmen === document.activeElement)?.nr].find(Number.isInteger); if (!plaetze[1].aktiv) voll = null;
-    const nr = eng ?? voll; if (nr === null) delete a.dataset.voll; else a.dataset.voll = nr; a.classList.toggle('eng', eng !== undefined); a.classList.toggle('tippt', eng !== undefined && tippt);
+    const a = $('app'), eng = [bitte && steht(bitte)?.nr, tippt && plaetze.find(p => p.aktiv && p.aktiv.modul.rahmen === document.activeElement)?.nr].find(Number.isInteger);
+    const nr = eng ?? (plaetze[1].aktiv ? voll : null); if (nr === null) delete a.dataset.voll; else a.dataset.voll = nr; a.classList.toggle('eng', eng !== undefined); a.classList.toggle('tippt', eng !== undefined && tippt);
   }
   huelle.addEventListener('platz', ev => { const { modul, ganz } = ev.detail; if (ganz) bitte = modul; else if (bitte === modul) bitte = null; else return; verteile(); });
   const schau = () => { if (innerWidth !== hoehe[0]) hoehe = [innerWidth, 0]; hoehe[1] = Math.max(hoehe[1], innerHeight); tippt = document.activeElement?.tagName === 'IFRAME' && innerHeight < hoehe[1] * .75; verteile(); };
   schau(); addEventListener('resize', schau); addEventListener('blur', () => setTimeout(schau));
-  const macheVoll = nr => { voll = nr; maleBuehne(); };
+  const macheVoll = nr => { voll = nr; merkeAnsichten(); maleBuehne(); };
+  // Wie viel der obere (oder linke) Platz bekommt. Gilt für alle Apps gleich.
+  let anteil = Number(merkeDir.lies('teiler')) || .42;
+  const setzeAnteil = x => { anteil = Math.min(.85, Math.max(.15, x)); buehne.style.setProperty('--a', `${anteil}fr`); buehne.style.setProperty('--b', `${1 - anteil}fr`); teiler.ariaValueNow = String(Math.round(anteil * 100)); };
+  setzeAnteil(anteil);
+  const nebeneinander = () => getComputedStyle(teiler).cursor === 'col-resize';
+  teiler.onpointerdown = e => {
+    e.preventDefault(); teiler.setPointerCapture(e.pointerId); buehne.classList.add('zieht');
+    const [a, b] = plaetze.map(p => p.aktiv.modul.rahmen.getBoundingClientRect()), w = nebeneinander(), von = w ? a.left : a.top, weit = (w ? a.width + b.width : a.height + b.height), start = w ? e.clientX : e.clientY, vorher = anteil; let roh = anteil;
+    teiler.onpointermove = ev => { roh = vorher + ((w ? ev.clientX : ev.clientY) - start) / weit; setzeAnteil(roh); };
+    teiler.onpointerup = teiler.onpointercancel = ev => {
+      teiler.onpointermove = teiler.onpointerup = teiler.onpointercancel = null; buehne.classList.remove('zieht');
+      // Bis an den Rand gezogen: Die andere Ansicht hat allen Platz (nur am Handy, dort führen die Umschalter zurück)
+      if (ev.type === 'pointerup' && innerWidth < 860 && (roh < .08 || roh > .92)) { setzeAnteil(vorher); macheVoll(roh < .5 ? 1 : 0); } else merkeDir.schreib('teiler', anteil);
+    };
+  };
+  teiler.onkeydown = e => { const d = { ArrowUp:-.05, ArrowLeft:-.05, ArrowDown:.05, ArrowRight:.05 }[e.key]; if (d) { e.preventDefault(); setzeAnteil(anteil + d); merkeDir.schreib('teiler', anteil); } };
   // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
   // Nur bei besonderen Ansichten (Radio, Weltkugel …): Die allgemeinen können fast immer etwas und würden ständig leuchten.
   const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
-  const sichtbar = m => { const q = steht(m); return !!q && (voll === null || q.nr === voll); };
+  const sichtbar = m => { const q = steht(m); return !!q && (voll === null || innerWidth >= 860 || q.nr === voll); };
   function merkeGesehen() {
     if (hin.ding !== ding?.id) { hin.ding = ding?.id; hin.gesehen.clear(); hin.seit.clear(); }
     for (const p of plaetze) if (p.aktiv && sichtbar(p.aktiv.modul)) hin.gesehen.add(p.aktiv.modul);
@@ -140,21 +158,23 @@ function starteApp() {
     return b;
   }
   function maleBuehne() {
-    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, app = $('app').classList;
-    $('sicht').hidden = leer; app.toggle('ohne', leer); if (leer) app.remove('gross'); else if (erstGross) { erstGross = false; app.add('gross'); } const gross = app.contains('gross');
-    app.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
+    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, kl = $('app').classList, festesPaar = app.ansichten?.length > 1;
+    $('sicht').hidden = leer; kl.toggle('ohne', leer); if (leer) kl.remove('gross'); else if (erstGross) { erstGross = false; kl.add('gross'); } const gross = kl.contains('gross');
+    kl.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
     merkeGesehen();
     for (const p of plaetze) {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
       const rand = h('span.rand', null, ...[!plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', 'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z', () => teile2(true), '.mehrere'),
-          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { app.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, app.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
-        plaetze[1].aktiv && p.aktiv && (voll === p.nr ? wortknopf('Wieder beide zeigen', 'Beide zeigen', () => macheVoll(null)) : wortknopf(p.aktiv.modul.name + ' groß', 'Groß', () => macheVoll(p.nr))),
+          bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { kl.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, kl.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
-      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => { if (voll === 1 - p.nr) macheVoll(p.nr); nimmVonHand(p, t); } }, t.modul.name))), p.was, rand);
-      r.classList.toggle('nur', !!alleDa);
+      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name))), p.was, rand);
+      r.classList.toggle('nur', !!alleDa); r.classList.toggle('fest', !!alleDa && festesPaar);   // ein festes Paar: Die Umschalter sagen schon alles
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
+    const paar = !!plaetze[1].aktiv; umschalter.hidden = teiler.hidden = !paar;
+    const schalter = (wert, name, ...inhalt) => h('button', { ariaPressed:String(voll === wert), ariaLabel:name, onclick:() => macheVoll(wert) }, ...inhalt);
+    umschalter.replaceChildren(...paar ? [...plaetze.map(p => glueht(p.aktiv, schalter(p.nr, 'Nur ' + p.aktiv.modul.name, p.aktiv.modul.name))), schalter(null, 'Beide zeigen', 'Beide')] : []);
     verteile();
   }
   /** Gezogene Ansichten gleich von der Bühne nehmen: Reiter und Plätze zeigen nur, was es noch gibt */

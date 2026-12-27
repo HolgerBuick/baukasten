@@ -21,7 +21,7 @@ const legeAn = (p, titel = 'Mein Bein', data = MEINS) => p.evaluate(([titel, dat
 const offen = p => p.locator('#karte h1');
 const heisst = (p, n) => p.waitForFunction(n => document.querySelector('#karte h1')?.textContent === n, n).catch(async () => assert.fail(`Überschrift ${await offen(p).textContent().catch(() => '–')} statt ${n}`));
 const reiter = (p, n) => p.locator('.reiter').first().getByRole('button', { name:n, exact:true });
-const aktiv = (p, n) => p.locator('.reiter').first().locator('[aria-pressed=true]').getByText(n, { exact:true }).waitFor();
+const aktiv = (p, n) => p.locator('.reiter').first().locator('[aria-pressed=true]').getByText(n, { exact:true }).waitFor({ state:'attached' });
 const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])');
 const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
 const taste = (l, n) => l.getByRole('button', { name:n, exact:true }).first(), platte = (l, n) => l.getByRole('region', { name:'Platte ' + n, exact:true });
@@ -100,7 +100,7 @@ const zweite = p => p.locator('.reiter').nth(1), SEITE = `<b></b><button onclick
   const sag = (method, params) => { if (params) history.replaceState(null, '', '#id=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => { b.textContent = location.hash; document.querySelector('i').textContent = ++n; }; sag('bereit');</script>`;
 pruefe('Lernen: Lern-App und 3D-Modell zugleich, jede Karte führt das Modell, ohne die Lern-App zu stören', async p => {
   const geladen = []; await p.route(/\/(humanmed\/|learning-app\/de\.html)$/, r => { geladen.push(r.request().url()); return r.fulfill({ contentType:'text/html', body:SEITE }); });
-  await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await zweite(p).locator('[aria-pressed=true]').getByText('Lern-App', { exact:true }).waitFor(); assert(await frei(p));
+  await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await zweite(p).locator('[aria-pressed=true]').getByText('Lern-App', { exact:true }).waitFor({ state:'attached' }); assert(await frei(p));
   const oben = sicht(p).frameLocator('iframe'), unten = p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').frameLocator('iframe');
   await oben.getByText('#s=skeletal-system/femur').waitFor(); await unten.getByText('#id=skeletal-system/femur').waitFor(); assert(!await p.locator('#karte').isVisible());
   await unten.getByText('Karte').click(); await heisst(p, 'Hydroxylapatit'); await p.waitForTimeout(900); assert.equal(await unten.locator('i').textContent(), '', 'Lern-App springt nicht');
@@ -121,7 +121,9 @@ pruefe('Chemie: ein Molekül geht in der 3D-Ansicht der Seite Chemie auf, auch e
 
 // ---------- Apps verbinden ----------
 const APPS = /\/(humanmed\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, seiten = p => p.route(APPS, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', r.request().url().includes('humanmed') ? 'skeletal-system/hydroxyapatite' : 'weltgeschichte-1347-1789/armada') }));
-const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([hidden])`).frameLocator('iframe'), titel = (p, n, t) => p.locator('.reiter').nth(n).locator('[aria-pressed=true]').getByText(t, { exact:true }).waitFor();
+const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([hidden])`).frameLocator('iframe'), titel = (p, n, t) => p.locator('.reiter').nth(n).locator('[aria-pressed=true]').getByText(t, { exact:true }).waitFor({ state:'attached' });
+// Umschalter oben (am Handy). Das × steht nur am großen Bildschirm, was danach passiert, gilt aber überall.
+const nur = (p, n) => p.locator('.umschalter').getByRole('button', { name:n === 'Beide' ? 'Beide zeigen' : 'Nur ' + n, exact:true }), zu = (p, n) => p.locator(`button.zu[aria-label="${n} schließen"]`).dispatchEvent('click');
 pruefe('Globus und Lern-App: von der Startseite, führen sich gegenseitig, stehen fest', async p => {
   await seiten(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Geschichte lernen' }).click(); await heisst(p, 'Die Pest'); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Lern-App'); assert(await frei(p));
   const g = innen(p, 0), l = innen(p, 1); await g.getByText('#pest', { exact:true }).waitFor(); await l.getByText('#id=weltgeschichte-1347-1789/pest').waitFor(); assert.equal(await p.locator('.reiter button[aria-pressed]').count(), 2);
@@ -129,7 +131,7 @@ pruefe('Globus und Lern-App: von der Startseite, führen sich gegenseitig, stehe
   assert.deepEqual(await p.locator('#karte dl').evaluate(d => [...d.children].map(x => x.textContent)), ['Jahr', '1588', 'Ort', 'Irgendwo']);
   // Ein Thema ohne Ort: Beide bleiben, wo sie sind
   await p.locator('#pfad').getByRole('button', { name:'Seuchen' }).click(); await heisst(p, 'Seuchen'); await p.waitForTimeout(500); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Lern-App'); await p.getByText(/^Zeigt „Die .*“ daraus\.$/).waitFor();
-  await p.getByRole('button', { name:'ChronoGlobe schließen' }).click(); await aktiv(p, 'Lern-App'); assert(await p.locator('#karte').isVisible()); await p.reload(); await aktiv(p, 'Lern-App'); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await titel(p, 1, 'ChronoGlobe'); });
+  await zu(p, 'ChronoGlobe'); await aktiv(p, 'Lern-App'); assert(await p.locator('#karte').isVisible()); await p.reload(); await aktiv(p, 'Lern-App'); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await titel(p, 1, 'ChronoGlobe'); });
 pruefe('Selbst verbinden: was passt, warum etwas nicht passt, öffnen', async p => {
   await seiten(p); await p.goto(EIGEN); const s = p.locator('#verbinden'), t = n => s.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }); await t('HumanMed').click(); await t('Lern-App').and(p.locator('[data-lage=passt]')).waitFor(); assert.match(await t('Lern-App').getAttribute('aria-label'), /passt dazu/); await t('ChronoGlobe').click();
   await s.getByText('HumanMed und ChronoGlobe haben kein gemeinsames Thema. „Lern-App“ passt zu beiden und verbindet sie.').waitFor(); assert.equal(await t('ChronoGlobe').getAttribute('aria-pressed'), 'true'); assert.equal(await t('HumanMed').getAttribute('aria-pressed'), 'false'); await t('ChronoGlobe').click(); await t('HumanMed').click();
@@ -157,10 +159,10 @@ pruefe('Radio: folgt den Ereignissen, Drehen führt die andere App', async p => 
 pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat', async p => {
   await seiten(p); await p.route(/\/radiotimemachine\//, r => r.fulfill({ contentType:'text/html', body:'<b></b>' }));
   await p.goto(EIGEN + '?app=radioglobus'); await heisst(p, 'Mondlandung'); await titel(p, 1, 'ChronoGlobe');
-  const reiter = p.locator('.reiter').getByRole('button', { name:'Radio', exact:true }), hat = () => reiter.getAttribute('data-hat');
-  assert.equal(await hat(), null, 'beide zu sehen: kein Hinweis'); await p.getByRole('button', { name:'ChronoGlobe groß' }).click(); assert.equal(await hat(), null, 'schon gesehen');
-  await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/salzmarsch'); await heisst(p, 'Salzmarsch'); await p.locator('.reiter button[data-hat]').filter({ hasText:'Radio' }).waitFor();
-  await reiter.click(); assert.equal(await hat(), null, 'angesehen: Hinweis weg'); await p.getByRole('button', { name:'ChronoGlobe schließen' }).waitFor(); });
+  const reiter = nur(p, 'Radio'), hat = () => reiter.getAttribute('data-hat');
+  assert.equal(await hat(), null, 'beide zu sehen: kein Hinweis'); await nur(p, 'ChronoGlobe').click(); assert.equal(await hat(), null, 'schon gesehen');
+  await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/salzmarsch'); await heisst(p, 'Salzmarsch'); await p.locator('.umschalter button[data-hat]').filter({ hasText:'Radio' }).waitFor();
+  await reiter.click(); assert.equal(await hat(), null, 'angesehen: Hinweis weg'); });
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.textContent))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; Werkstatt darunter', async p => {
@@ -238,7 +240,7 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
 pruefe('Chemie lernen: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Chemie lernen' }).click(); await heisst(p, 'Traubenzucker');
   await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
   // Jedes Fenster sagt, was darin steht, Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern
-  for (const [i, n] of ['Traubenzucker', 'Glukose'].entries()) await p.locator('.reiter').nth(i).locator('.was').getByText(n, { exact:true }).waitFor();
+  for (const [i, n] of ['Traubenzucker', 'Glukose'].entries()) await p.locator('.reiter').nth(i).locator('.was').getByText(n, { exact:true }).waitFor({ state:'attached' });
   assert.equal(await p.locator('#leiste').getByRole('button', { name:'Glukose' }).count(), 0);
   await p.evaluate(() => location.hash = '#biochemistry/water'); await heisst(p, 'Wasser'); await p.evaluate(() => location.hash = '#alles'); await heisst(p, 'Chemie lernen'); for (const i of [0, 1]) await p.locator('#buehne iframe[data-platz="' + i + '"]:not([hidden])').waitFor(); });
 // ---------- Eigenes abgleichen ----------
@@ -251,7 +253,7 @@ pruefe('Eigenes aus der Lern-App: Baukasten findet Gleiches über lateinische Na
   await p.evaluate(() => location.hash = location.hash.replace(/[^/]+$/, 'k1')); await heisst(p, 'Femur (Knochen)');
   const adressen = () => p.frames().map(f => f.url()); for (let i = 0; i < 40 && !(adressen().some(u => u.endsWith('#s=skeletal-system/femur')) && adressen().some(u => /de\.html#id=eigen-mein-bein-\w+\/k1$/.test(u))); i++) await p.waitForTimeout(200);
   assert(adressen().some(u => u.endsWith('#s=skeletal-system/femur')) && adressen().some(u => /de\.html#id=eigen-mein-bein-\w+\/k1$/.test(u)), adressen().join(' '));
-  await p.reload(); await p.getByRole('button', { name:'Lern-App schließen' }).click(); await karte.getByText('Dasselbe woanders').waitFor(); await p.waitForTimeout(1500); assert.equal(await karte.getByRole('button', { name:'Vergleichen' }).count(), 0);
+  await p.reload(); await zu(p, 'Lern-App'); await karte.getByText('Dasselbe woanders').waitFor(); await p.waitForTimeout(1500); assert.equal(await karte.getByRole('button', { name:'Vergleichen' }).count(), 0);
   await p.locator('#pfad button').first().click(); await karte.getByRole('heading', { name:'Von dir', exact:true }).waitFor(); assert.equal(await karte.getByRole('button', { name:'Mitgeliefert' }).count() + await karte.getByRole('button', { name:/backup/ }).count(), 0);
   await karte.getByRole('button', { name:'Mein Bein' }).click(); await heisst(p, 'Mein Bein'); await karte.getByRole('button', { name:'↔ Femur (Knochen)' }).click(); await heisst(p, 'Femur (Knochen)');
   // die andere Seite weiß es auch, und auf der Platte lässt es sich ändern
@@ -262,12 +264,19 @@ pruefe('Platz am Handy: eine Ansicht groß, Fenster offen, Tastatur offen, wiede
   const seite = SEITE.replace('<i>', `<button onclick="sag2(true)">Auf</button><button onclick="sag2(false)">Zu</button><input><i>`).replace('sag(\'bereit\')', "var sag2 = ganz => parent.postMessage({ jsonrpc:'2.0', method:'platz', params:{ ganz } }, '*'); sag('bereit')");
   await p.route(/\/(humanmed\/|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:seite })); await p.goto(EIGEN + '?app=medizin#skeletal-system/femur');
   const f = n => p.locator(`#buehne iframe[data-platz="${n}"]:not([hidden])`), hoch = async n => (await f(n).boundingBox()).height, unten = p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').frameLocator('iframe'); await unten.getByText('#id=skeletal-system/femur').waitFor();
-  const halb = await hoch(1); await p.getByRole('button', { name:'Lern-App groß' }).click(); assert(await hoch(1) > 580); assert.equal(await f(0).isVisible(), false); assert(await hoch(0) > 300, 'die andere behält eine Größe'); assert(await frei(p));
-  await zweite(p).locator('button').first().click(); await p.locator('.reiter').first().getByRole('button', { name:'HumanMed', exact:true }).click(); assert(await f(0).isVisible() && !await f(1).isVisible(), 'der Reiter holt die andere nach vorn');
-  await p.getByRole('button', { name:'Wieder beide zeigen' }).click(); assert.equal(await hoch(1), halb); await unten.getByText('Auf').click(); await p.waitForFunction(() => document.querySelector('#app.eng')); assert(await hoch(1) > 650); assert(!await p.locator('#pfad').isVisible());
+  const halb = await hoch(1); await nur(p, 'Lern-App').click(); assert(await hoch(1) > 580); assert.equal(await f(0).isVisible(), false); assert(await hoch(0) > 300, 'die andere behält eine Größe'); assert(await frei(p));
+  await nur(p, 'HumanMed').click(); assert(await f(0).isVisible() && !await f(1).isVisible(), 'der Umschalter holt die andere nach vorn');
+  await nur(p, 'Beide').click(); assert.equal(await hoch(1), halb); await unten.getByText('Auf').click(); await p.waitForFunction(() => document.querySelector('#app.eng')); assert(await hoch(1) > 650); assert(!await p.locator('#pfad').isVisible());
   await unten.getByText('Zu').click(); await p.waitForFunction(() => !document.querySelector('#app.eng')); assert.equal(await hoch(1), halb);
   await unten.locator('input').click(); await p.setViewportSize({ width:390, height:470 }); await p.waitForFunction(() => document.querySelector('#app.tippt')); assert(await hoch(1) > 440); await p.setViewportSize({ width:390, height:800 }); await p.waitForFunction(() => !document.querySelector('#app.eng')); assert.equal(await hoch(1), halb);
-  await p.setViewportSize({ width:800, height:360 }); await p.getByRole('button', { name:'HumanMed groß' }).click(); assert(await hoch(0) > 180); assert((await f(0).boundingBox()).width > 790); await p.setViewportSize({ width:1200, height:800 }); assert(await f(0).isVisible() && await f(1).isVisible(), 'am großen Bildschirm immer beide'); });
+  await p.setViewportSize({ width:800, height:360 }); await nur(p, 'HumanMed').click(); assert(await hoch(0) > 180); assert((await f(0).boundingBox()).width > 790); await p.setViewportSize({ width:1200, height:800 }); assert(await f(0).isVisible() && await f(1).isVisible(), 'am großen Bildschirm immer beide'); });
+pruefe('Balken zwischen zwei Ansichten: ziehen, bis zum Rand heißt eine allein, wird gemerkt', async p => {
+  await seiten(p); await p.goto(EIGEN + '?app=medizin#skeletal-system/femur'); const t = p.locator('.teiler'), f = n => p.locator(`#buehne iframe[data-platz="${n}"]`), hoch = async n => (await f(n).boundingBox()).height; await titel(p, 1, 'Lern-App');
+  const ziehe = async y => { const b = await t.boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2, y, { steps:8 }); await p.mouse.up(); };
+  const vorher = await hoch(0); await ziehe((await t.boundingBox()).y + 120); const gross = await hoch(0); assert(gross > vorher + 90 && await hoch(1) > 80, `${vorher} → ${gross}`);
+  await p.reload(); await titel(p, 1, 'Lern-App'); await t.waitFor(); assert(Math.abs(await hoch(0) - gross) < 4, 'die Größe bleibt');
+  await ziehe(795); assert(!await t.isVisible() && !await f(1).isVisible()); assert.equal(await nur(p, 'HumanMed').getAttribute('aria-pressed'), 'true');
+  await p.reload(); await titel(p, 1, 'Lern-App'); assert(!await f(1).isVisible(), 'eine allein bleibt'); await nur(p, 'Beide').click(); assert(Math.abs(await hoch(0) - gross) < 4); });
 pruefe('Übersicht antippen, bevor alles geladen ist: Sie bleibt und füllt sich', async p => {
   await p.route(/quellen\/lernapp\.html/, async r => { await new Promise(ja => setTimeout(ja, 1200)); return r.continue(); }); await p.goto(EIGEN + '?app=medizin'); await p.locator('#pfad button').first().click(); await heisst(p, 'Körper lernen');
   await p.locator('#karte button').getByText('Skelett', { exact:true }).waitFor({ state:'attached' }); await p.waitForTimeout(1200); await heisst(p, 'Körper lernen'); assert(p.url().endsWith('#alles')); });
@@ -279,7 +288,7 @@ pruefe('Von Hand verbinden: antippen oder suchen, bestätigen, wieder lösen', a
   for (let i = 0; i < 40 && !p.frames().some(f => f.url().endsWith('#s=skeletal-system/femur')); i++) await p.waitForTimeout(200); assert(p.frames().some(f => f.url().endsWith('#s=skeletal-system/femur')), 'die andere Ansicht zeigt das Gleiche');
   // steht auch in der Vergleichsliste, obwohl die Namen nicht passen, und lässt sich auf der Karte lösen
   const l = await lager(p); await l.getByRole('button', { name:/^Werkstatt/ }).click(); await l.getByRole('button', { name:'Mehr zu Von dir' }).click(); await l.getByRole('button', { name:'Mit anderen Inhalten vergleichen' }).click(); assert.equal(await p.locator('#abgleich').getByLabel(/^Gipsverband/).isChecked(), true); await p.locator('#abgleich').getByRole('button', { name:'Schließen' }).click();
-  await p.getByRole('button', { name:'Lern-App schließen' }).click(); await karte.getByRole('button', { name:'Verbindung lösen' }).click(); await karte.getByText('Dasselbe woanders').waitFor({ state:'detached' }); await karte.getByRole('button', { name:'Selbst verbinden' }).click(); await leiste.getByRole('button', { name:'Abbrechen' }).click(); await leiste.waitFor({ state:'hidden' });
+  await zu(p, 'Lern-App'); await karte.getByRole('button', { name:'Verbindung lösen' }).click(); await karte.getByText('Dasselbe woanders').waitFor({ state:'detached' }); await karte.getByRole('button', { name:'Selbst verbinden' }).click(); await leiste.getByRole('button', { name:'Abbrechen' }).click(); await leiste.waitFor({ state:'hidden' });
   await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await leiste.getByRole('button', { name:'Für dieses Thema nicht mehr fragen' }).click(); await geh('k3'); await heisst(p, 'Salbe'); await p.waitForTimeout(300); assert.equal(await leiste.isVisible(), false); });
 pruefe('Eigene Inhalte, noch keine da: sagt es, führt zum Anlegen und zeigt sie dann von selbst', async p => {
   await p.goto(EIGEN); for (const n of [/HumanMed/, /^Lern-App/]) await p.locator('.app').filter({ hasText:n }).first().click(); await p.getByRole('button', { name:'Eigene Inhalte' }).click(); await p.locator('#leiste').getByText('Du hast noch keine eigenen Inhalte').waitFor();
