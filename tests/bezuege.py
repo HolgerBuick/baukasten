@@ -71,13 +71,19 @@ pruefe('inhalte/chemie.json und molekuele.json auf dem Stand von Chemie', (chemi
 momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
 pruefe('Radio-Momente im ChronoGlobe', [n['radio'] for p in je[GESCH] for n in knoten[p] if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in chronoglobe das Feld radio anpassen, dann lernen/bauen.py und build.py')
 
+programm = hol('fernseher', 'programm.json')['sendungen']
+pruefe('Fernseher → Inhalte', [s['id'] for s in programm], da, 'in fernseher: python3 tools/baue_programm.py')
+liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/fernseher.json'))['nur'].items() for k in ks}
+pruefe('inhalte/fernseher.json auf dem Stand des Fernsehers', {s['id'] for s in programm} ^ liste, set(), BAU)
+
 # Jede eigene App hat denselben Knopf in den Baukasten (VERTRAG.md, „Gemeinsame Bedienung“)
 FORM = 'display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;text-decoration:none'
 ohne_leer = lambda s: re.sub(r'\s', '', s)
 schlecht = []
 for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'chemie', 'index.html', 'stil.css'),
         ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
-        ('radio', 'radiotimemachine', 'index.html', 'style.css')]:
+        ('radio', 'radiotimemachine', 'index.html', 'style.css'),
+        ('fernseher', 'fernseher', 'index.html', 'style.css')]:
     knopf = re.search(r'<a class="bk-knopf"[^>]*>🧱</a>', lies(projekt, seite))
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')

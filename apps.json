@@ -116,13 +116,14 @@
   ]
  },
  {
-  "id": "kinolernen",
+  "id": "fernsehlernen",
   "name": "Sehen und lesen",
   "text": "Schau den Film zum Ereignis und lies in der Lern-App, was geschah.",
   "farbe": "#7a4a12",
   "module": [
-   "kino",
-   "lernen"
+   "fernseher",
+   "lernen",
+   "geschichte"
   ],
   "beispiele": [
    {
@@ -140,7 +141,33 @@
   ],
   "start": "weltgeschichte-1900-1991/mauerfall",
   "ansichten": [
-   "kino",
+   "fernseher",
+   "lernen"
+  ]
+ },
+ {
+  "id": "fernsehkoerper",
+  "name": "Körper ansehen",
+  "text": "Lies in der Lern-App und sieh Videos zum Körper.",
+  "farbe": "#c8322b",
+  "module": [
+   "fernseher",
+   "lernen",
+   "lernapp"
+  ],
+  "beispiele": [
+   {
+    "id": "cardiovascular-system/heart",
+    "name": "Herz"
+   },
+   {
+    "id": "nervous-system/brain",
+    "name": "Gehirn"
+   }
+  ],
+  "start": "cardiovascular-system/heart",
+  "ansichten": [
+   "fernseher",
    "lernen"
   ]
  },

@@ -156,26 +156,28 @@
   ]
  },
  {
-  "id": "kino",
-  "name": "Kino",
-  "text": "Zeigt das Video zum Ereignis groß, mit allen Infos und einem Programm zum Weiterschauen.",
+  "id": "fernseher",
+  "name": "Fernseher",
+  "text": "Zeigt Videos zu dem, was gerade gewählt ist, mit Infos und einem Programm zum Weiterschauen.",
   "art": "ansicht",
   "app": true,
-  "bild": "bilder/app-kino.png",
+  "bild": "bilder/app-fernseher.png",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
-   "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de&ansicht=kino#{globus}",
-   "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de&ansicht=kino#",
-   "quelle": "ChronoGlobe Kino"
+   "muster": "https://holgerbuick.github.io/fernseher/#{paket}/{kennung}?name={name}",
+   "ohne": "https://holgerbuick.github.io/fernseher/",
+   "nur": "inhalte/fernseher.json",
+   "quelle": "Fernseher"
   },
   "netz": true,
-  "kurz": "Videos groß",
-  "fehlt": "Ereignissen mit Video",
+  "kurz": "Videos",
+  "fehlt": "Inhalten mit Videos",
   "braucht": [
-   "globus"
+   "video"
   ],
   "mit": [
-   "geschichte"
+   "geschichte",
+   "lernapp"
   ]
  },
  {
@@ -270,6 +272,7 @@
   },
   "platte": "koerper",
   "bringt": [
+   "video",
    "koerperteile",
    "teile"
   ],
@@ -302,6 +305,7 @@
   "offline": 3,
   "platte": "koerper",
   "bringt": [
+   "video",
    "koerperteile",
    "lernapp",
    "teile",
@@ -362,6 +366,7 @@
   "offline": 1,
   "platte": "geschichte",
   "bringt": [
+   "video",
    "globus",
    "radio",
    "lernapp",

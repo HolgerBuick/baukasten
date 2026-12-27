@@ -21,8 +21,9 @@ Neuer Baustein: Datei anlegen, Eintrag in `katalog.json` (was er braucht oder br
 Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen Apps. Darum zeigt die Startseite (`start.js`) nur Apps: fertig verbundene Paare und „Selbst verbinden“ (antippen, sehen was passt, öffnen). Bausteine und Platten stehen zugeklappt in der Werkstatt.
 Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
 
-## Kino
-Der Baustein `kino` ist ChronoGlobe mit `?ansicht=kino`: dieselbe Seite, das Video groß. Kein eigenes Modul zu pflegen; Gestaltung und Programm liegen in ChronoGlobe (`src/app.html`, „Kino“).
+## Fernseher
+Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Die Kino-Ansicht in ChronoGlobe selbst bleibt.
+Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/bau.py`): Geschichte und Körper. Die Inhalte sagen dafür `bringt: video`. Ohne eigenes Video sucht er bei Wikimedia Commons und im Internet Archive. Sein Programm (`programm.json`) wird dort aus ChronoGlobe und Lern-App gebaut; `tests/bezuege.py` prüft die Kennungen.
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.

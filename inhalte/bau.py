@@ -79,6 +79,12 @@ nur = {}
 for k in sorted(json.load(open(H))): nur.setdefault(k.split('/')[0], []).append(k.split('/')[1])
 schreibe('humanmed.json', nur=nur)
 
+# ---- Was der Fernseher zeigen kann: alles in seinem Programm (aus dem Repository fernseher daneben)
+sendungen = {}
+for s in json.load(open(nachbar('fernseher', 'programm.json')))['sendungen']:
+    sendungen.setdefault(s['id'].split('/')[0], []).append(s['id'].split('/', 1)[1])
+schreibe('fernseher.json', nur={p: sorted(k) for p, k in sorted(sendungen.items())})
+
 # ---- Namen der Körperteile, damit HumanMed auch ohne die Lern-App etwas zu sagen hat
 # Dieselben Kennungen wie in den Inhalten der Lern-App, deshalb passt beides ohne Übersetzung zusammen.
 paketname = {d['id'] if 'id' in d else d['file'].split('/')[-1][:-5]: d['de']['label'] for d in json.load(open(L + 'index.json'))['datasets'] if 'de' in d}
