@@ -63,7 +63,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
     folgt = false;
     // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
-    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (l.umgebung.einstellungen.eigen ? ' allow-modals' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“)
     rahmen?.remove(); l.melde('platz', { ganz:false }); fuss.before(rahmen = r);
   },
 }, { einstellungen:{ muster:'https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}', quelle:'OpenStreetMap' },

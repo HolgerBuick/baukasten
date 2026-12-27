@@ -25,6 +25,9 @@ Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; f
 Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Die Kino-Ansicht in ChronoGlobe selbst bleibt.
 Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/bau.py`): Geschichte und Körper. Die Inhalte sagen dafür `bringt: video`. Ohne eigenes Video sucht er bei Wikimedia Commons und im Internet Archive. Sein Programm (`programm.json`) wird dort aus ChronoGlobe und Lern-App gebaut; `tests/bezuege.py` prüft die Kennungen.
 
+## Cube Swap (27.12.2026)
+Holgers 3D-Würfelpuzzle (`HolgerBuick/cube-swap`), eigene App und fertiges Paar „Körper puzzeln“ mit der Lern-App. Puzzeln lässt sich nur, was ein Bild hat: `baukasten.json` dort, Abschrift `inhalte/cubeswap.json` (`bau.py`); die Inhalte sagen dafür `bringt: puzzle`. Gelöst meldet es `gewaehlt`; ein laufendes Spiel wird durch Lesen nicht verworfen. Am Handy meldet es beim ersten Zug `platz` und hat den Knopf „📖 Text zeigen“ zurück. Ohne Netz speichert es selbst, sobald man es einmal offen hatte; im Baukasten gibt es dafür keinen Schalter.
+
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 - Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, oben Umschalter: jede offene App, dazu „Beide“ bzw. ab drei Apps „Zwei“ (die beiden zuletzt angesehenen). Immer auch mit drei bis fünf Apps prüfen, nicht nur mit dem Paar (Holger, 27.12.2026). Holger will das in jeder App gleich (27.12.2026), darum macht es allein die Hülle.

@@ -76,6 +76,11 @@ pruefe('Fernseher → Inhalte', [s['id'] for s in programm], da, 'in fernseher: 
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/fernseher.json'))['nur'].items() for k in ks}
 pruefe('inhalte/fernseher.json auf dem Stand des Fernsehers', {s['id'] for s in programm} ^ liste, set(), BAU)
 
+puzzle = set(hol('cube-swap', 'baukasten.json'))
+pruefe('Cube Swap → Inhalte', puzzle, da, 'Kennung in cube-swap/baukasten.json anpassen')
+liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/cubeswap.json'))['nur'].items() for k in ks}
+pruefe('inhalte/cubeswap.json auf dem Stand von Cube Swap', puzzle ^ liste, set(), BAU)
+
 # Jede eigene App hat denselben Knopf in den Baukasten (VERTRAG.md, „Gemeinsame Bedienung“)
 FORM = 'display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;text-decoration:none'
 ohne_leer = lambda s: re.sub(r'\s', '', s)
@@ -83,12 +88,13 @@ schlecht = []
 for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'chemie', 'index.html', 'stil.css'),
         ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
         ('radio', 'radiotimemachine', 'index.html', 'style.css'),
-        ('fernseher', 'fernseher', 'index.html', 'style.css')]:
+        ('fernseher', 'fernseher', 'index.html', 'style.css'),
+        ('cubeswap', 'cube-swap', 'index.html', 'style.css')]:
     knopf = re.search(r'<a class="bk-knopf"[^>]*>🧱</a>', lies(projekt, seite))
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
 pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
-ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html')]
+ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
@@ -97,7 +103,7 @@ AUSSEHEN = eigen('aussehen.js').strip()
 anders = []
 for p, ablage, seite, stil in [('humanmed', 'aussehen.js', 'src/seite.html', 'src/seite.html'), ('chemie', 'aussehen.js', 'index.html', 'stil.css'),
         ('chronoglobe', 'aussehen.js', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'aussehen.js', 'index.html', 'style.css'),
-        ('fernseher', 'aussehen.js', 'index.html', 'style.css'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html', 'learning-app/index.html')]:
+        ('fernseher', 'aussehen.js', 'index.html', 'style.css'), ('cube-swap', 'aussehen.js', 'index.html', 'style.css'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html', 'learning-app/index.html')]:
     if AUSSEHEN not in lies(p, ablage): anders.append(f'{p}: aussehen.js fehlt oder ist eine andere')
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
     if not re.search(r'data-aussehen="|data-m="theme"', lies(p, seite)): anders.append(f'{p}: kein Schalter')

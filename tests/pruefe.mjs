@@ -33,7 +33,7 @@ const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
 // ---------- Fünf Fachgebiete ----------
 pruefe('Startseite zeigt die Apps, Tippen öffnet eine', async p => { await p.goto(EIGEN); await p.locator('.paar').first().waitFor(); assert(await frei(p));
   assert.deepEqual(await p.locator('.stein').evaluateAll(l => l.map(s => [s.querySelector('h2').textContent, !!s.querySelector('.marke'), !!s.closest('#beispiele')].join())), ['Frei bauen,false,false', 'Chemie,true,true', 'Motor,true,true', 'Ablauf,true,true', 'Alles zusammen,true,true']);
-  assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper lernen: HumanMed + Lern-App', 'Geschichte lernen: Lern-App + ChronoGlobe', 'Geschichte hören: ChronoGlobe + Radio', 'Hören und lesen: Lern-App + Radio', 'Sehen und lesen: Lern-App + Fernseher', 'Körper ansehen: Lern-App + Fernseher', 'Chemie lernen: Lern-App + Chemie 3D']); await p.getByText('Werkstatt und Beispiele').click();
+  assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper lernen: HumanMed + Lern-App', 'Geschichte lernen: Lern-App + ChronoGlobe', 'Geschichte hören: ChronoGlobe + Radio', 'Hören und lesen: Lern-App + Radio', 'Sehen und lesen: Lern-App + Fernseher', 'Körper ansehen: Lern-App + Fernseher', 'Chemie lernen: Lern-App + Chemie 3D', 'Körper puzzeln: Lern-App + Cube Swap']); await p.getByText('Werkstatt und Beispiele').click();
   await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); });
 pruefe('Chemie: Element antippen, Molekül sehen, zurück', async p => {
   await p.goto(EIGEN + '?app=chemie'); await aktiv(p, 'Übersicht'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
@@ -170,16 +170,16 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.textContent))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; Werkstatt darunter', async p => {
-  await seiten(p); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 1, 'ChronoGlobe'); let l = await lager(p); assert.equal(await l.locator('.platte').count(), 0); assert.equal(await lagen(l), 'fremd passt an an passt fremd'); assert(await frei(p));
+  await seiten(p); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 1, 'ChronoGlobe'); let l = await lager(p); assert.equal(await l.locator('.platte').count(), 0); assert.equal(await lagen(l), 'fremd passt an an passt fremd fremd'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
-  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="1"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt an passt passt fremd'); await taste(l, 'Schließen').click();
+  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="1"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt an passt passt fremd fremd'); await taste(l, 'Schließen').click();
   await p.locator('.reiter').getByRole('button', { name:'Radio', exact:true }).waitFor({ state:'detached', timeout:500 }); await titel(p, 0, 'ChronoGlobe'); assert.equal(await p.locator('#buehne iframe').count(), 1); assert.equal(await p.evaluate(() => document.querySelector('#buehne iframe').gleich), 1); await heisst(p, 'Mondlandung');
   // Neu laden und die fertige App bleiben, was sie sind
   await p.reload(); await titel(p, 0, 'ChronoGlobe'); assert.equal((await steht(p)).reiter, 'ChronoGlobe'); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 0, 'Radio'); await titel(p, 1, 'ChronoGlobe');
   // Nichts geändert: nichts passiert. Werkstatt und zurück.
-  l = await lager(p); await taste(l, 'Fertig').click(); await titel(p, 1, 'ChronoGlobe'); l = await lager(p); await l.locator('#werk').click(); await platte(l, 'Geschichte').getByText('Weltgeschichte', { exact:true }).waitFor(); await l.locator('#zurAuswahl').click(); assert.equal(await lagen(l), 'fremd passt an an passt fremd');
+  l = await lager(p); await taste(l, 'Fertig').click(); await titel(p, 1, 'ChronoGlobe'); l = await lager(p); await l.locator('#werk').click(); await platte(l, 'Geschichte').getByText('Weltgeschichte', { exact:true }).waitFor(); await l.locator('#zurAuswahl').click(); assert.equal(await lagen(l), 'fremd passt an an passt fremd fremd');
   // Alles abgewählt führt zur Startseite
-  await kachel(p, l, 'Radio').click(); await kachel(p, l, 'ChronoGlobe').click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#verbinden').waitFor();
+  await kachel(p, l, 'Radio').click(); await kachel(p, l, 'ChronoGlobe').click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#verbinden').waitFor();
   // Eine kaputte alte Auswahl heilt sich
   await p.evaluate(() => { localStorage['baukasten:app:radioglobus'] = '["globus","geschichte"]'; }); await p.goto(EIGEN + '?app=radioglobus'); await titel(p, 0, 'Radio'); await titel(p, 1, 'ChronoGlobe');
 });
@@ -244,11 +244,13 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
     const { Huelle } = await import('/kern.js'), k = await (await fetch('/katalog.json')).json(), aus = [];
     for (const c of k.filter(k => k.bringt?.length)) { const h = new Huelle(); await Promise.all([c, ...k.filter(k => k.braucht)].map(async x => { (await h.stecke({ adresse:x.adresse, name:x.name, einstellungen:x.einstellungen })).k = x; }));
       for (let n = 0; !h.pakete().length && n < 100; n++) await new Promise(j => setTimeout(j, 50)); const dinge = h.pakete().map(p => p.wurzel).filter(Boolean).slice(0, 12); for (let i = 0; i < dinge.length && dinge.length < 200; i++) dinge.push(...(await h.teile({ ids:[dinge[i]], anzahl:25 })).dinge.map(d => d.id));
+      // Ansichten mit einer Liste (`nur`) können wenige Dinge: Die kommen in die Stichprobe, sonst trifft sie sie nicht sicher
+      for (const x of k.filter(x => x.braucht && x.einstellungen?.nur)) { const { nur } = await (await fetch('/' + x.einstellungen.nur)).json(); dinge.push(...Object.entries(nur).flatMap(([pk, ks]) => ks.slice(0, 5).map(i => pk + '/' + i))); }
       const alle = await h.dinge(dinge); if (alle.length < 3) aus.push(c.id + " nur " + alle.length); for (const m of h.module.filter(m => m.k.braucht)) { const kann = (await Promise.all(alle.map(d => m.leitung.frage('kennt', { dinge:[d] }).then(a => a.ids?.length > 0)))).includes(true),
         soll = m.k.braucht.every(b => c.bringt.includes(b)); if (kann !== soll) aus.push(`${c.id} × ${m.k.id}: Katalog ${soll}, wirklich ${kann}`); }
       for (const m of [...h.module]) h.ziehe(m); }
     return aus; });
-  assert.deepEqual(r.filter(x => !/^lernapp × (fluss)/.test(x)), []); });
+  assert.deepEqual(r.filter(x => !/^lernapp × (fluss|cubeswap)/.test(x)), []); });      // die Probe-Lern-App der Tests hat weder Abläufe noch Puzzlebilder
 pruefe('Chemie lernen: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Chemie lernen' }).click(); await heisst(p, 'Traubenzucker');
   await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
   // Jedes Fenster sagt, was darin steht, Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern

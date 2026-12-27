@@ -213,6 +213,31 @@
   "bild": "bilder/app-chemie.png"
  },
  {
+  "id": "cubeswap",
+  "name": "Cube Swap",
+  "text": "Das 3D-Würfelpuzzle: Setz zusammen, worüber du gerade liest.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-cubeswap.png",
+  "selbst": true,
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/cube-swap/#{paket}/{kennung}",
+   "eigen": true,
+   "ohne": "https://holgerbuick.github.io/cube-swap/",
+   "nur": "inhalte/cubeswap.json",
+   "quelle": "Cube Swap"
+  },
+  "kurz": "3D-Puzzle",
+  "fehlt": "Körperteilen mit Puzzlebild",
+  "braucht": [
+   "puzzle"
+  ],
+  "mit": [
+   "lernapp"
+  ]
+ },
+ {
   "id": "karte",
   "name": "Landkarte",
   "text": "Zeigt Orte auf OpenStreetMap. Braucht Internet.",
@@ -282,7 +307,8 @@
   "bringt": [
    "video",
    "koerperteile",
-   "teile"
+   "teile",
+   "puzzle"
   ],
   "ersatz": true,
   "pakete": [
@@ -317,7 +343,8 @@
    "koerperteile",
    "lernapp",
    "teile",
-   "verbindungen"
+   "verbindungen",
+   "puzzle"
   ],
   "anfang": "cardiovascular-system/heart",
   "pakete": [

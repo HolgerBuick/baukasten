@@ -201,6 +201,35 @@
   ]
  },
  {
+  "id": "koerperpuzzle",
+  "name": "Körper puzzeln",
+  "text": "Lies in der Lern-App und setz daneben Herz, Gehirn oder Schädel zusammen.",
+  "farbe": "#7a3fb0",
+  "module": [
+   "cubeswap",
+   "lernen"
+  ],
+  "beispiele": [
+   {
+    "id": "cardiovascular-system/heart",
+    "name": "Herz"
+   },
+   {
+    "id": "nervous-system/brain",
+    "name": "Gehirn"
+   },
+   {
+    "id": "skeletal-system/skull",
+    "name": "Schädel"
+   }
+  ],
+  "start": "cardiovascular-system/heart",
+  "ansichten": [
+   "cubeswap",
+   "lernen"
+  ]
+ },
+ {
   "id": "eigen",
   "name": "Frei bauen",
   "text": "Leer anfangen und jeden Baustein einzeln einstecken.",
