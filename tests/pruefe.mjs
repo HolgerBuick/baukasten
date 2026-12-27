@@ -209,6 +209,12 @@ pruefe('Dunkel wie alle Apps, auch auf einem hellen Gerät', async p => { await 
 pruefe('Weitermachen: die Startseite führt dorthin zurück, wo man war', async p => { await p.goto(EIGEN + '?app=ablauf#bestellung/ablauf'); await heisst(p, 'Ablauf einer Bestellung'); await p.goto(EIGEN); const w = p.locator('#weiter a'); await w.getByText('Ablauf einer Bestellung').waitFor().catch(() => {}); assert.equal(await p.locator('#weiter').count(), 0);
   await p.goto(EIGEN + '?app=chemielernen#molekuele/wasser'); await heisst(p, 'Wasser'); await p.goto(EIGEN); await w.click(); await heisst(p, 'Wasser'); });
 
+pruefe('Hell oder dunkel: einmal gewählt, gilt es überall, auch in offenen Fenstern', async p => {
+  await p.goto(EIGEN); await p.locator('#ton').getByRole('button', { name:'Hell' }).click(); assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
+  await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); assert.equal(await sicht(p).locator('html').getAttribute('data-theme'), 'light');
+  const zweites = await p.context().newPage(); await zweites.goto(EIGEN); await zweites.locator('#ton').getByRole('button', { name:'Dunkel' }).click(); await zweites.close();
+  await sicht(p).locator('html[data-theme=dark]').waitFor(); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); });
+
 // ---------- Bausteine laden ----------
 pruefe('Wegnehmen und Einlegen, wird gemerkt und lässt sich zurücksetzen', async p => {
   await p.goto(EIGEN + '?app=chemie'); await heisst(p, 'Periodensystem'); let l = await lager(p); await taste(l, 'Elemente').click(); await taste(l, 'Elemente entfernen').click(); await taste(l, '+ Neuer Inhalt').click(); await taste(l, 'Platte Orte nehmen').click(); await platte(l, 'Orte').getByText('Landkarte').waitFor(); await taste(l, 'Schließen').click();

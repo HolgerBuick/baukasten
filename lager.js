@@ -1,5 +1,5 @@
 // „Meine Bausteine“: zeichnet die Grundplatten und nimmt Tipper entgegen. Was wo steht, rechnet platten.js aus.
-import { h } from './ansicht.js';
+import { h, aussehenWahl } from './ansicht.js';
 import { appwahl } from './wahl.js';
 const ZU = 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', PFEIL = 'm9 5 7 7-7 7-1.5-1.5L13 12 7.5 6.5z', MEHR = 'M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
 const GRAU = '#5d6472', gross = t => t.charAt(0).toUpperCase() + t.slice(1), und = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l.at(-1);
@@ -84,7 +84,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     const stumm = teile().filter(t => typeof t !== 'string' && !bild.platten.some(p => p.eigen === t || p.steine.includes(t)) && !bild.lose.some(l => l.steine.includes(t)));
     dialog.replaceChildren(...[
       h('div.kopf', null, h('h2', null, 'Meine Bausteine'), h('button.rund', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZU))),
-      ...apps && !werkstatt ? [h('p.unter', null, 'Tippe an, welche Apps zusammen offen sein sollen.'), h('div.auswahl', null, wahl.teile), h('button.knopf.neu', { id:'werk', onclick:insWerk }, 'Werkstatt: jeden Baustein einzeln'), h('div.unten', null, anfang() && knopf('Alles wie am Anfang', anfang()))] : [apps && apps.ids().length > 0 && h('button.knopf', { id:'zurAuswahl', onclick:() => { werkstatt = false; beginne(); male(); dialog.scrollTop = 0; } }, '‹ Apps auswählen'), h('p.unter', null, 'Unten der Inhalt, oben die Ansichten dazu.'),
+      ...apps && !werkstatt ? [h('p.unter', null, 'Tippe an, welche Apps zusammen offen sein sollen.'), h('div.auswahl', null, wahl.teile), h('button.knopf.neu', { id:'werk', onclick:insWerk }, 'Werkstatt: jeden Baustein einzeln'), h('div.unten', null, anfang() && knopf('Alles wie am Anfang', anfang())), h('h3', null, 'Hell oder dunkel'), aussehenWahl()] : [apps && apps.ids().length > 0 && h('button.knopf', { id:'zurAuswahl', onclick:() => { werkstatt = false; beginne(); male(); dialog.scrollTop = 0; } }, '‹ Apps auswählen'), h('p.unter', null, 'Unten der Inhalt, oben die Ansichten dazu.'),
       frage && h('div.frage', null, h('p', null, h('b', null, `Baustein von ${frage.host} laden?`)), h('p', null, 'Er kommt von einer fremden Adresse und läuft abgeschottet. Er kann aber alles lesen, was in dieser App steckt, und es weitergeben. Lade ihn nur, wenn du der Adresse vertraust.'),
         h('div', null, knopf('Laden', () => nimm({ adresse:frage.href }), '.haupt'), knopf('Nicht laden', () => { frage = null; male(); }))),
       stumm.length && h('ul', null, stumm.map(t => { const f = fehlerVon(modulVon(t)); return h('li', null, h('div', null, name(t), h('small' + (f ? '.schlecht' : ''), null, f ?? 'Wird geladen …')), knopf('Entfernen', () => wechsle([t]), '', { ariaLabel:name(t) + ' entfernen' })); })),

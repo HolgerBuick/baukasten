@@ -29,3 +29,6 @@ export async function ansicht(karte, dienste, allein) {
   if (!l) document.body.append(h('p.leer', null, 'Diese Ansicht braucht den Baukasten.'));
   return l;
 }
+
+/** Die Knöpfe „Dunkel · Hell · Wie Handy“; das Umschalten macht aussehen.js. */
+export const aussehenWahl = () => globalThis.Aussehen && h('div.aussehen', { role:'group', ariaLabel:'Hell oder dunkel' }, [['dunkel', 'Dunkel'], ['hell', 'Hell'], ['auto', 'Wie Handy']].map(([w, name]) => h('button', { type:'button', 'data-aussehen':w, ariaPressed:String(globalThis.Aussehen.wahl() === w) }, name)));

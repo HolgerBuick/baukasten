@@ -1,5 +1,5 @@
 // Die Startseite: fertige Paare, eigene Apps selbst verbinden, darunter die Werkstatt. Kennt kein Fachgebiet: Was zusammenpasst, sagt der Katalog (platten.js).
-import { h } from './ansicht.js';
+import { h, aussehenWahl } from './ansicht.js';
 import { appbild, appwahl } from './wahl.js';
 const farbe = f => /^#\w{6}$/.test(f) ? f : '#1f5fbf';
 /** stand(app): was in dieser App gerade steckt. oeffne(ids, mit): genau diese Apps zusammen öffnen, auf Wunsch nur mit diesem Inhalt. */
@@ -17,6 +17,7 @@ export function startseite(ort, { P, apps, stand, oeffne, unten, zuletzt }) {
     h('section', { id:'paare' }, h('h2', null, 'Fertig verbunden'), h('ul', null, apps.filter(a => a.ansichten).map(paar))),
     h('section', { id:'verbinden' }, h('h2', null, 'Selbst verbinden'), appwahl({ P, oeffne }).teile),
     unten ?? '',
+    h('section', { id:'ton' }, h('h2', null, 'Hell oder dunkel'), h('p', null, 'Gilt für alle deine Apps.'), aussehenWahl()),
     h('details', { id:'werkstatt' }, h('summary', null, 'Werkstatt und Beispiele'), h('p', null, 'Zum Tüfteln: Hier steckst du jeden Baustein einzeln zusammen.'), steine(apps.filter(a => !a.ansichten && !a.beispiel)),
       h('section', { id:'beispiele' }, h('h2', null, 'Beispiele'), h('p', null, 'Nur zum Ausprobieren.'), steine(apps.filter(a => a.beispiel)))));
 }

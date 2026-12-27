@@ -41,6 +41,8 @@ Alle fünf eigenen Apps haben denselben Knopf 🧱 oben rechts (`VERTRAG.md`, �
 
 ## Ein System (27.12.2026)
 Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall 🧱 und ⋯ (im Baukasten öffnet 🧱 „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
+
+2026-12-27, Holger: „wenn die zusammen geöffnet sind, macht es keinen Sinn, dass die in unterschiedlichen Mode laufen“. Jetzt eine Wahl (Dunkel, Hell, Wie Handy) für alle Apps: `aussehen.js`, VERTRAG.md „Gemeinsame Bedienung“. Schalter im Baukasten (Startseite, „Meine Bausteine“) und in jedem Menü.
 Fernseher unterwegs: Programm, Infos und eigene Einstellungen gehen ohne Netz, YouTube-Videos nie. Freie Filme (Wikimedia, Internet Archive) könnte man speichern, das ist noch nicht gebaut.
 
 ## Grundplatten

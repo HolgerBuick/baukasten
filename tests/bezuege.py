@@ -92,6 +92,17 @@ ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'ind
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
+# Hell oder dunkel: überall dieselbe aussehen.js (als Datei oder, wo die Seite allein laufen muss, eingesetzt), helle Farben und ein Schalter
+AUSSEHEN = eigen('aussehen.js').strip()
+anders = []
+for p, ablage, seite, stil in [('humanmed', 'aussehen.js', 'src/seite.html', 'src/seite.html'), ('chemie', 'aussehen.js', 'index.html', 'stil.css'),
+        ('chronoglobe', 'aussehen.js', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'aussehen.js', 'index.html', 'style.css'),
+        ('fernseher', 'aussehen.js', 'index.html', 'style.css'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html', 'learning-app/index.html')]:
+    if AUSSEHEN not in lies(p, ablage): anders.append(f'{p}: aussehen.js fehlt oder ist eine andere')
+    if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
+    if not re.search(r'data-aussehen="|data-m="theme"', lies(p, seite)): anders.append(f'{p}: kein Schalter')
+pruefe('Alle Apps schalten zusammen zwischen hell und dunkel', anders, set(), 'aussehen.js aus dem Baukasten übernehmen, VERTRAG.md „Gemeinsame Bedienung“')
+
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))
 a, b = kern(eigen('lernformat.js'), 'function eigeneKennung', 'titel'), kern(lies('colab-knowledge-graph', 'learning-app/index.html'), 'const ownSlug', 't')
