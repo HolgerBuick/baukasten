@@ -154,5 +154,6 @@
  { "von":"molekuele/folsaeure", "nach":"reproductive-system/folic_acid", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/bisphosphoglycerat-2-3", "nach":"respiratory-system/bpg", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/kreatinin", "nach":"urinary-system/creatinine", "name":"dasselbe wie", "art":"gleich" },
- { "von":"molekuele/harnsaeure", "nach":"urinary-system/uric_acid", "name":"dasselbe wie", "art":"gleich" }
+ { "von":"molekuele/harnsaeure", "nach":"urinary-system/uric_acid", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"molekuele/vitamin-b12", "nach":"biochemistry/vitamin_b12", "name":"dasselbe wie", "art":"gleich" }
 ]
