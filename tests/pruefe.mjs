@@ -188,7 +188,7 @@ for (const [teil, namen] of [['mit HumanMed', ['HumanMed', 'Lern-App', 'ChronoGl
   // Ein Tipp nach dem anderen, jedes Mal schließen und nachsehen
   for (const n of [0, 1, 2, 1, 3, 0, 2, 1, 3, 2, 0, 1, 2, 3].map(i => namen[i])) {
     const l = await lager(p); await kachel(p, l, n).click(); const soll = await l.locator('.app[data-lage=an] b').allTextContents(); if (!soll.length) { await kachel(p, l, n).click(); await taste(l, 'Schließen').click(); continue; }
-    await taste(l, 'Schließen').click(); zahl++; const ist = async () => { const s = await steht(p); return s.rahmen === [...soll].sort().join() && s.reiter.split(',').every(r => soll.includes(r)) && s.da === Math.min(2, soll.length); };
+    await taste(l, 'Schließen').click(); zahl++; const ist = async () => { const s = await steht(p); return s.rahmen === [...soll].sort().join() && s.reiter.split(',').every(r => !r || soll.includes(r)) && s.da === Math.min(2, soll.length); };
     for (let i = 0; i < 40 && !await ist(); i++) await p.waitForTimeout(100); assert(await ist(), `${n} getippt, soll ${soll}: ${JSON.stringify(await steht(p))}`); }
   assert(zahl > 8); assert.equal(await p.locator('.meldung:not([hidden])').count(), 0); });
 pruefe('Link aus einer App: von und wert finden das Ding', async p => {
@@ -204,8 +204,10 @@ pruefe('Ansicht groß und wieder klein', async p => { await p.goto(EIGEN + '?app
 pruefe('Selbst gewählte Ansicht bleibt', async p => { await chemieStumm(p); await p.goto(EIGEN + '?app=chemie#molekuele/wasser'); await aktiv(p, 'Chemie 3D'); await reiter(p, 'Raum').click(); await aktiv(p, 'Raum'); await reiter(p, 'Werte').click(); await p.locator('#suche').fill('methan'); await p.locator('#treffer button').first().click(); await heisst(p, 'Methan'); await aktiv(p, 'Werte'); });
 pruefe('Unbekannte Adresse wird freundlich beantwortet', async p => { await p.goto(EIGEN + '?app=ablauf#bestellung/nix'); await p.locator('#toast').getByText('Das gibt es hier nicht').waitFor({ timeout:20000 }); await heisst(p, 'Ablauf'); });
 
-pruefe('Dunkel und wieder hell, Ansichten machen mit', async p => { await p.emulateMedia({ colorScheme:'dark' }); await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); const art = () => sicht(p).locator('html').getAttribute('data-theme'); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); assert.equal(await art(), 'dark');
-  await p.emulateMedia({ colorScheme:'light' }); await p.waitForTimeout(300); assert.equal(await art(), 'light'); });
+pruefe('Dunkel wie alle Apps, auch auf einem hellen Gerät', async p => { await p.emulateMedia({ colorScheme:'light' }); await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); assert.equal(await sicht(p).locator('html').getAttribute('data-theme'), 'dark');
+  await p.evaluate(() => document.documentElement.dataset.theme = 'light'); await p.waitForTimeout(300); assert.equal(await sicht(p).locator('html').getAttribute('data-theme'), 'light'); });
+pruefe('Weitermachen: die Startseite führt dorthin zurück, wo man war', async p => { await p.goto(EIGEN + '?app=ablauf#bestellung/ablauf'); await heisst(p, 'Ablauf einer Bestellung'); await p.goto(EIGEN); const w = p.locator('#weiter a'); await w.getByText('Ablauf einer Bestellung').waitFor().catch(() => {}); assert.equal(await p.locator('#weiter').count(), 0);
+  await p.goto(EIGEN + '?app=chemielernen#molekuele/wasser'); await heisst(p, 'Wasser'); await p.goto(EIGEN); await w.click(); await heisst(p, 'Wasser'); });
 
 // ---------- Bausteine laden ----------
 pruefe('Wegnehmen und Einlegen, wird gemerkt und lässt sich zurücksetzen', async p => {
@@ -361,7 +363,7 @@ pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p =>
   await p.goto(HIER + '?app=alles#orte/hamburg'); await heisst(p, 'Hamburg'); await reiter(p, 'Landkarte').click(); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html|fernseher\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
   assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 4);

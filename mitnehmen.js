@@ -46,13 +46,13 @@ const und = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) :
 /** Der Bereich unten auf der Startseite */
 export function bereich(katalog) {
   if (!geht) return null;
-  const gross = katalog.filter(k => k.offline), nurNetz = katalog.filter(k => k.netz).map(k => k.name), mb = gross.reduce((s, k) => s + k.offline, 0);
+  const gross = katalog.filter(k => k.offline), nurNetz = katalog.filter(k => k.netz).map(k => k.netz === true ? k.name : k.netz), mb = gross.reduce((s, k) => s + k.offline, 0);
   const text = h('p'), balken = h('progress', { max:1, value:0, hidden:true, ariaLabel:'Fortschritt' }), hol = h('button.knopf', { onclick:los }), rein = h('button.knopf.haupt', { hidden:true, onclick:async () => { const a = angebot; angebot = null; await a.prompt(); neuesAngebot(); } }, 'Als App einrichten');
   neuesAngebot = () => { rein.hidden = !angebot; }; neuesAngebot();
   async function male(fehler) {
     const da = await caches.open(MIT).then(c => c.match(MARKE)).catch(() => null), wann = da && new Date(await da.text()).toLocaleDateString('de-DE');
     text.textContent = (fehler ? 'Das hat nicht ganz geklappt. Prüfe die Verbindung und versuche es noch einmal. ' : '') + (da ? `Alles ist auf diesem Gerät, Stand ${wann}.` : `Die App läuft auch ohne Internet. ${und(gross.map(k => k.name))} gehören erst dazu, wenn du sie einmal lädst (etwa ${mb} MB).`)
-      + (nurNetz.length ? ` ${und(nurNetz)} ${nurNetz.length > 1 ? 'brauchen' : 'braucht'} immer Internet.` : '');
+      + (nurNetz.length ? ` ${und(nurNetz)} ${nurNetz.length > 1 || /^Videos/.test(nurNetz[0]) ? 'brauchen' : 'braucht'} immer Internet.` : '');
     hol.textContent = da ? 'Neu laden' : 'Für unterwegs laden'; hol.className = da ? 'knopf leicht' : 'knopf';
   }
   async function los() {

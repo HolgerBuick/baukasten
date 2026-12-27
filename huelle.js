@@ -29,7 +29,7 @@ const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('
 
 if (app) starteApp(); else {
   $('start').hidden = false;
-  startseite($('start'), { P, apps, stand, oeffne:(ids, mit) => location.href = '?apps=' + ids.join(',') + (mit ? '&mit=' + mit : ''), unten:bereich(katalog) });
+  startseite($('start'), { P, apps, stand, zuletzt:merkeDir.lies('zuletzt'), oeffne:(ids, mit) => location.href = '?apps=' + ids.join(',') + (mit ? '&mit=' + mit : ''), unten:bereich(katalog) });
 }
 
 function starteApp() {
@@ -173,6 +173,7 @@ function starteApp() {
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
       r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name))), p.was, rand);
       r.classList.toggle('nur', !!alleDa); r.classList.toggle('fest', !!plaetze[1].aktiv && nurApps);   // nur Apps: Die Umschalter oben sagen schon alles
+      r.hidden ||= !ding && da.length === 1 && !!P.k(da[0].modul.schluessel)?.app && !p.was.textContent;   // eine App allein: Ihr Name steht schon oben
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
     const paar = !!plaetze[1].aktiv, apps = appModule(), viele = apps.length > 2; umschalter.hidden = teiler.hidden = !paar; umschalter.classList.toggle('viele', viele);
@@ -309,7 +310,13 @@ function starteApp() {
   function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? querLeiste() ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   const chip = d => h('button', { onclick:() => waehle(d.id) }, abgleich.verbunden(d.id) ? '↔ ' : '', d.name);
   function einige(ds, n = 12, mehr) { const e = h('div.chips', null, ds.slice(0, n).map(chip)); if (ds.length > n || mehr) e.append(h('button.mehr', { onclick:async ev => { ev.target.disabled = true; const alle = mehr ? await mehr() : ds; ev.target.remove(); e.append(...alle.slice(n).map(chip)); } }, 'Mehr zeigen')); return e; }
+  /** Wo man zuletzt war, für „Weitermachen“ auf der Startseite */
+  function merkeZuletzt() {
+    if (app.id === null) return; const vor = merkeDir.lies('zuletzt'), adr = appAdresse(), alt = vor?.adresse.split('#')[0] === adr ? vor : null;
+    merkeDir.schreib('zuletzt', { adresse:adr + (ding ? wege(ding.id) : alt?.adresse.slice(adr.length) ?? ''), name:app.name, ding:ding?.name ?? alt?.ding ?? null, apps:appsIn(teile), farbe:app.farbe });
+  }
   function malePfad() {
+    merkeZuletzt();
     const glieder = [...ahnen].reverse(); if (ding) glieder.push(ding);
     $('pfad').replaceChildren(h('button', { onclick:() => geh('#alles') }, app.name), ...glieder.map(d => h('button', { onclick:() => waehle(d.id) }, d.name))); $('pfad').scrollLeft = 1e6;
   }

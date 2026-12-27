@@ -59,6 +59,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/humanmed/#s={paket}/{kennung}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/humanmed/#",
    "nur": "inhalte/humanmed.json",
    "quelle": "HumanMed"
@@ -84,6 +85,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#id={lernapp}/{kennung}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#",
    "quelle": "Lern-App"
   },
@@ -117,6 +119,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de#{globus}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de#",
    "quelle": "ChronoGlobe"
   },
@@ -140,6 +143,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/radiotimemachine/#{radio}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/radiotimemachine/#1969",
    "unter": "weltgeschichte-1900-1991/weltgeschichte_1900_1991",
    "auch": "jahr",
@@ -166,11 +170,13 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/fernseher/#{paket}/{kennung}?name={name}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/fernseher/",
    "nur": "inhalte/fernseher.json",
    "quelle": "Fernseher"
   },
-  "netz": true,
+  "netz": "Videos im Fernseher",
+  "offline": 2,
   "kurz": "Videos",
   "fehlt": "Inhalten mit Videos",
   "braucht": [
@@ -189,6 +195,7 @@
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/chemie/#s={paket}/{kennung}",
+   "eigen": true,
    "ohne": "https://holgerbuick.github.io/chemie/#",
    "nur": "inhalte/chemie.json",
    "quelle": "Chemie 3D"

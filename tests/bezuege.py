@@ -88,6 +88,9 @@ for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'sr
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
 pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html')]
+              if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
+pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))

@@ -39,6 +39,10 @@ Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau m
 „Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
 Alle fünf eigenen Apps haben denselben Knopf 🧱 oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
 
+## Ein System (27.12.2026)
+Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall 🧱 und ⋯ (im Baukasten öffnet 🧱 „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
+Fernseher unterwegs: Programm, Infos und eigene Einstellungen gehen ohne Netz, YouTube-Videos nie. Freie Filme (Wikimedia, Internet Archive) könnte man speichern, das ist noch nicht gebaut.
+
 ## Grundplatten
 Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort sehen, was zusammengehört, was nötig und was nur möglich ist; Puzzleteile schieden aus, weil eine Ansicht zu vielen Inhalten passt.
 - HumanMed läuft allein: Fehlen die Texte der Lern-App, kommen von selbst die „Namen der Körperteile“ (`inhalte/koerper.json`). Mit der Lern-App kommen ihre Texte und ersetzen die Namen.

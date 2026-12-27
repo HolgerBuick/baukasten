@@ -89,6 +89,8 @@ Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu 
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
 - **Ein Knopf** 🧱, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
 - **Immer sichtbar**, auch ohne Auswahl. Im Baukasten selbst (`parent !== window`) ist er weg.
+- **Menü ⋯** daneben, ganz rechts: rund, 44 px. Dahinter steht, was nicht zum Lernen gehört (App laden, Teilen, Rechtliches). Kein anderes Zeichen dafür (kein ☰, „i“ oder „⚙“). Apps mit Leiste unten (Lern-App) nennen den Punkt dort „⋯ Mehr“.
+- **Dunkel** ist der Anfang in allen Apps, mit dunkelblauem Grund (Baukasten: `stil.css`). Ein helles Bild wählt man nur in der App selbst.
 - **Er öffnet diese App allein** (`?apps=kennung`, Kennung aus `katalog.json`) und nimmt mit, was gerade gewählt ist (`#paket/ding`, beim Radio `von` und `wert`). Weitere Apps kommen über „Meine Bausteine“ dazu.
 
 Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
