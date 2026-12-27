@@ -33,7 +33,7 @@ Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 ## Apps auswählen
 Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grün mit Plus = passt dazu, blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
 „Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
-HumanMed, ChronoGlobe und Radio haben einen Knopf „Im Baukasten öffnen“, der beim aktuellen Ding landet (Adressen siehe `VERTRAG.md`).
+Alle fünf eigenen Apps haben denselben Knopf 🧱 oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
 
 ## Grundplatten
 Ein Inhalt ist eine Platte, Ansichten sind Steine darauf. Holger wollte sofort sehen, was zusammengehört, was nötig und was nur möglich ist; Puzzleteile schieden aus, weil eine Ansicht zu vielen Inhalten passt.

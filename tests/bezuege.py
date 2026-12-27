@@ -71,6 +71,18 @@ pruefe('inhalte/chemie.json und molekuele.json auf dem Stand von Chemie', (chemi
 momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
 pruefe('Radio-Momente im ChronoGlobe', [n['radio'] for p in je[GESCH] for n in knoten[p] if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in chronoglobe das Feld radio anpassen, dann lernen/bauen.py und build.py')
 
+# Jede eigene App hat denselben Knopf in den Baukasten (VERTRAG.md, „Gemeinsame Bedienung“)
+FORM = 'display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;text-decoration:none'
+ohne_leer = lambda s: re.sub(r'\s', '', s)
+schlecht = []
+for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'chemie', 'index.html', 'stil.css'),
+        ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
+        ('radio', 'radiotimemachine', 'index.html', 'style.css')]:
+    knopf = re.search(r'<a class="bk-knopf"[^>]*>🧱</a>', lies(projekt, seite))
+    if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
+    if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
+pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))
 a, b = kern(eigen('lernformat.js'), 'function eigeneKennung', 'titel'), kern(lies('colab-knowledge-graph', 'learning-app/index.html'), 'const ownSlug', 't')

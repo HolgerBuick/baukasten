@@ -415,7 +415,8 @@ function starteApp() {
   }
   const alle = gleicheAb(), leer = !P.soll(teile).some(t => P.k(t)?.art !== 'ansicht'); malePfad();
   const startId = leer ? null : ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
-  if (!startId) { erste = false; maleUebersicht(); if (leer) bausteine.oeffne(); }
+  const sucht = !leer && von && werte.length > 0;   // auch eine App allein, ohne festen Anfang, kann ihren Wert mitgeben
+  if (!startId && !sucht) { erste = false; maleUebersicht(); if (leer) bausteine.oeffne(); }
   else { $('karte').replaceChildren(h('p.leer', null, 'Wird geladen …')); $('app').classList.add('ohne');
-    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = von && werte.length ? await findeStart() : startId; if (id && erste) waehle(id, 15000); }); }
+    Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = sucht ? await findeStart() : startId; if (id && erste) waehle(id, 15000); else if (!id && !ding) { erste = false; maleUebersicht(); } }); }
 }

@@ -85,6 +85,14 @@ Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaf
 Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu zeigen (HumanMed: den ganzen Körper). Der Rahmen meldet dann
 `karte {ganz:true}`; die Hülle bietet die Ansicht damit auch an, wenn nichts gewählt ist.
 
+## Gemeinsame Bedienung
+Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
+- **Ein Knopf** 🧱, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
+- **Immer sichtbar**, auch ohne Auswahl. Im Baukasten selbst (`parent !== window`) ist er weg.
+- **Er öffnet diese App allein** (`?apps=kennung`, Kennung aus `katalog.json`) und nimmt mit, was gerade gewählt ist (`#paket/ding`, beim Radio `von` und `wert`). Weitere Apps kommen über „Meine Bausteine“ dazu.
+
+Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
+
 ## Grundplatten
 Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten stecken als Steine darauf. Das steht im Katalog, die Hülle rechnet nur (`platten.js`):
 
