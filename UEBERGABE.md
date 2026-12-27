@@ -23,7 +23,7 @@ Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; f
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
-- Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, oben Umschalter (die eine, die andere, „Beide“). Holger will das in jeder App gleich (27.12.2026), darum macht es allein die Hülle.
+- Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, oben Umschalter: jede offene App, dazu „Beide“ bzw. ab drei Apps „Zwei“ (die beiden zuletzt angesehenen). Immer auch mit drei bis fünf Apps prüfen, nicht nur mit dem Paar (Holger, 27.12.2026). Holger will das in jeder App gleich (27.12.2026), darum macht es allein die Hülle.
 - Holger fand „Chemie lernen“ chaotisch (26.12.2026): Seit es die Umschalter gibt, hat ein festes Paar am Handy keine Fensterüberschriften und keine „Groß“-Knöpfe mehr. Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
 - Eine eingebettete Seite darf bei wenig Höhe nie das Feld ausblenden, in dem gerade getippt wird: Die Tastatur macht das Fenster niedrig, das Feld verschwindet, die Tastatur geht zu (so war es in der Lern-App).
 - Eine App allein beginnt groß, ohne die doppelte Textkarte. Ob die Karte offen ist, merkt sich die Hülle je App.

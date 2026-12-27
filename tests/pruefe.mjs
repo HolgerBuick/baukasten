@@ -277,6 +277,14 @@ pruefe('Balken zwischen zwei Ansichten: ziehen, bis zum Rand heißt eine allein,
   await p.reload(); await titel(p, 1, 'Lern-App'); await t.waitFor(); assert(Math.abs(await hoch(0) - gross) < 4, 'die Größe bleibt');
   await ziehe(795); assert(!await t.isVisible() && !await f(1).isVisible()); assert.equal(await nur(p, 'HumanMed').getAttribute('aria-pressed'), 'true');
   await p.reload(); await titel(p, 1, 'Lern-App'); assert(!await f(1).isVisible(), 'eine allein bleibt'); await nur(p, 'Beide').click(); assert(Math.abs(await hoch(0) - gross) < 4); });
+pruefe('Mehr als zwei Apps: jede steht oben und ist erreichbar, „Zwei“ zeigt die zuletzt angesehenen', async p => {
+  await seiten(p); await chemieStumm(p); await p.route(/\/radiotimemachine\//, r => r.fulfill({ contentType:'text/html', body:'<b></b>' }));
+  await p.goto(EIGEN + '?apps=globus,lernen,radio,humanmed,chemie#molekuele/wasser'); const oben = p.locator('.umschalter button'), sichtbar = () => p.locator('#buehne iframe[data-platz]:not([hidden])').evaluateAll(l => l.filter(f => getComputedStyle(f).visibility === 'visible').map(f => f.title).sort().join());
+  await p.locator('.umschalter button').nth(5).waitFor(); assert.equal(await oben.count(), 6); assert.equal(await p.locator('.reiter:visible').count(), 0, 'keine zweite Namensreihe');
+  for (const n of ['HumanMed', 'Lern-App', 'ChronoGlobe', 'Radio', 'Chemie 3D']) { await nur(p, n).click(); assert.equal(await nur(p, n).getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('#buehne iframe[data-platz]:not([hidden])').evaluateAll(l => l.filter(f => getComputedStyle(f).visibility === 'visible').length), 1, n); }
+  await nur(p, 'ChronoGlobe').click(); await nur(p, 'Radio').click(); await p.getByRole('button', { name:'Zwei zeigen' }).click(); const zwei = await sichtbar(); assert.equal(zwei.split(',').length, 2); assert.equal(await p.locator('.umschalter button[data-da]').count(), 2);
+  assert.deepEqual(await p.locator('.umschalter button[data-da] span').allTextContents(), ['ChronoGlobe', 'Radio']);
+  await p.reload(); await p.locator('.umschalter button[data-da]').nth(1).waitFor(); await p.waitForTimeout(1500); assert.equal(await sichtbar(), zwei, 'bleibt nach dem Neuladen'); });
 pruefe('Übersicht antippen, bevor alles geladen ist: Sie bleibt und füllt sich', async p => {
   await p.route(/quellen\/lernapp\.html/, async r => { await new Promise(ja => setTimeout(ja, 1200)); return r.continue(); }); await p.goto(EIGEN + '?app=medizin'); await p.locator('#pfad button').first().click(); await heisst(p, 'Körper lernen');
   await p.locator('#karte button').getByText('Skelett', { exact:true }).waitFor({ state:'attached' }); await p.waitForTimeout(1200); await heisst(p, 'Körper lernen'); assert(p.url().endsWith('#alles')); });

@@ -94,7 +94,7 @@ function starteApp() {
   /** Aus der App wird ohne Neuladen eine andere: Was bleibt, läuft weiter, was neu ist, steht gleich da */
   function zieheUm(ziel, neu) {
     const da = wunsch.filter(id => neu.includes(id)), dazu = appsIn(neu).filter(id => !teile.includes(id)), rest = appsIn(neu).filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
-    app = ziel; erstGross = allein() && !merkeDir.lies('karte:' + app.id); if (!erstGross) $('app').classList.remove('gross'); frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; merkeAnsichten(); erste = false;
+    app = ziel; erstGross = allein() && !merkeDir.lies('karte:' + app.id); if (!erstGross) $('app').classList.remove('gross'); frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; voll = null; selbst = false; merkeAnsichten(); erste = false;
     geholt.clear(); teile = neu; const bleibtDa = P.soll(neu, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
     history.replaceState(null, '', appAdresse() + location.hash); setze(neu); malePfad();
     if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
@@ -110,7 +110,10 @@ function starteApp() {
   const umschalter = h('div.umschalter', { role:'group', ariaLabel:'Eine oder beide zeigen', hidden:true }); buehne.before(umschalter);
   const teiler = h('div.teiler', { role:'separator', tabIndex:0, title:'Ziehen: größer oder kleiner', ariaLabel:'Größe der beiden Ansichten', hidden:true }); buehne.append(teiler);
   const gemerkt = merkeDir.lies('ansichten:' + app.id), stimmt = !app.ansichten || !!gemerkt?.wunsch?.every(id => !P.k(id) || P.soll(teile).includes(id)), wunsch = [0, 1].map(i => (stimmt && gemerkt?.wunsch || app.ansichten)?.[i] ?? null); let frisch = null, zwei = stimmt && gemerkt?.zwei != null ? gemerkt.zwei : !!app.ansichten?.[1];
-  const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei, voll });
+  let selbst = stimmt && !!gemerkt?.selbst, benutzt = gemerkt?.benutzt ?? [];
+  const merkeAnsichten = () => merkeDir.schreib('ansichten:' + app.id, { wunsch, zwei, voll, selbst, benutzt });
+  /** Die offenen Apps in der Reihenfolge, in der sie gewählt wurden. Jede ist immer erreichbar, auch wenn sie zum Angetippten nichts hat. */
+  const appModule = () => appsIn(teile).map(t => steckt.get(t)).filter(m => m?.rahmen?.parentElement === buehne && m.kannst('zeige'));
   const RANG = ['genau', 'gleich', 'betrifft', 'teile', 'oberbegriff', 'vorkommen'], reihe = t => (RANG.indexOf(t.wie) + 1 || 9) * 100 + huelle.module.indexOf(t.modul), steht = m => plaetze.find(p => p.aktiv?.modul === m);
   function melde(p, t) { p.meldung.textContent = t ?? ''; p.meldung.hidden = !t; }
   const bildchen = d => { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 24 24'); v.innerHTML = '<path/>'; v.firstChild.setAttribute('d', d); return v; };
@@ -158,7 +161,7 @@ function starteApp() {
     return b;
   }
   function maleBuehne() {
-    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, kl = $('app').classList, festesPaar = app.ansichten?.length > 1;
+    const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, kl = $('app').classList, nurApps = app.ansichten?.length > 1 && da.every(t => P.k(t.modul.schluessel)?.app);
     $('sicht').hidden = leer; kl.toggle('ohne', leer); if (leer) kl.remove('gross'); else if (erstGross) { erstGross = false; kl.add('gross'); } const gross = kl.contains('gross');
     kl.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
@@ -169,12 +172,17 @@ function starteApp() {
           bildknopf(gross ? 'Karte wieder zeigen' : 'Ansicht groß', gross ? 'M5 8.5 12 15l7-6.5-1.6-1.7L12 11.8 6.6 6.8z' : 'M4 4h7v2H6v5H4zM20 20h-7v-2h5v-5h2z', () => { kl.toggle('gross'); if (allein()) merkeDir.schreib('karte:' + app.id, kl.contains('gross') ? null : true); maleBuehne(); }, '.weit')].slice(p.nr ? 2 : 0),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', 'm6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z', () => schliesse(p), '.zu'));
       r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name))), p.was, rand);
-      r.classList.toggle('nur', !!alleDa); r.classList.toggle('fest', !!alleDa && festesPaar);   // ein festes Paar: Die Umschalter sagen schon alles
+      r.classList.toggle('nur', !!alleDa); r.classList.toggle('fest', !!plaetze[1].aktiv && nurApps);   // nur Apps: Die Umschalter oben sagen schon alles
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
-    const paar = !!plaetze[1].aktiv; umschalter.hidden = teiler.hidden = !paar;
-    const schalter = (wert, name, ...inhalt) => h('button', { ariaPressed:String(voll === wert), ariaLabel:name, onclick:() => macheVoll(wert) }, ...inhalt);
-    umschalter.replaceChildren(...paar ? [...plaetze.map(p => glueht(p.aktiv, schalter(p.nr, 'Nur ' + p.aktiv.modul.name, p.aktiv.modul.name))), schalter(null, 'Beide zeigen', 'Beide')] : []);
+    const paar = !!plaetze[1].aktiv, apps = appModule(), viele = apps.length > 2; umschalter.hidden = teiler.hidden = !paar; umschalter.classList.toggle('viele', viele);
+    const schalter = (an, name, tu, ...inhalt) => h('button', { ariaPressed:String(an), ariaLabel:name, onclick:tu }, ...inhalt);
+    const eine = m => { const p = steht(m), t = treffer.find(t => t.modul === m), k = P.k(m.schluessel);
+      const b = schalter(!!p && voll === p.nr, 'Nur ' + m.name, () => zeigeNur(m), viele && k?.bild ? h('img', { src:k.bild, alt:'' }) : '', h('span', null, m.name));
+      b.disabled = !p && !t && !m.ganz; if (p && voll === null) b.dataset.da = ''; return t ? glueht(t, b) : b; };
+    // Zwei Apps stehen so da wie die Fenster: die obere zuerst
+    const reihum = apps.length === 2 && plaetze.every(p => apps.includes(p.aktiv?.modul)) ? plaetze.map(p => p.aktiv.modul) : apps.length > 1 ? apps : plaetze.map(p => p.aktiv?.modul).filter(Boolean);
+    umschalter.replaceChildren(...paar ? [...reihum.map(eine), schalter(voll === null, viele ? 'Zwei zeigen' : 'Beide zeigen', () => macheVoll(null), h('span', null, viele ? 'Zwei' : 'Beide'))] : []);
     verteile();
   }
   /** Gezogene Ansichten gleich von der Bühne nehmen: Reiter und Plätze zeigen nur, was es noch gibt */
@@ -186,6 +194,15 @@ function starteApp() {
   function nimmVonHand(p, t) {
     const q = steht(t.modul), alt = p.aktiv; if (q === p) return; wunsch[p.nr] = t.modul.schluessel;
     if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); zeigeAn(p, ...q ? [q] : []);
+  }
+  /** Ein Name oben angetippt: nur diese App. Steht sie noch auf keinem Platz, nimmt sie den der am längsten nicht angesehenen: So sind „Zwei“ immer die beiden zuletzt angesehenen. */
+  function zeigeNur(m) {
+    const alter = q => { const i = benutzt.indexOf(q.aktiv?.modul.schluessel); return i < 0 ? 99 : i; }, [a, b] = plaetze;
+    const q = steht(m), p = q ?? (!b.aktiv ? a : voll !== null ? plaetze[1 - voll] : alter(a) > alter(b) ? a : b);
+    selbst = true; benutzt = [m.schluessel, ...benutzt.filter(x => x !== m.schluessel)]; voll = b.aktiv ? p.nr : null;
+    if (q) { merkeAnsichten(); return maleBuehne(); }
+    let t = treffer.find(t => t.modul === m); if (!t) treffer = [...treffer, t = { modul:m, ids:[], wie:'ganz' }];
+    nimmVonHand(p, t);
   }
   /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
   function schliesse(p) { voll = null; const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
@@ -217,7 +234,7 @@ function starteApp() {
     const nimm = jetzt => { if (!gilt()) return; const neu = [];
       // Die gewählten Apps bleiben stehen, auch wenn eine hierzu nichts Eigenes hat: Sie zeigt dann ihr Ganzes
       if (jetzt === 'ende' && app.ansichten && treffer.length) for (const p of offen()) { const m = !fest.has(p.nr) && huelle.module.find(m => m.schluessel === wunsch[p.nr]);
-        if (m?.ganz && !treffer.some(t => t.modul === m || m.schluessel !== frisch && !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
+        if (m?.ganz && !treffer.some(t => t.modul === m || !(selbst && appModule().length > 2) && m.schluessel !== frisch && !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
       for (const p of offen()) { if (fest.has(p.nr)) continue;
         const frei = treffer.filter(t => ![...fest.values()].includes(t.modul) && (t.modul !== melder || vorher[p.nr] === melder)), alt = frei.find(t => t.modul === vorher[p.nr]);
         const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), wartet = frisch && wunsch[p.nr] === frisch, fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
