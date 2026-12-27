@@ -87,8 +87,10 @@ Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu 
 
 ## Gemeinsame Bedienung
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
-- **Ein Knopf** 🧱, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
-- **Immer sichtbar**, auch ohne Auswahl. Im Baukasten selbst (`parent !== window`) ist er weg.
+- **Ein Zeichen** für den Baukasten: der bunte Lego-Stein seines App-Symbols (kein Emoji, keine Mauer), auch auf tsoo.de.
+- **Ein Knopf** mit diesem Zeichen, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
+- **Immer sichtbar**, auch ohne Auswahl. Im Baukasten selbst (`parent !== window`) ist er weg; das macht `aussehen.js` vor dem ersten Bild, keine App eigens.
+- **Installieren:** Jede App hat im Menü ⋯ „Als App installieren“, immer sichtbar, solange sie nicht installiert ist und nicht im Baukasten steckt. Bietet der Browser nichts an, sagt der Knopf, wie es geht.
 - **Menü ⋯** daneben, ganz rechts: rund, 44 px. Dahinter steht, was nicht zum Lernen gehört (App laden, Teilen, Rechtliches). Kein anderes Zeichen dafür (kein ☰, „i“ oder „⚙“). Apps mit Leiste unten (Lern-App) nennen den Punkt dort „⋯ Mehr“.
 - **Hell oder dunkel: eine Wahl für alle.** Anfang ist dunkel (dunkelblauer Grund), dazu „Hell“ und „Wie Handy“. Gemerkt unter `hb:aussehen` (`dunkel`, `hell`, `auto`) im Speicher der gemeinsamen Adresse; wer sie irgendwo ändert, ändert sie überall, offene Fenster sofort.
   Jede App trägt dieselbe `aussehen.js` aus dem Baukasten (als Datei, oder unverändert eingesetzt, wo die Seite als eine Datei laufen muss), macht ihre hellen Farben unter `html[data-theme=light]` und bietet den Schalter im Menü ⋯ (im Baukasten: Startseite und „Meine Bausteine“). Geräte, die ein Bild sind (Radio, Fernsehgehäuse, Kino), behalten ihr Aussehen; hell wird alles drumherum.

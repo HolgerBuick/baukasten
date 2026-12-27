@@ -3,6 +3,7 @@
 ## Mit wem du arbeitest
 - Holger, kein Programmierer, schreibt Deutsch, meist am Handy (Android). Deutsch antworten, kurz, ohne Fachjargon.
 - Er will fertige, geprüfte Ergebnisse und eigene Vorschläge für nächste Schritte. Er kopiert nichts von Hand.
+- Alle Apps sind ein System: gleiche Zeichen, Knöpfe, Menüpunkte und Wörter. Was eine App neu kann oder anders zeigt, prüfen: Brauchen das alle? Regeln in `VERTRAG.md`, „Gemeinsame Bedienung“, und in `tests/bezuege.py` prüfbar machen.
 - „Nicht nur zusammenfrickeln“: erst saubere Architektur, von Anfang an breit angelegt, damit Erweiterungen später keinen Umbau brauchen.
 - Texte der App: einfaches Deutsch.
 

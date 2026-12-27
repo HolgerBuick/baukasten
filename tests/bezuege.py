@@ -84,18 +84,22 @@ pruefe('inhalte/cubeswap.json auf dem Stand von Cube Swap', puzzle ^ liste, set(
 # Jede eigene App hat denselben Knopf in den Baukasten (VERTRAG.md, „Gemeinsame Bedienung“)
 FORM = 'display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;text-decoration:none'
 ohne_leer = lambda s: re.sub(r'\s', '', s)
+SYMBOL = re.search(r'id="bausteine"[^>]*>(<svg.*?</svg>)', eigen('index.html'))[1]   # das Lego-Zeichen, überall dasselbe
 schlecht = []
 for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'chemie', 'index.html', 'stil.css'),
         ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
         ('radio', 'radiotimemachine', 'index.html', 'style.css'),
         ('fernseher', 'fernseher', 'index.html', 'style.css'),
         ('cubeswap', 'cube-swap', 'index.html', 'style.css')]:
-    knopf = re.search(r'<a class="bk-knopf"[^>]*>🧱</a>', lies(projekt, seite))
+    knopf = re.search(r'<a class="bk-knopf"[^>]*>' + re.escape(SYMBOL) + '</a>', lies(projekt, seite))
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
 pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
+ohne_app = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
+            if not re.search(r'>[^<]{0,3}(Als App installieren|Install as app|Install app)<|data-t="installieren"|<b>Install app</b>', lies(p, seite))}
+pruefe('Jede App lässt sich installieren', ohne_app, set(), 'Knopf im Menü ⋯, VERTRAG.md „Gemeinsame Bedienung“')
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Hell oder dunkel: überall dieselbe aussehen.js (als Datei oder, wo die Seite allein laufen muss, eingesetzt), helle Farben und ein Schalter

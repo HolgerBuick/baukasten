@@ -40,10 +40,10 @@ Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 ## Apps auswählen
 Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grün mit Plus = passt dazu, blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
 „Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
-Alle fünf eigenen Apps haben denselben Knopf 🧱 oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
+Alle fünf eigenen Apps haben denselben Knopf mit dem Lego-Stein oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
 
 ## Ein System (27.12.2026)
-Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall 🧱 und ⋯ (im Baukasten öffnet 🧱 „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
+Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall Lego-Stein und ⋯ (im Baukasten öffnet der Stein „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
 
 2026-12-27, Holger: „wenn die zusammen geöffnet sind, macht es keinen Sinn, dass die in unterschiedlichen Mode laufen“. Jetzt eine Wahl (Dunkel, Hell, Wie Handy) für alle Apps: `aussehen.js`, VERTRAG.md „Gemeinsame Bedienung“. Schalter im Baukasten (Startseite, „Meine Bausteine“) und in jedem Menü.
 Fernseher unterwegs: Programm, Infos und eigene Einstellungen gehen ohne Netz, YouTube-Videos nie. Freie Filme (Wikimedia, Internet Archive) könnte man speichern, das ist noch nicht gebaut.
