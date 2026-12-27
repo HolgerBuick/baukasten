@@ -102,6 +102,7 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 | `fehlt` | Ansicht | womit der Satz „Hier fehlt ein Inhalt mit …“ endet |
 | `mit` | Ansicht | Inhalte, die beim Einstecken von selbst mitkommen |
 | `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite unter „Selbst verbinden“. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
+| `selbst` | Ansicht | eine App mit eigenem Programm: allein öffnet sie ohne die Frage nach dem Thema |
 | `allgemein` | Ansicht | passt zu vielen Inhalten |
 | `bringt` | Inhalt | was er mitbringt: Eigenschaften, dazu `teile`, `verbindungen`, `werte` |
 | `pakete` | Inhalt | die Pakete, die er bringt. Nur nötig, wenn Querverweise in sie führen oder aus ihnen heraus |

@@ -147,6 +147,10 @@ pruefe('Eine App allein: Thema wählen, eigene Inhalte', async p => {
   await aktiv(p, 'Lern-App'); assert.equal(await zweite(p).isVisible(), false); await sicht(p).frameLocator('iframe').getByText('#id=weltgeschichte-1900-1991/mondlandung').waitFor(); await heisst(p, 'Mondlandung'); await p.locator('#pfad button').first().click(); await heisst(p, 'Lern-App: Geschichte');
   assert.equal(await p.locator('#karte').isVisible(), false, 'eine App allein bekommt am Handy den ganzen Platz'); await p.getByRole('button', { name:'Karte wieder zeigen' }).click();
   await p.locator('#karte').getByRole('button', { name:'20. Jahrhundert', exact:true }).waitFor(); assert.equal(await p.locator('#karte').getByRole('button', { name:'Skelett' }).count(), 0, 'keine Körper-Texte'); });
+pruefe('Eine App mit eigenem Programm öffnet allein ohne Themenwahl', async p => {
+  await seiten(p); await p.route(/\/fernseher\//, r => r.fulfill({ contentType:'text/html', body:'<b>Programm</b>' }));
+  await p.goto(EIGEN); const s = p.locator('#verbinden'); await kachel(p, s, 'Fernseher').click(); assert.equal(await s.locator('.womit').isVisible(), false);
+  await s.getByRole('button', { name:'Nur Fernseher öffnen' }).click(); await heisst(p, 'Fernseher'); await sicht(p).frameLocator('iframe').getByText('Programm').waitFor(); assert.equal(await zweite(p).isVisible(), false); });
 pruefe('Radio: folgt den Ereignissen, Drehen führt die andere App', async p => {
   await seiten(p); const geladen = []; await p.route(/\/radiotimemachine\//, r => { geladen.push(r.request().url()); return r.fulfill({ contentType:'text/html', body:`<b></b><button onclick="dreh('1930')">1930</button><button onclick="dreh('1925')">1925</button><button onclick="dreh('mond')">mond</button><button onclick="dreh('1961')">1961</button><script>
     const b = document.querySelector('b'), sag = (method, params) => parent.postMessage({ jsonrpc:'2.0', method, params }, '*'), dreh = w => { history.replaceState(null, '', '#' + w); sag('gewaehlt', { wert:w }); }; (onhashchange = () => b.textContent += location.hash)(); sag('bereit');</script>` }); });

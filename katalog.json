@@ -162,6 +162,7 @@
   "art": "ansicht",
   "app": true,
   "bild": "bilder/app-fernseher.png",
+  "selbst": true,
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/fernseher/#{paket}/{kennung}?name={name}",
