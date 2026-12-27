@@ -22,4 +22,5 @@
 - Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.
 - **Am Anfang jeder Sitzung `python3 tests/bezuege.py`:** Die Nachbarprojekte wachsen auch ohne den Baukasten (so fehlten am 26.12.2026 die „Großen Feldzüge“). Meldet er etwas, gleich nachziehen oder Holger sagen.
 - Dieselbe Prüfung läuft täglich auf GitHub (`.github/workflows/pruefung.yml`) und legt bei einem Fund das Issue „Tagesprüfung“ an; sie schließt es selbst, wenn wieder alles passt. Eine neue Art von Abhängigkeit gehört in `tests/bezuege.py`, sonst sieht die Prüfung sie nicht.
+- Meldet die Prüfung neue Einträge im Chemie-Buch: Ist es ein einzelner Stoff, Molekül in `chemie/build/molekuele.py` ergänzen und in `inhalte/querverweise.json` mit `gleich` verbinden; sonst in `tests/ohne-molekuel.json` eintragen („fehlt noch“ ist die offene Liste). Gilt für jedes neue Modul: Was zusammengehören soll, bekommt eine solche Vollständigkeitsprüfung.
 - Ein neues Paket (Datensatz) von nebenan: `katalog.json`, `pakete` des Inhalts, und prüfen, ob dessen Beschreibung noch stimmt. Darin keine Anzahlen oder Jahresspannen, die veralten.

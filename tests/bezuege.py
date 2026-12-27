@@ -38,6 +38,24 @@ for kids, ort in ((('lernapp', 'biochemie'), LERN), (('geschichte',), GESCH)):
 apps = json.loads(eigen('apps.json')); ziele = [b['id'] for a in apps for b in a.get('beispiele', [])] + [a['start'] for a in apps if a.get('start')]
 pruefe('apps.json, Beispiele', [z for z in ziele if z.split('/')[0] in knoten], da, 'Beispiel in apps.json anpassen')
 
+# Jeder Eintrag des Chemie-Buchs hat ein Molekül oder steht mit Absicht in ohne-molekuel.json: So fällt Neues auf
+ohne = json.loads(eigen('tests/ohne-molekuel.json'))
+ohne = {i for k, l in ohne.items() if k != 'hinweis' for i in l}
+gleich = {frozenset((x['von'], x['nach'])) for x in quer if x.get('art') == 'gleich'}
+mit = {i for p in gleich if any(j.startswith('molekuele/') for j in p) for i in p if not i.startswith('molekuele/')}
+buch = {i for i in namen if i.startswith('biochemistry/')}
+pruefe('Chemie-Buch: jeder Eintrag hat ein Molekül oder steht in tests/ohne-molekuel.json', buch, mit | ohne, 'Molekül in chemie/build/molekuele.py ergänzen und in querverweise.json verknüpfen, sonst in tests/ohne-molekuel.json eintragen')
+pruefe('tests/ohne-molekuel.json: nichts Veraltetes', (ohne - buch) | (ohne & mit), set(), 'Zeile in tests/ohne-molekuel.json streichen')
+# Heißt ein Eintrag der Lern-App wie ein Molekül, müssen beide verbunden sein
+ruf = {}
+for d in json.loads(eigen('inhalte/molekuele.json'))['dinge']:
+    if d['id'].count('.') == 0 and d['id'] != 'molekuele/alle':
+        for n in [d['name'], *d.get('auch', [])[:-1]]: ruf[n.lower()] = d['id']
+de = {}
+for p, d in je[LERN].items():
+    de.update({f"{p}/{n['id']}": n['name'] for n in hol(LERN[0], LERN[1] + d['de']['file'])['nodes']})
+pruefe('Gleiche Namen in Lern-App und Chemie sind verbunden', {f'{i} = {ruf[n.lower()]}' for i, n in de.items() if n.lower() in ruf and frozenset((i, ruf[n.lower()])) not in gleich}, set(), 'Zeile „gleich“ in inhalte/querverweise.json ergänzen')
+
 modell = set(hol('humanmed', 'modelle/verweise.json'))
 pruefe('HumanMed → Lern-App', modell, da, 'in humanmed: npm run verweise, danach ' + BAU)
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/humanmed.json'))['nur'].items() for k in ks}
