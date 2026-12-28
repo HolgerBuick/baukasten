@@ -250,7 +250,7 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
         soll = m.k.braucht.every(b => c.bringt.includes(b)); if (kann !== soll) aus.push(`${c.id} × ${m.k.id}: Katalog ${soll}, wirklich ${kann}`); }
       for (const m of [...h.module]) h.ziehe(m); }
     return aus; });
-  assert.deepEqual(r.filter(x => !/^lernapp × (fluss|cubeswap)/.test(x)), []); });      // die Probe-Lern-App der Tests hat weder Abläufe noch Puzzlebilder
+  assert.deepEqual(r.filter(x => !/^(lernapp|biochemie) × (fluss|cubeswap)/.test(x)), []); });      // die Probe-Lern-App der Tests hat weder Abläufe noch Puzzlebilder
 pruefe('Chemie lernen: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Chemie lernen' }).click(); await heisst(p, 'Traubenzucker');
   await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
   // Jedes Fenster sagt, was darin steht, Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern

@@ -215,7 +215,7 @@
  {
   "id": "cubeswap",
   "name": "Cube Swap",
-  "text": "Das 3D-Würfelpuzzle: Setz zusammen, worüber du gerade liest.",
+  "text": "Über 100 Modelle in 3D: Organe, Knochen, Muskeln, Nerven, Moleküle. Tipp ein Teil an, sieh hinein oder mach ein Puzzle daraus.",
   "art": "ansicht",
   "app": true,
   "bild": "bilder/app-cubeswap.png",
@@ -229,7 +229,7 @@
    "quelle": "Cube Swap"
   },
   "kurz": "3D-Puzzle",
-  "fehlt": "Körperteilen mit Puzzlebild",
+  "fehlt": "Dingen mit 3D-Bild",
   "braucht": [
    "puzzle"
   ],
@@ -379,7 +379,8 @@
   "bringt": [
    "lernapp",
    "teile",
-   "verbindungen"
+   "verbindungen",
+   "puzzle"
   ],
   "anfang": "biochemistry/biochemistry",
   "pakete": [

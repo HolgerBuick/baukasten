@@ -87,6 +87,7 @@ pruefe('Cube Swap → Inhalte', puzzle, da, 'Kennung in cube-swap/baukasten.json
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/cubeswap.json'))['nur'].items() for k in ks}
 pruefe('inhalte/cubeswap.json auf dem Stand von Cube Swap', puzzle ^ liste, set(), BAU)
 teile, motive = set(re.findall(r"'(\w+)'", lies('cube-swap', 'js/parts.js'))), set(re.findall(r"'(\w+)'", re.search(r'const MOTIFS = \[(.*?)\]', lies('cube-swap', 'index.html'))[1]))
+neu = lies('cube-swap', 'js/bodies.js'); motive |= set(re.findall(r'^  (\w+):\{icon', neu, re.M)); teile |= set(re.findall(r'\["(\w+)","', neu))      # die Modelle aus tools/bodies.txt
 alle = [b.split(':') for l in bilder.values() for b in l]
 pruefe('Cube Swap: Puzzlebilder zu den Kennungen', [b[0] for b in alle], motive, 'in cube-swap: node tools/links.js')
 pruefe('Cube Swap: antippbare Teile', [b[1] for b in alle if b[1:]], teile, 'in cube-swap: node tools/links.js')
