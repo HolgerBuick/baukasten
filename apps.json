@@ -203,7 +203,7 @@
  {
   "id": "koerperpuzzle",
   "name": "Körper puzzeln",
-  "text": "Lies in der Lern-App und setz daneben Herz, Gehirn, Lunge oder Auge zusammen.",
+  "text": "Lies in der Lern-App und setz daneben Herz, Gehirn, Schädel oder Hand zusammen. Tippst du ein Teil an, steht der Text dazu da.",
   "farbe": "#7a3fb0",
   "module": [
    "cubeswap",

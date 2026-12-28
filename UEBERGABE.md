@@ -27,6 +27,7 @@ Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/b
 
 ## Cube Swap (27.12.2026)
 Holgers 3D-Würfelpuzzle (`HolgerBuick/cube-swap`), eigene App und fertiges Paar „Körper puzzeln“ mit der Lern-App. Puzzeln lässt sich nur, was ein Bild hat: `baukasten.json` dort, Abschrift `inhalte/cubeswap.json` (`bau.py`); die Inhalte sagen dafür `bringt: puzzle`. Gelöst meldet es `gewaehlt`; ein laufendes Spiel wird durch Lesen nicht verworfen. Am Handy meldet es beim ersten Zug `platz` und hat den Knopf „📖 Text zeigen“ zurück. Ohne Netz speichert es selbst, sobald man es einmal offen hatte; im Baukasten gibt es dafür keinen Schalter.
+Seit 28.12.2026: Teile mit Namen gibt es in allen Körpermodellen, in der Zelle und in den CT- und MRT-Schnitten (`js/parts.js` dort, die einzige Liste). Antippen meldet auch im Schnittmodus. Hat ein Ding mehrere Bilder, zeigt Cube Swap sie oben zur Auswahl, die mit antippbaren Teilen zuerst (`VERTRAG.md`, „Mehrere Bilder zu einem Ding“); Zuordnung und Reihenfolge macht `tools/links.js` dort. Ideen für später: Chemie (Moleküle aus Chemie 3D als Puzzle) und Geschichte (Bauwerke).
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
