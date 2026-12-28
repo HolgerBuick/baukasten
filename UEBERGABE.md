@@ -71,7 +71,7 @@ Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezu
 
 ## Offen
 - Querverweise sieht man nur im Baukasten, nicht in der Lern-App oder im ChronoGlobe allein.
-- `bringt`, `platte` und `pakete` stehen im Katalog je Inhalt von Hand; drei Wurzeln sind in `quellen/lernapp.html` fest eingetragen.
+- `bringt` und `platte` stehen im Katalog je Inhalt von Hand. Welche Bücher ein Inhalt bringt (`pakete`), trägt `inhalte/bau.py` nach `fach`, `nur` und `ohne` ein; ein neues Buch im Regal kommt so von selbst dazu.
 
 ## Erkenntnisse, die nicht verloren gehen sollen
 - „Abspielen“ braucht keine eigene Fähigkeit; Steuern geht über Aktionen, der Zustand einer Ansicht sind ihre Aktionswerte.
@@ -97,12 +97,12 @@ Repository `HolgerBuick/humanmed`, https://holgerbuick.github.io/humanmed/. In b
 - Zuordnung: `modelle/verweise.json` in HumanMed, erzeugt aus der Lern-App; danach hier `python3 inhalte/bau.py`. Etwa 300 kleine Teile, vor allem Hautstellen, haben noch keinen Text; HumanMed sagt das beim Antippen.
 
 ## ChronoGlobe
-Repository `HolgerBuick/chronoglobe`. Ansicht `globus` öffnet `#kennung` und meldet `gewaehlt`. Die Ereignisse (`geschichte`) kommen aus `chronoglobe/lernen/`, demselben Ordner, aus dem auch die Lern-App liest; `quellen/lernapp.html` bekommt ihn über `ort`.
+Repository `HolgerBuick/chronoglobe`. Ansicht `globus` öffnet `#kennung` und meldet `gewaehlt`. Die Ereignisse (`geschichte`) sind die Bücher mit dem Fach `geschichte` im gemeinsamen Regal (`colab-knowledge-graph`, `buecher/`, Regeln dort in `README.md`); auch ChronoGlobe und die Lern-App lesen daraus.
 Themen wie „Seuchen & Natur“ haben keinen Ort; die Kugel zeigt dann ein Ereignis daraus.
 
 ## Radio-Zeitmaschine
-Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschichtsdaten, nicht am Globus: Ereignisse von 1900 bis 1991 haben in `chronoglobe/lernen/` ein Feld `radio` (Jahr oder Anlass im Radio).
-- Ein Ereignis soll nie nur auf sein Jahr zeigen, wenn es eine passende Aufnahme gibt, sonst laufen beliebige Sender. Neuer Anlass: in `radiotimemachine/tools/add_events.py`, Liste `K`, dann `--ausgesucht`; in ChronoGlobe `| radio anlass` ans Ereignis, dann `lernen/bauen.py` und `build.py`.
+Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschichtsdaten, nicht am Globus: Ereignisse von 1900 bis 1991 haben im gemeinsamen Regal ein Feld `radio` (Jahr oder Anlass im Radio).
+- Ein Ereignis soll nie nur auf sein Jahr zeigen, wenn es eine passende Aufnahme gibt, sonst laufen beliebige Sender. Neuer Anlass: in `radiotimemachine/tools/add_events.py`, Liste `K`, dann `--ausgesucht`; im Regal `radio=anlass` in `zeit_ort.txt` des Buchs, dann `buecher/bauen.py`.
 - Dreht man am Radio ein Jahr ein, findet der Baukasten das Ereignis auch über das Jahr (`auch` im Katalog), selbst wenn es einen eigenen Anlass hat.
 - Ausgesuchte Aufnahmen je Ereignis stehen in `radiotimemachine/tools/add_events.py` (Liste `K`, eintragen mit `--ausgesucht`). Ohne eigene Aufnahme, also nur mit Jahr: Tsushima, Gallipoli, Somme, Spanische Grippe.
 - Hin: `#1930` oder `#mauerfall`. Zurück: Das Radio meldet beim Drehen `gewaehlt {wert}`, der Rahmen sucht das Ereignis dazu.
@@ -111,7 +111,7 @@ Repository `HolgerBuick/radiotimemachine`. Ansicht `radio`, hängt an den Geschi
 
 ## Daten und Apps sind getrennt
 `geschichte` und `lernapp` sind Inhalte, `globus`, `lernen`, `radio`, `humanmed` Ansichten. Die Lern-App allein fragt auf der Startseite: Körper, Geschichte oder eigene Inhalte (`#own` in der Lern-App).
-Ohne Baukasten geöffnet fragt sie dasselbe selbst. Themen kommen aus den Katalogen (`about` in deren `index.json`), die App kennt kein Fach. Ein neues Thema braucht nur einen neuen Katalog.
+Ohne Baukasten geöffnet fragt sie dasselbe selbst. Fächer und Bücher stehen im gemeinsamen Regal (`subjects` und `datasets` in dessen `index.json`), die App kennt kein Fach.
 
 ## Eigene Inhalte und Abgleich (26.12.2026)
 Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt ein selbst geschriebener Eintrag „Knochen“ zu HumanMed? Regel: verbunden wird über die Kennung, Namen in allen Sprachen helfen beim Finden, der Mensch bestätigt (`VERTRAG.md`, „Gleiches erkennen“).
@@ -122,7 +122,7 @@ Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt 
 - Ohne Treffer bleibt der Eintrag lernbar, nur ohne 3D-Bild. „↔“ in der Liste zeigt, was verbunden ist. Von Hand verbinden und lösen geht auf der Karte.
 
 ## Lern-App
-Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und „Inhalte der Lern-App“ (ihre Texte, Quelle).
+Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Zwei Bausteine: „Lern-App“ (die App selbst, Ansicht) und die Bücher aus dem gemeinsamen Regal (`buecher/`, gehört keiner App; Quelle).
 - Beide Apps liegen unter derselben Adresse, darum gilt im Baukasten derselbe Lernstand.
 - Beim Lernen meldet sie eine Struktur erst nach der Antwort, damit das Modell nichts verrät. Eine Auswahl von außen unterbricht die Runde nicht, sie bietet nur „Öffnen“ an.
 - Hat sie wenig Höhe, blendet sie ihr Suchfeld aus und macht die untere Leiste schmal (Klasse `hosted`).

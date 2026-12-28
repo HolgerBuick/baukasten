@@ -1,5 +1,5 @@
 """Erzeugt die Beispielinhalte. python3 inhalte/bau.py
-HumanMed, Chemie und die Lern-App (colab-knowledge-graph) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
+HumanMed, Chemie und das gemeinsame Regal (colab-knowledge-graph, buecher/) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
 Ob danach alles zusammenpasst, sagt python3 tests/bezuege.py."""
 import json, math, os, re, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -7,7 +7,8 @@ def nachbar(projekt, pfad):   # still überspringen hieße: Die Listen veralten,
     if os.path.exists(f'../../{projekt}/{pfad}'): return f'../../{projekt}/{pfad}'
     sys.exit(f'Es fehlt ../{projekt}/{pfad}. Bitte HolgerBuick/{projekt} neben diesen Ordner holen.')
 H = nachbar('humanmed', 'modelle/verweise.json')
-L = nachbar('colab-knowledge-graph', 'learning-app/datasets/')
+L = nachbar('colab-knowledge-graph', 'buecher/')
+BUECHER = {d['file'][:-5]: d for d in json.load(open(L + 'index.json'))['datasets']}
 def schreibe(datei, **d): json.dump(d, open(datei, 'w'), ensure_ascii=False, separators=(',', ':'))
 def v(i, von, nach, name, art=None): return {'id': i, 'von': von, 'nach': nach, 'name': name, **({'art': art} if art else {})}
 
@@ -103,14 +104,13 @@ schreibe('cubeswap.json', nur=puzzle)
 
 # ---- Namen der Körperteile, damit HumanMed auch ohne die Lern-App etwas zu sagen hat
 # Dieselben Kennungen wie in den Inhalten der Lern-App, deshalb passt beides ohne Übersetzung zusammen.
-paketname = {d['id'] if 'id' in d else d['file'].split('/')[-1][:-5]: d['de']['label'] for d in json.load(open(L + 'index.json'))['datasets'] if 'de' in d}
-wurzeln, dinge, pakete = {'nervous-system': 'nervous_system', 'cell-biology': 'cell', 'common-diseases': 'diseases'}, [], []
+dinge, pakete = [], []
 for p, ks in nur.items():
     alle = {n['id']: n for n in json.load(open(f'{L}de/{p}.json'))['nodes']}
-    wurzel, will = wurzeln.get(p, p.replace('-', '_')), {}
+    wurzel, will = BUECHER[p].get('root', p.replace('-', '_')), {}
     for k in [wurzel] + ks:
         while k in alle and k not in will: will[k] = 1; k = alle[k].get('parent')
-    pakete.append({'id': p, 'name': paketname[p], 'wurzel': f'{p}/{wurzel}'})
+    pakete.append({'id': p, 'name': BUECHER[p]['de']['label'], 'wurzel': f'{p}/{wurzel}'})
     for k, n in alle.items():
         if k in will: dinge.append({'id': f'{p}/{k}', 'name': n['name'], **({'teilVon': f"{p}/{n['parent']}"} if n.get('parent') in will else {}), 'auch': [x for x in dict.fromkeys([n.get('en'), *(n.get('synonyms') or [])]) if x and x != n['name']], 'eigenschaften': {}})
 # Lateinische Namen aus dem 3D-Modell, zum Wiederfinden eigener Einträge. Ein Teil im Modell ist nicht immer genau das Ding (Lider → Wimpern),
@@ -124,3 +124,11 @@ for i, (_, lagen, *_rest) in json.load(open(H)).items():
     if neu: mehr[i] = neu
 open('koerper-namen.json', 'w').write(json.dumps(mehr, ensure_ascii=False, separators=(',', ':')))
 schreibe('koerper.json', name='Namen der Körperteile', pakete=pakete, dinge=dinge)
+
+# ---- Welche Bücher ein Inhalt bringt, folgt aus seinen Einstellungen (fach, nur, ohne): Ein neues Buch im Regal steht so von selbst im Katalog
+katalog = json.load(open('../katalog.json'))
+for k in katalog:
+    if k['adresse'] != 'quellen/lernapp.html': continue
+    e = k['einstellungen']
+    k['pakete'] = sorted(p for p, d in BUECHER.items() if d['subject'] == e.get('fach', d['subject']) and p in e.get('nur', [p]) and p not in e.get('ohne', []))
+open('../katalog.json', 'w').write(json.dumps(katalog, ensure_ascii=False, indent=1) + '\n')

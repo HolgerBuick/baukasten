@@ -1,14 +1,14 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Inhalte der Lern-App</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bücher aus dem gemeinsamen Regal</title>
 <script type="module">
-// Übersetzt Datensätze im Format der Lern-App in den Vertrag. Jeder Datensatz ist ein Paket und wird erst bei Bedarf geladen.
-// Einstellungen: ort (Ordner mit index.json, sonst die Lern-App selbst), name (wer sie anbietet), quelle (Satz unter den Texten),
-// nur / ohne (Listen von Datensätzen, damit zwei Bausteine sich die Lern-App teilen können),
+// Übersetzt die Bücher des gemeinsamen Regals (colab-knowledge-graph, Ordner buecher/) in den Vertrag. Jedes Buch ist ein Paket und wird erst bei Bedarf geladen.
+// Einstellungen: ort (anderer Ordner mit index.json), name (wer sie anbietet), quelle (Satz unter den Texten),
+// fach / nur / ohne (welche Bücher dieser Baustein bringt; fach wie `subject` in index.json, nur und ohne sind Listen),
 // geo (Name des Merkmals, das nur Dinge mit einem Ort auf der Erde bekommen; sein Wert ist ihre Kennung)
 import { Vorrat, quelle, liesJson } from '../quelle.js';
 import { uebersetze, MERKMALE } from '../lernformat.js';
 const v = new Vorrat(), paket = new Map(), nachTitel = new Map();
 let ort, einst = {}, liste = [], fertig; const bereit = new Promise(ja => fertig = ja);
-const weg = () => `${einst.name ?? 'Die Lern-App'} ist gerade nicht erreichbar`;
+const weg = () => `${einst.name ?? 'Das Bücherregal'} ist gerade nicht erreichbar`;
 const lies = p => liesJson(new URL(p, ort));
 const lade = p => p.da ??= lies(p.datei).then(d => {
   if (!d.nodes) return;
@@ -19,15 +19,14 @@ const vor = async ids => { await bereit; await Promise.all((ids ? [...new Set(id
 const dienste = v.dienste(vor), verbindungen = dienste.verbindungen;
 dienste.verbindungen = async p => { await bereit; if (p.ids.some(i => paket.has(i.split('/')[0]))) await Promise.all(liste.filter(k => k.verweist).map(k => lade(k).catch(() => {}))); return verbindungen(p); };
 dienste.mitnehmen = async () => { await bereit; if (!liste.length) throw Error(weg()); return { adressen:['index.json', ...liste.map(p => p.datei)].map(p => new URL(p, ort).href) }; };
-const wurzeln = { 'nervous-system':'nervous_system', 'cell-biology':'cell', 'common-diseases':'diseases' };
-const l = await quelle({ name:'Lern-App', merkmale:MERKMALE, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
+const l = await quelle({ name:'Bücher', merkmale:MERKMALE, quelle:'Aus Fachwissen, nicht gegen ein Lehrbuch geprüft' }, dienste);
 if (l) try {
   einst = l.umgebung.einstellungen; const e = einst.ort;
   if (einst.quelle) l.melde('karte', { quelle:einst.quelle });
-  ort = e ? new URL(e, l.umgebung.basis) : new URL('https://holgerbuick.github.io/colab-knowledge-graph/learning-app/datasets/');
+  ort = e ? new URL(e, l.umgebung.basis) : new URL('https://holgerbuick.github.io/colab-knowledge-graph/buecher/');
   const alle = (await lies('index.json')).datasets.filter(d => d.de && !d.type), kurz = d => d.file.replace('.json', '');
   for (const d of alle) nachTitel.set(d.title, kurz(d));   // Verweise dürfen auch in Datensätze führen, die ein anderer Baustein bringt
-  liste = alle.filter(d => (!einst.nur || einst.nur.includes(kurz(d))) && !einst.ohne?.includes(kurz(d))).map(d => ({ id:d.file.replace('.json', ''), titel:d.title, name:d.de.label, datei:d.de.file, verweist:!!d.pattern })).map(p => ({ ...p, wurzel:p.id + '/' + (wurzeln[p.id] ?? p.id.replaceAll('-', '_')) }));
+  liste = alle.filter(d => (!einst.fach || d.subject === einst.fach) && (!einst.nur || einst.nur.includes(kurz(d))) && !einst.ohne?.includes(kurz(d))).map(d => ({ id:kurz(d), titel:d.title, name:d.de.label, datei:d.de.file, verweist:!!d.pattern, wurzel:`${kurz(d)}/${d.root ?? kurz(d).replaceAll('-', '_')}` }));
   for (const p of liste) paket.set(p.id, p);
   l.melde('karte', { stoerung:null, pakete:liste.map(p => ({ id:p.id, name:p.name, wurzel:p.wurzel })) });
 } catch { l.melde('karte', { stoerung:weg() }); } finally { fertig(); }

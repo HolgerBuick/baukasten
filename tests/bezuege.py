@@ -22,11 +22,9 @@ def pruefe(was, soll, da, tun):
     print(f"{'FEHLT' if weg else 'gut  '} {was}{f' ({len(soll)})' if soll else ''}")
     if weg: fehler.append(was); print(f"      {len(weg)}: {', '.join(weg[:10])}\n      → {tun}")
 
-LERN, GESCH = ('colab-knowledge-graph', 'learning-app/datasets/'), ('chronoglobe', 'lernen/')
-aufgaben, je = [], {}
-for ort in (LERN, GESCH):
-    je[ort] = {d['file'][:-5]: d for d in hol(ort[0], ort[1] + 'index.json')['datasets'] if d.get('de')}
-    aufgaben += [(p, ort, d['de']['file']) for p, d in je[ort].items()]
+REGAL = 'colab-knowledge-graph', 'buecher/'
+buecher = {d['file'][:-5]: d for d in hol(REGAL[0], REGAL[1] + 'index.json')['datasets']}
+aufgaben = [(p, REGAL, d['de']['file']) for p, d in buecher.items()]
 with ThreadPoolExecutor(8) as pool:
     knoten = dict(zip([a[0] for a in aufgaben], pool.map(lambda a: hol(a[1][0], a[1][1] + a[2])['nodes'], aufgaben)))
 namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
@@ -38,9 +36,8 @@ quer = json.loads(eigen('inhalte/querverweise.json'))
 pruefe('inhalte/querverweise.json', [x[e] for x in quer for e in ('von', 'nach')], da, 'Kennung dort anpassen')
 pruefe('Querverweise ohne Erklärtexte: Wissen steht in den Bibliotheken', [f"{x['von']} → {x['nach']}" for x in quer if 'text' in x], set(), 'Satz in die Bibliothek verschieben, VERTRAG.md „Querverweise“')
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
-for kids, ort in ((('lernapp', 'biochemie'), LERN), (('geschichte',), GESCH)):
-    a, b = {p for k in kids for p in katalog[k]['pakete']}, set(je[ort])
-    pruefe(f"katalog.json, pakete von {' und '.join(kids)}", a ^ b, set(), 'pakete im Katalog angleichen')
+im_katalog = [p for k in katalog.values() if k['adresse'] == 'quellen/lernapp.html' for p in k['pakete']]
+pruefe('katalog.json: Jedes Buch des Regals gehört zu genau einem Inhalt', set(im_katalog) ^ set(buecher) | {p for p in im_katalog if im_katalog.count(p) > 1}, set(), BAU + '; neues Fach: dafür einen Inhalt im Katalog anlegen (einstellungen: fach)')
 apps = json.loads(eigen('apps.json')); ziele = [b['id'] for a in apps for b in a.get('beispiele', [])] + [a['start'] for a in apps if a.get('start')]
 pruefe('apps.json, Beispiele', [z for z in ziele if z.split('/')[0] in knoten], da, 'Beispiel in apps.json anpassen')
 
@@ -58,8 +55,8 @@ for d in json.loads(eigen('inhalte/molekuele.json'))['dinge']:
     if d['id'].count('.') == 0 and d['id'] != 'molekuele/alle':
         for n in [d['name'], *d.get('auch', [])[:-1]]: ruf[n.lower()] = d['id']
 de = {}
-for p, d in je[LERN].items():
-    de.update({f"{p}/{n['id']}": n['name'] for n in hol(LERN[0], LERN[1] + d['de']['file'])['nodes']})
+for p, d in buecher.items():
+    de.update({f"{p}/{n['id']}": n['name'] for n in hol(REGAL[0], REGAL[1] + d['de']['file'])['nodes']})
 pruefe('Gleiche Namen in Lern-App und Chemie sind verbunden', {f'{i} = {ruf[n.lower()]}' for i, n in de.items() if n.lower() in ruf and frozenset((i, ruf[n.lower()])) not in gleich}, set(), 'Zeile „gleich“ in inhalte/querverweise.json ergänzen')
 
 modell = set(hol('humanmed', 'modelle/verweise.json'))
@@ -75,7 +72,7 @@ liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/chemie.json'))['nur']
 pruefe('inhalte/chemie.json und molekuele.json auf dem Stand von Chemie', (chemie ^ liste) | (chemie - da), set(), BAU)
 
 momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
-pruefe('Radio-Momente im ChronoGlobe', [n['radio'] for p in je[GESCH] for n in knoten[p] if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in chronoglobe das Feld radio anpassen, dann lernen/bauen.py und build.py')
+pruefe('Radio-Momente in den Büchern', [n['radio'] for ns in knoten.values() for n in ns if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in colab-knowledge-graph, buecher/quellen/<buch>/zeit_ort.txt radio=… anpassen, dann buecher/bauen.py')
 
 programm = hol('fernseher', 'programm.json')['sendungen']
 pruefe('Fernseher → Inhalte', [s['id'] for s in programm], da, 'in fernseher: python3 tools/baue_programm.py')

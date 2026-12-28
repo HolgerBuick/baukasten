@@ -4,7 +4,10 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const EIGEN = 'http://localhost:8811/', FREMD = 'http://localhost:8812/', server = [await starte(8811), await starte(8812)];
 const browser = await chromium.launch({ args:['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), pruefungen = [];
 const pruefe = (name, tu, erlaubt, speicher) => pruefungen.push({ name, tu, erlaubt, speicher });   // speicher: mit Service Worker
-const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', de:{ file:'de/cell-biology.json', label:'Zelle' } }, { file:'biochemistry.json', de:{ file:'de/biochemistry.json', label:'Biochemie' } }] },
+// Das gemeinsame Regal, klein nachgestellt: `fach` trennt Körper und Geschichte wie im echten
+const REGAL = /colab-knowledge-graph\/buecher\//, buch = r => r.request().url().split('/buecher/')[1];
+const regal = (koerper, welt) => ({ ...koerper, ...welt, 'index.json':{ datasets:[...koerper['index.json'].datasets.map(d => ({ subject:'koerper', ...d })), ...welt['index.json'].datasets.map(d => ({ subject:'geschichte', ...d }))] } });
+const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', root:'cell', de:{ file:'de/cell-biology.json', label:'Zelle' } }, { file:'biochemistry.json', de:{ file:'de/biochemistry.json', label:'Biochemie' } }] },
   'de/biochemistry.json':{ meta:{}, nodes:[{ id:'biochemistry', name:'Biochemie', parent:null }, { id:'water', name:'Wasser', parent:'biochemistry' }, { id:'glucose', name:'Glukose', parent:'biochemistry', function:'Zucker im Blut.' }], edges:[{ from:'glucose', to:'water', name:'wird zu' }] },
   'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
   'de/cell-biology.json':{ meta:{ label:'Zelle' }, nodes:[{ id:'cell', name:'Zelle', parent:null }], edges:[] } };
@@ -12,6 +15,7 @@ const E = (id, name, year, geo) => ({ id, name, year, geo, parent:'thema-seuchen
 const WELT = { 'index.json':{ datasets:[{ title:'W', file:'weltgeschichte-1347-1789.json', de:{ file:'de/weltgeschichte-1347-1789.json', label:'Weltgeschichte' } }, { title:'X', file:'weltgeschichte-1900-1991.json', de:{ file:'de/weltgeschichte-1900-1991.json', label:'20. Jahrhundert' } }] },
   'de/weltgeschichte-1900-1991.json':{ meta:{}, nodes:[{ id:'thema-seuchen', name:'Neues', parent:null }, { ...E('mondlandung', 'Mondlandung', 1969, [28.6, -80.6]), radio:'mond' }, { ...E('salzmarsch', 'Salzmarsch', 1930, [20.9, 72.8]), radio:'1930' }, { ...E('zweites', 'Zweites', 1930, [1, 2]), radio:'1930' }, { ...E('gagarin', 'Gagarin', 1961, [45.9, 63.3]), radio:'gagarin' }], edges:[] },
   'de/weltgeschichte-1347-1789.json':{ meta:{ description:'Ereignisse.' }, nodes:[{ id:'thema-seuchen', name:'Seuchen', parent:null }, E('pest', 'Die Pest', 1347, [38.19, 15.55]), E('armada', 'Die Armada', 1588, [50.9, 1.5])], edges:[{ id:'a', from:'pest', to:'armada', name:'Folge' }] } };
+const ALLES = regal(LERN, WELT);
 
 // Was jemand in der Lern-App selbst angelegt hat, liegt in ihrem Speicher auf diesem Gerät
 const MEINS = { meta:{ title:'Mein Bein' }, nodes:[{ id:'bein', name:'Mein Bein', parent:null }, { id:'k1', name:'Femur (Knochen)', synonyms:['Os femoris'], parent:'bein', function:'Meine Notiz.' }, { id:'k2', name:'Zelle', parent:'bein' }, { id:'k3', name:'Salbe', synonyms:['HA'], parent:'bein' }, { id:'k4', name:'Gipsverband', parent:'bein' }], edges:[{ from:'k1', to:'k4', name:'braucht' }] };
@@ -64,9 +68,9 @@ pruefe('ChronoGlobe meldet, was angetippt wurde: Der Fernseher folgt, und ohne V
   assert.equal(await tv.locator('i').textContent(), '#chronoglobe/q83958'); assert.equal(await p.getByText('Das gibt es hier nicht').isVisible(), false);
   await globus.getByText('pyramiden-von-gizeh').click(); await tv.getByText('#chronoglobe/pyramiden-von-gizeh', { exact:true }).waitFor(); await tv.getByText('q8423').click(); await globus.getByText('#q8423', { exact:true }).waitFor(); });
 pruefe('Betrifft: Ein Ding ohne eigenes Bild zeigt, was es betrifft, sonst das Umgebende', async p => {
-  const L = { 'index.json':{ datasets:[{ title:'S', file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { title:'K', pattern:{}, file:'common-diseases.json', de:{ file:'de/common-diseases.json', label:'Krankheiten' } }] }, 'de/skeletal-system.json':LERN['de/skeletal-system.json'],
+  const L = { 'index.json':{ datasets:[{ title:'S', file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { title:'K', pattern:{}, file:'common-diseases.json', root:'diseases', de:{ file:'de/common-diseases.json', label:'Krankheiten' } }] }, 'de/skeletal-system.json':LERN['de/skeletal-system.json'],
     'de/common-diseases.json':{ meta:{}, nodes:[{ id:'diseases', name:'Krankheiten', parent:null }, { id:'bruch', name:'Bruch', parent:'diseases', refs:[['S', 'femur', 'Femur']] }, { id:'weich', name:'Weiche Knochen', parent:'diseases', refs:[['S', 'hydroxyapatite', 'HA']] }], edges:[] } };
-  await p.route(/colab-knowledge-graph\/learning-app\/datasets\//, r => r.fulfill({ json:L[r.request().url().split('/datasets/')[1]], headers:{ 'access-control-allow-origin':'*' } }));
+  const R = regal(L, WELT); await p.route(REGAL, r => r.fulfill({ json:R[buch(r)], headers:{ 'access-control-allow-origin':'*' } }));
   const modell = async s => { for (let i = 0; i < 40; i++) { if (p.frames().some(f => f.url().endsWith('/humanmed/#s=' + s))) return; await p.waitForTimeout(100); } assert.fail('nicht gezeigt: ' + s + ' statt ' + p.frames().map(f => f.url())); };
   await p.goto(EIGEN + '?app=medizin#common-diseases/bruch'); await heisst(p, 'Bruch'); await p.getByText('Betrifft „Oberschenkelknochen“.').waitFor(); await modell('skeletal-system/femur');
   await p.evaluate(() => location.hash = '#common-diseases/weich'); await heisst(p, 'Weiche Knochen'); await p.getByText('Betrifft „Skelett“.').waitFor(); await modell('skeletal-system/skeletal_system'); });
@@ -75,12 +79,11 @@ pruefe('Querverweise: Von der Geschichte zur Krankheit und zurück, das andere T
   const quer = JSON.parse(fs.readFileSync('inhalte/querverweise.json')), kat = JSON.parse(fs.readFileSync('katalog.json')), pakete = new Set(kat.flatMap(k => k.pakete ?? []));
   for (const q of quer) for (const e of [q.von, q.nach]) assert(pakete.has(e.split('/')[0]), 'Kein Inhalt im Katalog bringt ' + e);
   const N = (id, name, parent, mehr) => ({ id, name, parent, function:name + '.', ...mehr }), D = (titel, id, mehr) => ({ title:titel, file:id + '.json', de:{ file:'de/' + id + '.json', label:titel }, ...mehr });
-  const L = { 'index.json':{ datasets:[D('Abwehr', 'immune-system'), D('Atmung', 'respiratory-system'), D('Krankheiten', 'common-diseases', { pattern:{} })] },
+  const L = { 'index.json':{ datasets:[D('Abwehr', 'immune-system'), D('Atmung', 'respiratory-system'), D('Krankheiten', 'common-diseases', { pattern:{}, root:'diseases' })] },
     'de/immune-system.json':{ meta:{}, nodes:[N('immune_system', 'Abwehr', null), N('lymph_node', 'Lymphknoten', 'immune_system')], edges:[] }, 'de/respiratory-system.json':{ meta:{}, nodes:[N('respiratory_system', 'Atmung', null), N('trachea', 'Luftröhre', 'respiratory_system')], edges:[] },
     'de/common-diseases.json':{ meta:{}, nodes:[N('diseases', 'Krankheiten', null), N('influenza', 'Grippe', 'diseases', { refs:[['Atmung', 'trachea', 'Luftröhre']] })], edges:[] } };
   const W = structuredClone(WELT); W['de/weltgeschichte-1900-1991.json'].nodes.push(E('spanische-grippe', 'Spanische Grippe', 1918, [39, -96.8])); let koerper = 0;
-  await p.route(/colab-knowledge-graph\/learning-app\/datasets\//, r => { koerper++; return r.fulfill({ json:L[r.request().url().split('/datasets/')[1]], headers:{ 'access-control-allow-origin':'*' } }); });
-  await p.route(/chronoglobe\/lernen\//, r => r.fulfill({ json:W[r.request().url().split('/lernen/')[1]], headers:{ 'access-control-allow-origin':'*' } }));
+  const R = regal(L, W); await p.route(REGAL, r => { if (buch(r) in L && buch(r) !== 'index.json') koerper++; return r.fulfill({ json:R[buch(r)], headers:{ 'access-control-allow-origin':'*' } }); });
   const zeigt = async s => { for (let i = 0; i < 60; i++) { if (p.frames().some(f => f.url().endsWith(s))) return; await p.waitForTimeout(100); } assert.fail('nicht gezeigt: ' + s + ' statt ' + p.frames().map(f => f.url())); };
   const chip = n => p.locator('#karte, #leiste').getByRole('button', { name:n, exact:true });
   await p.goto(EIGEN + '?app=geschichte#weltgeschichte-1347-1789/armada'); await heisst(p, 'Die Armada'); await p.waitForTimeout(600); assert.equal(koerper, 0, 'Ohne Verweis wird nichts geholt');
@@ -92,10 +95,9 @@ pruefe('Querverweise: Von der Geschichte zur Krankheit und zurück, das andere T
   await p.goto('about:blank'); await p.goto(EIGEN + '?app=medizin#immune-system/lymph_node'); await heisst(p, 'Lymphknoten'); await chip('Die Pest').click(); await heisst(p, 'Die Pest'); await p.getByText('Betrifft „Lymphknoten“.').waitFor(); await zeigt('#id=weltgeschichte-1347-1789/pest');
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,lernen,globus&x#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await p.getByText('Betrifft „Luftröhre“.').waitFor({ state:'attached' }).catch(() => assert.fail('Zwei Schritte: Ereignis → Krankheit → Organ')); });
 pruefe('Dauert das Finden lange, bleibt nicht der Treffer von vorhin stehen', async p => {
-  const L = { 'index.json':{ datasets:[{ title:'K', pattern:{}, file:'common-diseases.json', de:{ file:'de/common-diseases.json', label:'Krankheiten' } }] }, 'de/common-diseases.json':{ meta:{}, nodes:[{ id:'influenza', name:'Grippe', parent:null }], edges:[] } };
+  const L = { 'index.json':{ datasets:[{ title:'K', pattern:{}, file:'common-diseases.json', root:'diseases', de:{ file:'de/common-diseases.json', label:'Krankheiten' } }] }, 'de/common-diseases.json':{ meta:{}, nodes:[{ id:'influenza', name:'Grippe', parent:null }], edges:[] } };
   const W = structuredClone(WELT); W['de/weltgeschichte-1900-1991.json'].nodes.push({ ...E('spanische-grippe', 'Spanische Grippe', 1918, [39, -96.8]), radio:'1918' });
-  await p.route(/colab-knowledge-graph\/learning-app\/datasets\//, r => r.fulfill({ json:L[r.request().url().split('/datasets/')[1]], headers:{ 'access-control-allow-origin':'*' } }));
-  await p.route(/chronoglobe\/lernen\//, r => r.fulfill({ json:W[r.request().url().split('/lernen/')[1]], headers:{ 'access-control-allow-origin':'*' } }));
+  const R = regal(L, W); await p.route(REGAL, r => r.fulfill({ json:R[buch(r)], headers:{ 'access-control-allow-origin':'*' } }));
   await p.route(/\/kern\.js$/, async r => { const a = await r.fetch(), t = await a.text(), neu = t.replace("await probiere([ding], 'genau');", "$& await new Promise(ja => setTimeout(ja, 1200));"); assert.notEqual(t, neu); return r.fulfill({ response:a, body:neu }); });
   await p.goto(EIGEN + '?app=radioglobus#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await p.locator('#leiste').getByRole('button', { name:'Grippe', exact:true }).click(); await heisst(p, 'Grippe');
   for (const i of [0, 1]) await p.locator('.wie').nth(i).getByText('Kommt vor bei „Spanische Grippe“.').waitFor(); });
@@ -381,7 +383,7 @@ pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter V
   let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html|fernseher\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
-  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/datasets/')).length), 4);
+  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 6);
   await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
 for (const [a, was] of Object.entries({ raster:'Fe', raum:null, fluss:'Lager prüfen', werte:'Drehzahl', fremd:null })) pruefe(`Ansicht allein: ${a}`, async p => {
   await p.goto(EIGEN + `ansichten/${a}.html`); if (was) await p.getByText(was, { exact:true }).first().waitFor(); else if (a === 'fremd') await p.locator('iframe[src*="openstreetmap"]').waitFor();
@@ -395,7 +397,7 @@ await Promise.all(Array.from({ length:5 }, async () => { for (let x; x = schlang
   const k = await browser.newContext({ viewport:{ width:390, height:800 }, isMobile:true, hasTouch:true, locale:'de-DE', serviceWorkers:x.speicher ? 'allow' : 'block' }), p = await k.newPage(), fehler = []; p.setDefaultTimeout(8000);
   p.on('pageerror', e => /Service worker is disabled because the context is sandboxed/.test(e.message) || fehler.push(e.message));   // kommt von der Sperre des Prüfwerkzeugs
   p.on('console', m => m.type() === 'error' && fehler.push(m.text()));
-  await k.route(/^https:/, r => { const u = r.request().url(), d = LERN[u.split('/datasets/')[1]] ?? WELT[u.split('/chronoglobe/lernen/')[1]]; return d ? r.fulfill({ json:d, headers:{ 'access-control-allow-origin':'*' } }) : r.fulfill({ contentType:'text/html', body:'Fremde Seite' }); });
+  await k.route(/^https:/, r => { const u = r.request().url(), d = ALLES[u.split('/buecher/')[1]]; return d ? r.fulfill({ json:d, headers:{ 'access-control-allow-origin':'*' } }) : r.fulfill({ contentType:'text/html', body:'Fremde Seite' }); });
   const t = Date.now(); try { await x.tu(p); const f = fehler.filter(f => !x.erlaubt?.test(f)); assert.deepEqual(f, [], 'Fehler im Browser'); console.log('gut     ', x.name, `${Date.now() - t} ms`); }
   catch (f) { schlecht++; console.log('SCHLECHT', x.name, '\n   ', String(f.message).slice(0, 700), fehler.join('\n    ')); }
   await k.close(); } }));
