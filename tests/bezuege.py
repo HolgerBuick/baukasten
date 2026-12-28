@@ -31,7 +31,7 @@ with ThreadPoolExecutor(8) as pool:
     knoten = dict(zip([a[0] for a in aufgaben], pool.map(lambda a: hol(a[1][0], a[1][1] + a[2])['nodes'], aufgaben)))
 namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
 da = set(namen)
-for f in ('elemente', 'molekuele', 'bestellung', 'orte'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
+for f in ('elemente', 'molekuele', 'bestellung', 'orte', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
 
 BAU = 'im Baukasten: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
@@ -81,6 +81,11 @@ programm = hol('fernseher', 'programm.json')['sendungen']
 pruefe('Fernseher → Inhalte', [s['id'] for s in programm], da, 'in fernseher: python3 tools/baue_programm.py')
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/fernseher.json'))['nur'].items() for k in ks}
 pruefe('inhalte/fernseher.json auf dem Stand des Fernsehers', {s['id'] for s in programm} ^ liste, set(), BAU)
+globus = lies('chronoglobe', 'index.html')
+fest = json.JSONDecoder().raw_decode(globus[globus.index('const DATEN=') + 12:])[0]
+punkte = {'chronoglobe/' + z[0].lower() for k in re.findall(r"(\w+):\['", re.search(r'const KATS=\{.*?\};', globus)[0]) for z in hol('chronoglobe', f'punkte/{k}.json')}
+pruefe('Weitere Ereignisse → ChronoGlobe', [s['id'] for s in programm if s['id'].startswith('chronoglobe/')], punkte | {'chronoglobe/' + d['id'] for d in fest if not d.get('lp')}, 'in fernseher: Kennung in videos.json anpassen, python3 tools/baue_programm.py')
+pruefe('ChronoGlobe ohne eigene Videos: Die gehören dem Fernseher', re.findall(r'youtube[\w.-]*|ytimg', lies('chronoglobe', 'src/app.html'), re.I), set(), 'Video in fernseher/videos.json eintragen, in ChronoGlobe entfernen')
 
 bilder = hol('cube-swap', 'baukasten.json'); puzzle = set(bilder)      # je Kennung eine Liste „motiv“ oder „motiv:teil“, das beste Bild zuerst
 pruefe('Cube Swap → Inhalte', puzzle, da, 'Kennung in cube-swap/baukasten.json anpassen')

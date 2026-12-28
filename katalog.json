@@ -419,6 +419,25 @@
   ]
  },
  {
+  "id": "ereignisse",
+  "name": "Weitere Ereignisse",
+  "text": "Ereignisse und Menschen aus ChronoGlobe, die in keinem Lernpaket stehen, zu denen es aber ein Video gibt.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/ereignisse.json"
+  },
+  "platte": "geschichte",
+  "bringt": [
+   "video",
+   "globus",
+   "teile"
+  ],
+  "pakete": [
+   "chronoglobe"
+  ]
+ },
+ {
   "id": "eigenes",
   "name": "Eigene Inhalte",
   "text": "Was du in der Lern-App selbst angelegt hast. Es bleibt auf diesem Gerät.",

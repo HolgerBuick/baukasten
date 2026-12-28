@@ -84,6 +84,16 @@ sendungen = {}
 for s in json.load(open(nachbar('fernseher', 'programm.json')))['sendungen']:
     sendungen.setdefault(s['id'].split('/')[0], []).append(s['id'].split('/', 1)[1])
 schreibe('fernseher.json', nur={p: sorted(k) for p, k in sorted(sendungen.items())})
+# Ereignisse aus ChronoGlobe außerhalb der Lernpakete: nur Kennung, Name und Jahr, damit die Apps einander folgen können
+programm = json.load(open(nachbar('fernseher', 'programm.json')))
+themen = {g['id']: g['name'] for g in programm['gruppen']}
+eigene = [s for s in programm['sendungen'] if s['id'].startswith('chronoglobe/')]
+O = 'chronoglobe/weitere'
+schreibe('ereignisse.json', name='Weitere Ereignisse', quelle='Aus ChronoGlobe und Wikidata, nicht geprüft', merkmale={'jahr': {'name': 'Jahr'}},
+    pakete=[{'id': 'chronoglobe', 'name': 'Weitere Ereignisse', 'wurzel': O}],
+    dinge=[{'id': O, 'name': 'Weitere Ereignisse'}] + [{'id': f'{O}-{g}', 'name': themen[g], 'teilVon': O} for g in dict.fromkeys(s['gruppe'] for s in eigene)]
+        + [{'id': s['id'], 'name': s['name'], 'teilVon': f"{O}-{s['gruppe']}", **({'auch': [s['en']]} if s['en'] and s['en'] != s['name'] else {}),
+            'eigenschaften': {'jahr': str(s['jahr']) if s['jahr'] > 0 else f"{-s['jahr']} v. Chr.", 'globus': s['id'].split('/')[1]}} for s in eigene])
 
 # ---- Was Cube Swap puzzeln kann (aus dem Repository cube-swap daneben)
 puzzle = {}

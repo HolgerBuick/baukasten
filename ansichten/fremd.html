@@ -86,7 +86,7 @@ addEventListener('message', async ev => {
   }
   const [d] = (await l.frage('ding', { ids:[id] })).dinge, a = d && adresse(d);
   if (von !== rahmen || !gilt()) return;
-  gemeint = null; if (a) zuletzt = a;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
+  gemeint = null; if (a) zuletzt = a; else if (!d) zuletzt = undefined;   // die Seite zeigt es schon, sie soll nicht noch einmal springen
   l.melde('gewaehlt', { id });
 });
 </script>
