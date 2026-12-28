@@ -7,8 +7,9 @@ input[type=search], input[type=url] { width:100%; height:44px; border:0; border-
 .knopf { min-height:44px; padding:8px 16px; border:0; border-radius:6px; background:var(--flaeche); font-weight:600; } .knopf.haupt { background:var(--blau); color:var(--auf-blau); }
 
 /* Startseite */
-#start { max-width:980px; margin:0 auto; padding:28px 16px 48px; }
-#start h1 { font-size:36px; line-height:1.1; letter-spacing:-.02em; } #start > p { color:var(--leise); margin:8px 0 34px; max-width:34em; }
+#start { max-width:980px; margin:0 auto; padding:calc(8px + env(safe-area-inset-top)) 16px 48px; }
+#start .oben { display:flex; align-items:center; justify-content:space-between; margin:0 -6px 12px; }
+#start .oben h1 { padding-left:0; } #start > p { color:var(--leise); margin:8px 0 34px; max-width:34em; }
 #start ul { list-style:none; margin:0; padding:0; display:grid; gap:30px 18px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 /* Jede App ist ein Baustein: Noppen oben, Farbe je App */
 .stein { position:relative; display:block; height:100%; border-radius:5px; padding:18px 18px 20px; background:var(--s); color:#fff; text-decoration:none; }
@@ -24,7 +25,7 @@ input[type=search], input[type=url] { width:100%; height:44px; border:0; border-
 #app { height:100dvh; display:grid; grid-template:auto auto minmax(0, 47%) minmax(0, 1fr) / minmax(0, 1fr); position:relative; }
 #app.ohne { grid-template-rows:auto auto 0 minmax(0, 1fr); } #app.gross { grid-template-rows:auto auto minmax(0, 1fr) 0; }
 @media (max-width:859.98px) { #app.doppelt { grid-template-rows:auto auto minmax(0, 1fr) 0; } #app.doppelt #karte, .doppelt .weit { display:none; } }   /* zwei Ansichten brauchen am Handy den ganzen Platz */
-header { display:flex; gap:4px; padding:6px; } 
+header { display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-area-inset-top)) 10px 8px; } 
 #pfad { display:flex; overflow-x:auto; scrollbar-width:none; padding:0 10px 4px; font-size:14px; white-space:nowrap; color:var(--leise); }
 #pfad button { border:0; background:none; padding:6px 4px; flex:none; color:inherit; } #pfad button:last-child { color:var(--tinte); font-weight:600; } #pfad button + button::before { content:'›'; content:'›' / ''; margin-right:7px; color:var(--leise); font-weight:400; }
 #sicht { grid-area:3 / 1; display:flex; flex-direction:column; border-block:1px solid var(--linie); }

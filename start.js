@@ -12,12 +12,11 @@ export function startseite(ort, { P, apps, stand, oeffne, unten, zuletzt }) {
   const weiter = zuletztApps.length > 0 && h('section', { id:'weiter' }, h('h2', null, 'Weitermachen'), h('a.paar', { href:zuletzt.adresse, style:`--s:${farbe(zuletzt.farbe)}` },
     h('span.bilder', null, zuletztApps.flatMap((k, i) => [i ? h('b', null, '+') : null, appbild(k)])), h('h3', null, zuletzt.ding ?? zuletzt.name), h('small', null, zuletzt.ding ? zuletzt.name : 'Zuletzt geöffnet')));
 
-  ort.append(h('h1', null, 'Baukasten'), h('p', null, 'Hier arbeiten deine Apps zusammen: Tippst du in der einen etwas an, zeigt die andere es auch.'),
+  ort.append(h('div.oben', null, h('h1.hb-name', null, 'Baukasten'), h('button.rund.hb-rund.hb-mehr', { type:'button', title:'Menü', 'aria-label':'Menü', 'aria-haspopup':'dialog' }, '⋯')), h('p', null, 'Hier arbeiten deine Apps zusammen: Tippst du in der einen etwas an, zeigt die andere es auch.'),
     weiter || '',
     h('section', { id:'paare' }, h('h2', null, 'Fertig verbunden'), h('ul', null, apps.filter(a => a.ansichten).map(paar))),
     h('section', { id:'verbinden' }, h('h2', null, 'Selbst verbinden'), appwahl({ P, oeffne }).teile),
     unten ?? '',
-    h('section', { id:'ton' }, h('h2', null, 'App'), h('hb-menue')),
     h('details', { id:'werkstatt' }, h('summary', null, 'Werkstatt und Beispiele'), h('p', null, 'Zum Tüfteln: Hier steckst du jeden Baustein einzeln zusammen.'), steine(apps.filter(a => !a.ansichten && !a.beispiel)),
       h('section', { id:'beispiele' }, h('h2', null, 'Beispiele'), h('p', null, 'Nur zum Ausprobieren.'), steine(apps.filter(a => a.beispiel)))));
 }

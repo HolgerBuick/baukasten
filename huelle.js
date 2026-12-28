@@ -27,6 +27,8 @@ const adresse = new URLSearchParams(location.search), einzeln = adresse.getAll('
   ? { id:null, name:'Einzelner Baustein', text:'Dieser Baustein läuft hier allein.', module:[...einzeln.map(a => ({ adresse:a })), ...katalog.filter(k => k.art === 'ansicht' && !k.einstellungen).map(k => k.id)] }
   : adresse.has('apps') ? ausApps(adresse.get('apps').split(','), adresse.get('mit')?.split(',') ?? []) : apps.find(a => a.id === adresse.get('app'));
 
+// Menü ⋯ oben rechts, auf der Startseite und in jeder App
+addEventListener('click', e => { if (e.target.closest('.hb-mehr')) $('mehr').showModal(); else if (e.target === $('mehr') || e.target.closest('#mehr .kopf button')) $('mehr').close(); });
 if (app) starteApp(); else {
   $('start').hidden = false;
   startseite($('start'), { P, apps, stand, zuletzt:merkeDir.lies('zuletzt'), oeffne:(ids, mit) => location.href = '?apps=' + ids.join(',') + (mit ? '&mit=' + mit : ''), unten:bereich(katalog) });

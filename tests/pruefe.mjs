@@ -210,9 +210,9 @@ pruefe('Weitermachen: die Startseite führt dorthin zurück, wo man war', async 
   await p.goto(EIGEN + '?app=chemielernen#molekuele/wasser'); await heisst(p, 'Wasser'); await p.goto(EIGEN); await w.click(); await heisst(p, 'Wasser'); });
 
 pruefe('Hell oder dunkel: einmal gewählt, gilt es überall, auch in offenen Fenstern', async p => {
-  await p.goto(EIGEN); await p.locator('#ton').getByRole('button', { name:'Hell' }).click(); assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
+  await p.goto(EIGEN); await p.getByRole('button', { name:'Menü', exact:true }).click(); await p.locator('#mehr').getByRole('button', { name:'Hell', exact:true }).click(); assert.equal(await p.locator('html').getAttribute('data-theme'), 'light');
   await p.goto(EIGEN + '?app=ablauf'); await aktiv(p, 'Zusammenhänge'); assert.equal(await sicht(p).locator('html').getAttribute('data-theme'), 'light');
-  const zweites = await p.context().newPage(); await zweites.goto(EIGEN); await zweites.locator('#ton').getByRole('button', { name:'Dunkel' }).click(); await zweites.close();
+  const zweites = await p.context().newPage(); await zweites.goto(EIGEN); await zweites.getByRole('button', { name:'Menü', exact:true }).click(); await zweites.locator('#mehr').getByRole('button', { name:'Dunkel', exact:true }).click(); await zweites.close();
   await sicht(p).locator('html[data-theme=dark]').waitFor(); assert.equal(await p.locator('html').getAttribute('data-theme'), 'dark'); });
 
 // ---------- Bausteine laden ----------
@@ -363,7 +363,7 @@ pruefe('Kein Netz: Lern-App meldet Störung, der Rest geht', async p => { await 
 pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p => {
   const HIER = 'http://localhost:8813/', s = await starte(8813); await p.goto(HIER); await p.getByText('Die App läuft auch ohne Internet').waitFor(); await p.evaluate(() => navigator.serviceWorker.ready);
   // Jede Datei der App ist gespeichert, auch die eines neuen Bausteins
-  const da = await p.evaluate(async () => (await (await caches.open('baukasten-app-2')).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'lib'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));
+  const da = await p.evaluate(async () => (await (await caches.open('baukasten-app-3')).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'lib'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));
   assert.deepEqual(soll.filter(d => !da.includes(d)), [], 'nicht gespeichert');
   await new Promise(ja => { s.close(ja); s.closeAllConnections(); }); await p.context().setOffline(true);
   await p.goto(HIER); await p.getByText('Werkstatt und Beispiele').click(); await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');
