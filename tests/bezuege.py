@@ -103,6 +103,9 @@ ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'in
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
            if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}
+stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite in [('humanmed', 'src/seite.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html')]
+        for t in re.findall(r'<(?:section|div|aside|form)\b[^>]*class="[^"]*\b(?:blatt|glas|infosheet|momentmenu)\b[^>]*>', lies(p, seite)) if re.search(r'\shidden\b', t) and not re.search(r'hb-blatt|data-hb-zurueck|id="treffer"', t)}   # #treffer geht mit seiner Suche zu
+pruefe('Die Zurück-Taste schließt alles, was aufgeht', stur, set(), 'data-hb-zurueck setzen, VERTRAG.md „Gemeinsame Bedienung“')
 pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Das Gemeinsame im Menü (installieren, teilen, hell oder dunkel, Impressum) und die Farbwahl: überall dieselben Dateien
