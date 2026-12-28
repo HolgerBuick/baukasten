@@ -1,10 +1,7 @@
-// Die App auf dem Gerät: einrichten, ohne Netz laufen, große Inhalte mitnehmen. Kennt kein Fachgebiet.
+// Die App auf dem Gerät: ohne Netz laufen, große Inhalte mitnehmen. Kennt kein Fachgebiet.
 import { Huelle } from './kern.js';
 import { h } from './ansicht.js';
 const MIT = 'baukasten-mit-1', MARKE = new URL('mitgenommen', import.meta.url).href;   // MIT wie in sw.js
-let angebot, neuesAngebot = () => {};
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); angebot = e; neuesAngebot(); });
-addEventListener('appinstalled', () => { angebot = null; neuesAngebot(); });
 
 const geht = 'serviceWorker' in navigator && 'caches' in window;
 if (geht) { const lief = !!navigator.serviceWorker.controller;
@@ -47,8 +44,7 @@ const und = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) :
 export function bereich(katalog) {
   if (!geht) return null;
   const gross = katalog.filter(k => k.offline), nurNetz = katalog.filter(k => k.netz).map(k => k.netz === true ? k.name : k.netz), mb = gross.reduce((s, k) => s + k.offline, 0);
-  const text = h('p'), balken = h('progress', { max:1, value:0, hidden:true, ariaLabel:'Fortschritt' }), hol = h('button.knopf', { onclick:los }), rein = h('button.knopf.haupt', { hidden:true, onclick:async () => { const a = angebot; angebot = null; await a.prompt(); neuesAngebot(); } }, 'Als App einrichten');
-  neuesAngebot = () => { rein.hidden = !angebot; }; neuesAngebot();
+  const text = h('p'), balken = h('progress', { max:1, value:0, hidden:true, ariaLabel:'Fortschritt' }), hol = h('button.knopf', { onclick:los });
   async function male(fehler) {
     const da = await caches.open(MIT).then(c => c.match(MARKE)).catch(() => null), wann = da && new Date(await da.text()).toLocaleDateString('de-DE');
     text.textContent = (fehler ? 'Das hat nicht ganz geklappt. Prüfe die Verbindung und versuche es noch einmal. ' : '') + (da ? `Alles ist auf diesem Gerät, Stand ${wann}.` : `Die App läuft auch ohne Internet. ${und(gross.map(k => k.name))} gehören erst dazu, wenn du sie einmal lädst (etwa ${mb} MB).`)
@@ -60,5 +56,5 @@ export function bereich(katalog) {
     try { await nimmMit(gross, x => balken.value = x); } catch (f) { console.warn(f); fehler = f; }
     balken.hidden = true; hol.disabled = false; await male(fehler);
   }
-  male(); return h('section', { id:'geraet' }, h('h2', null, 'Auf diesem Gerät'), text, balken, h('div', null, rein, gross.length && hol));
+  male(); return h('section', { id:'geraet' }, h('h2', null, 'Auf diesem Gerät'), text, balken, h('div', null, gross.length && hol));
 }
