@@ -38,7 +38,7 @@ Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 - tsoo.de zeigt den Baukasten und seine Teile in einem gemeinsamen Rahmen (`family` in `home/index.html`).
 
 ## Apps auswählen
-Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grün mit Plus = passt dazu, blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
+Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grau gestrichelt mit Plus = passt dazu (bewusst nicht grün, das hieß für Holger „schon gewählt“), blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
 „Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
 Alle fünf eigenen Apps haben denselben Knopf mit dem Lego-Stein oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
 

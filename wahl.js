@@ -1,4 +1,4 @@
-// Apps auswählen, auf der Startseite und in „Meine Bausteine“ gleich: blau mit Haken ist dabei, grün mit Plus passt dazu, blass passt nicht.
+// Apps auswählen, auf der Startseite und in „Meine Bausteine“ gleich: blau mit Haken ist dabei, grau gestrichelt mit Plus passt dazu, blass passt nicht.
 // Kennt kein Fachgebiet: Was zusammenpasst, rechnet platten.js aus dem Katalog aus.
 import { h } from './ansicht.js';
 export const appbild = k => h('img.appbild', { src:k.bild, alt:'', width:64, height:64 });
@@ -22,7 +22,7 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
   function male() {
     for (const { id, k, e, klein } of kacheln) { const lage = gewaehlt.includes(id) ? 'an' : !gewaehlt.length ? 'frei' : warumNicht(P, id, gewaehlt) ? 'fremd' : 'passt', f = lage === 'an' && fehler(id);
       e.dataset.lage = lage; e.ariaPressed = String(lage === 'an'); e.ariaLabel = [k.name, LAGE[lage]].filter(Boolean).join(', '); klein.textContent = f || k.kurz; klein.className = f ? 'schlecht' : ''; }
-    const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? (namen.length ? '' : 'Tippe eine App an. Was grün wird, passt dazu.');
+    const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? (namen.length ? '' : 'Tippe eine App an. Was gestrichelt ist, passt dazu.');
     // Steht das Thema noch nicht fest, öffnet die Wahl des Themas gleich mit
     const allein = gewaehlt.length === 1 && P.k(gewaehlt[0]).selbst, themen = allein ? [] : P.wahl(gewaehlt), eigenes = gewaehlt.map(id => P.k(id).eigenes).find(Boolean), dazu = gewaehlt.length > 1 && !!eigenes?.inhalt, frage = themen.length > 0 || !!eigenes;
     const offen = wieJetzt(), meins = dazu && offen && jetzt.themen.includes(eigenes.inhalt);
