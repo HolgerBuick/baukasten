@@ -128,7 +128,8 @@ Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten steck
 Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.
 
 ## Querverweise
-`inhalte/querverweise.json` verbindet Dinge aus verschiedenen Themen: `[{von, nach, name, text, art}]`, Verbindungen wie alle anderen, nur mit Kennungen, ohne Ansicht oder App.
+`inhalte/querverweise.json` verbindet Dinge aus verschiedenen Themen: `[{von, nach, name, art}]`, Verbindungen wie alle anderen, nur mit Kennungen, ohne Ansicht oder App.
+**Kein Wissen im Baukasten** (Holger, 28.12.2026): Er merkt sich nur, was zusammengehört, damit die Apps einander folgen können. `name` ist ein kurzes Schild, keine Erklärung, ein `text` steht hier nie. Erklärungen gehören in die Wissensbibliotheken, jede aus ihrer Sicht (Eisen in der Medizin anders als in der Chemie). Was innerhalb einer Bibliothek oder zwischen Bibliotheken an Wissen verbunden ist, regeln diese selbst; der Baukasten baut darauf nicht auf und pflegt es nicht.
 Sie gelten in beide Richtungen. Die Hülle holt den Inhalt am anderen Ende erst, wenn man bei so einem Ding ist; welcher Inhalt das Paket bringt, sagt `pakete` im Katalog.
 Ein so geholter Inhalt ist leise: Karte und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App. Am Handy steht der Verweis in der Leiste („Mehr dazu“), weil die Karte dort zu ist.
 

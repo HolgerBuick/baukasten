@@ -36,6 +36,7 @@ for f in ('elemente', 'molekuele', 'bestellung', 'orte'): da |= {d['id'] for d i
 BAU = 'im Baukasten: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
 pruefe('inhalte/querverweise.json', [x[e] for x in quer for e in ('von', 'nach')], da, 'Kennung dort anpassen')
+pruefe('Querverweise ohne Erklärtexte: Wissen steht in den Bibliotheken', [f"{x['von']} → {x['nach']}" for x in quer if 'text' in x], set(), 'Satz in die Bibliothek verschieben, VERTRAG.md „Querverweise“')
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
 for kids, ort in ((('lernapp', 'biochemie'), LERN), (('geschichte',), GESCH)):
     a, b = {p for k in kids for p in katalog[k]['pakete']}, set(je[ort])
