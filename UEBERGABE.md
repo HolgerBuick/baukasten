@@ -22,7 +22,7 @@ Holger kam mit Bausteinen und Grundplatten nicht zurecht: Er denkt in seinen App
 Neue eigene App aufnehmen: Eintrag in `katalog.json` mit `app`, `bild`, `mit`; fertiges Paar in `apps.json`. `start.js` bleibt unberührt.
 
 ## Fernseher
-Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Die Kino-Ansicht in ChronoGlobe selbst bleibt.
+Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Auch die Kino-Ansicht in ChronoGlobe selbst (⛶, „Im Kino ansehen“, `?ansicht=kino`) ist entfernt (28.12.2026): Holger will das nur im Fernseher.
 Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/bau.py`): Geschichte und Körper. Die Inhalte sagen dafür `bringt: video`. Ohne eigenes Video sucht er bei Wikimedia Commons und im Internet Archive. Sein Programm (`programm.json`) wird dort aus ChronoGlobe und Lern-App gebaut; `tests/bezuege.py` prüft die Kennungen.
 
 ## Cube Swap (27.12.2026)
