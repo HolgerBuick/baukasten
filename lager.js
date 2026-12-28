@@ -83,7 +83,7 @@ export function lager(dialog, { platten:P, teile, kaputt, modulVon, dazu, tausch
     // Eigenes, das sich noch nicht oder gar nicht gemeldet hat, steht auf keiner Platte
     const stumm = teile().filter(t => typeof t !== 'string' && !bild.platten.some(p => p.eigen === t || p.steine.includes(t)) && !bild.lose.some(l => l.steine.includes(t)));
     dialog.replaceChildren(...[
-      h('div.kopf', null, h('h2', null, 'Meine Bausteine'), h('button.rund', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZU))),
+      h('div.kopf', null, h('h2', null, 'Meine Bausteine'), h('button.rund.hb-zu', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZU))),
       ...apps && !werkstatt ? [h('p.unter', null, 'Tippe an, welche Apps zusammen offen sein sollen.'), h('div.auswahl', null, wahl.teile), h('button.knopf.neu', { id:'werk', onclick:insWerk }, 'Werkstatt: jeden Baustein einzeln'), h('div.unten', null, anfang() && knopf('Alles wie am Anfang', anfang())), h('h3', null, 'Hell oder dunkel'), aussehenWahl()] : [apps && apps.ids().length > 0 && h('button.knopf', { id:'zurAuswahl', onclick:() => { werkstatt = false; beginne(); male(); dialog.scrollTop = 0; } }, '‹ Apps auswählen'), h('p.unter', null, 'Unten der Inhalt, oben die Ansichten dazu.'),
       frage && h('div.frage', null, h('p', null, h('b', null, `Baustein von ${frage.host} laden?`)), h('p', null, 'Er kommt von einer fremden Adresse und läuft abgeschottet. Er kann aber alles lesen, was in dieser App steckt, und es weitergeben. Lade ihn nur, wenn du der Adresse vertraust.'),
         h('div', null, knopf('Laden', () => nimm({ adresse:frage.href }), '.haupt'), knopf('Nicht laden', () => { frage = null; male(); }))),

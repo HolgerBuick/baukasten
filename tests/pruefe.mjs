@@ -363,7 +363,7 @@ pruefe('Kein Netz: Lern-App meldet Störung, der Rest geht', async p => { await 
 pruefe('Ohne Netz: Server aus, alle eigenen Bausteine laufen weiter', async p => {
   const HIER = 'http://localhost:8813/', s = await starte(8813); await p.goto(HIER); await p.getByText('Die App läuft auch ohne Internet').waitFor(); await p.evaluate(() => navigator.serviceWorker.ready);
   // Jede Datei der App ist gespeichert, auch die eines neuen Bausteins
-  const da = await p.evaluate(async () => (await (await caches.open('baukasten-app-3')).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'lib'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));
+  const da = await p.evaluate(async () => (await (await caches.open('baukasten-app-4')).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'lib'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));
   assert.deepEqual(soll.filter(d => !da.includes(d)), [], 'nicht gespeichert');
   await new Promise(ja => { s.close(ja); s.closeAllConnections(); }); await p.context().setOffline(true);
   await p.goto(HIER); await p.getByText('Werkstatt und Beispiele').click(); await p.getByText('Chemie', { exact:true }).click(); await heisst(p, 'Periodensystem'); await sicht(p).getByRole('button', { name:/Sauerstoff/ }).click(); await heisst(p, 'Sauerstoff');

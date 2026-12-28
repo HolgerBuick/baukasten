@@ -101,6 +101,9 @@ pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md 
 ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
+           if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}
+pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Das Gemeinsame im Menü (installieren, teilen, hell oder dunkel, Impressum) und die Farbwahl: überall dieselben Dateien
 # (als Datei oder, wo die Seite allein laufen muss, eingesetzt), dazu helle Farben und der Block <hb-menue>

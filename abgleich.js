@@ -79,7 +79,7 @@ export function abgleichFenster(dialog, { abgleich, sag, zu }) {
     const wahl = new Map(), felder = liste.map((x, i) => frage(x, i, wahl)), knopf = h('button.knopf.haupt');
     zaehle = () => { const n = [...wahl.values()].filter(Boolean).length; knopf.textContent = n ? `${n} verbinden` : 'Nichts verbinden'; }; zaehle();
     knopf.onclick = () => { dialog.close(); const n = [...wahl.values()].filter(Boolean).length; sag(!abgleich.entscheide([...wahl]) ? 'Das ließ sich nicht merken' : n ? 'Verbunden' : 'Gemerkt: nichts verbunden'); };
-    dialog.replaceChildren(h('div.kopf', null, h('h2', null, 'Ist das dasselbe?'), h('button.rund', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, zu())),
+    dialog.replaceChildren(h('div.kopf', null, h('h2', null, 'Ist das dasselbe?'), h('button.rund.hb-zu', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, zu())),
       ...liste.length ? [h('p.unter', null, 'Diese Einträge von dir gibt es anscheinend schon. Verbunden zeigen beide dasselbe Bild.'), h('div.vergleiche', null, felder), h('div.abschluss', null, knopf)] : [h('p.unter', null, 'Hier passt gerade nichts zusammen. Deine Einträge bleiben, wie sie sind.')]);
   }
   /** Ohne modul: nur, was noch offen ist (nur: nur dieser Eintrag). Mit modul: alles, auch schon Entschiedenes. */
