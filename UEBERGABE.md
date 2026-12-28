@@ -40,7 +40,7 @@ Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 ## Apps auswählen
 Startseite und „Meine Bausteine“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grau gestrichelt mit Plus = passt dazu (bewusst nicht grün, das hieß für Holger „schon gewählt“), blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.
 „Meine Bausteine“ gilt beim Schließen: `wechsleApps` in `huelle.js` baut die laufende App ohne Neuladen um, abgewählte Ansichten verschwinden sofort. Leere Auswahl führt zur Startseite. Darunter liegt die Werkstatt für einzelne Bausteine.
-Alle fünf eigenen Apps haben denselben Knopf mit dem Lego-Stein oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
+Alle eigenen Apps haben denselben Knopf mit dem Lego-Stein oben rechts (`VERTRAG.md`, „Gemeinsame Bedienung“; Holger, 27.12.2026: Bedienung und Aussehen sollen zusammenpassen). Er ist in jedem Projekt selbst eingebaut, nicht aus einer gemeinsamen Datei geladen, damit jede App ohne Netz und als einzelne Datei läuft; `tests/bezuege.py` hält die Kopien gleich.
 
 ## Ein System (27.12.2026)
 Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall Lego-Stein und ⋯ (im Baukasten öffnet der Stein „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
@@ -75,7 +75,7 @@ Neuer Verweis: eine Zeile, beide Kennungen müssen es geben. `python3 tests/bezu
 - Fremde Werkzeuge bindet man über ein Adressmuster ein. MolView und OpenStreetMap waren in der Arbeitsumgebung vom Netz gesperrt.
 - Erklärungen müssen nicht nach HumanMed kopiert werden; sie kommen aus der Lern-App.
 - Listen, die aus einem anderen Projekt abgeleitet sind, veralten still: Am 26.12.2026 fehlten hier fünf neue Lymph-Teile aus HumanMed. Darum prüft `tests/bezuege.py` alle Bezüge zwischen den Projekten, und `inhalte/bau.py` bricht ab, statt fehlende Nachbarn zu überspringen.
-- In jedem der vier anderen Projekte steht in `CLAUDE.md` der Abschnitt „Gehört zum Baukasten“ mit dem, was der Baukasten von dort nutzt. Ein neues Projekt bekommt ihn auch.
+- In jedem angebundenen Projekt steht in `CLAUDE.md` der Abschnitt „Gehört zum Baukasten“ mit dem, was der Baukasten von dort nutzt. Ein neues Projekt bekommt ihn auch.
 - `inhalte/humanmed.json` entsteht in `inhalte/bau.py` aus `modelle/verweise.json` von HumanMed (Ordner daneben).
 - Eine Kennung mit unbekanntem Paket wird erst nach 15 Sekunden als unbekannt gemeldet, weil Quellen spät kommen dürfen.
 

@@ -3,13 +3,18 @@
 python3 tests/bezuege.py          Stand auf GitHub (main) der Nachbarn, dieser Ordner wie er ist
 python3 tests/bezuege.py --hier   Ordner neben diesem, um eine Änderung dort vor dem Hochladen zu prüfen
 Nach jedem Umbenennen, Löschen oder neuen Zuordnen von Kennungen in einem der Projekte laufen lassen."""
-import json, os, re, sys, urllib.request
+import json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HIER, WURZEL = '--hier' in sys.argv, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def eigen(p): return open(os.path.join(WURZEL, p), encoding='utf-8').read()
 def lies(projekt, p):
     if HIER: return open(os.path.join(WURZEL, '..', projekt, p), encoding='utf-8').read()
-    return urllib.request.urlopen(f'https://raw.githubusercontent.com/HolgerBuick/{projekt}/main/{p}', timeout=60).read().decode()
+    adresse = f'https://raw.githubusercontent.com/HolgerBuick/{projekt}/main/{p}'
+    for warte in (5, 20, 60, None):   # GitHub ist manchmal kurz nicht erreichbar (503), das ist kein Fund
+        try: return urllib.request.urlopen(adresse, timeout=60).read().decode()
+        except OSError as e:
+            if warte is None or getattr(e, 'code', 503) not in (429, 500, 502, 503, 504): raise
+            time.sleep(warte)
 hol = lambda projekt, p: json.loads(lies(projekt, p))
 fehler = []
 def pruefe(was, soll, da, tun):
