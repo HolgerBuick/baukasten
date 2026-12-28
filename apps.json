@@ -203,7 +203,7 @@
  {
   "id": "koerperpuzzle",
   "name": "Körper puzzeln",
-  "text": "Lies in der Lern-App und setz daneben Herz, Gehirn oder Schädel zusammen.",
+  "text": "Lies in der Lern-App und setz daneben Herz, Gehirn, Lunge oder Auge zusammen.",
   "farbe": "#7a3fb0",
   "module": [
    "cubeswap",
@@ -221,6 +221,14 @@
    {
     "id": "skeletal-system/skull",
     "name": "Schädel"
+   },
+   {
+    "id": "nervous-system/cerebellum",
+    "name": "Kleinhirn"
+   },
+   {
+    "id": "skin-and-senses/eye",
+    "name": "Auge"
    }
   ],
   "start": "cardiovascular-system/heart",
