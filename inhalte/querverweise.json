@@ -25,6 +25,8 @@
  { "von":"molekuele/adrenalin", "nach":"biochemistry/adrenaline", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/dopamin", "nach":"biochemistry/dopamine", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/serotonin", "nach":"biochemistry/serotonin", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"molekuele/progesteron", "nach":"endocrine-system/progesterone", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"molekuele/progesteron", "nach":"reproductive-system/progesterone", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/stickstoffmonoxid", "nach":"biochemistry/nitric_oxide", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/vitamin-c", "nach":"biochemistry/vitamin_c", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/fructose", "nach":"biochemistry/fructose", "name":"dasselbe wie", "art":"gleich" },
