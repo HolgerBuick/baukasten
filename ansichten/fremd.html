@@ -41,6 +41,9 @@ async function sammle(id, nach = new Map(), sonst = new Map()) {
 const mitWert = w => l.umgebung.einstellungen.muster.replace(/\{\w+\}/, () => encodeURIComponent(w));
 /** Das Verzeichnis zu `unter`. Ist der Inhalt noch nicht da, wird beim nächsten Mal neu gesucht. */
 const schlageAuf = () => verzeichnis ??= (async () => { const sonst = new Map(), v = await sammle(l.umgebung.einstellungen.unter, new Map(), sonst); return new Map([...sonst, ...v]); })().catch(() => new Map()).then(v => { if (!v.size) verzeichnis = null; return v; });
+const offen = new Map(); let nummer = 0, stumm = false;   // stumm: hat einmal nicht geantwortet, dann wartet niemand mehr darauf
+const sagSeite = n => { rahmen?.contentWindow?.postMessage({ jsonrpc:'2.0', ...n }, new URL(rahmen.src).origin); };
+const frageSeite = (method, params) => new Promise(ja => { const id = ++nummer, ende = r => { offen.delete(id); clearTimeout(uhr); ja(r ?? {}); }, uhr = setTimeout(() => { stumm = true; ende(); }, 2500); offen.set(id, ende); sagSeite({ id, method, params }); });
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = !!e.eigen;
@@ -55,6 +58,9 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     const weit = a => Math.abs(decodeURIComponent(a.slice(vorn.length, a.length - hinten.length)) - zahl), nah = [...v.keys()].filter(a => Number.isFinite(weit(a))).sort((a, b) => weit(a) - weit(b))[0];
     return { id:v.get(nah) ?? null };
   },
+  // Die Suche der Seite selbst: Der Baukasten hat nur ein Suchfeld und fragt sie mit. Wer `suche` nicht kennt, schweigt.
+  stoebere:async ({ text, anzahl }) => rahmen && folgt && !stumm ? { treffer:(await frageSeite('suche', { text, anzahl })).treffer ?? [] } : { treffer:[] },
+  oeffne:({ nr }) => sagSeite({ method:'oeffne', params:{ nr } }),
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids, neu }) => {
     await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (!a) throw Error('Dazu gibt es hier nichts');
@@ -72,6 +78,7 @@ const neueMeldung = letzte();
 addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
+  if (method === undefined && offen.has(ev.data.id)) return offen.get(ev.data.id)(ev.data.result);
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
   if (method === 'platz') l.melde('platz', { ganz:params?.ganz === true });
   if (method === 'voraus') l.melde('voraus', { id:typeof id === 'string' ? id : undefined });

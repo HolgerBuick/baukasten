@@ -6,6 +6,8 @@ const und = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und '
 
 export class Platten {
   constructor(katalog, platten) { this.katalog = katalog; this.platten = platten; }
+  /** Der Name des Themas, zu dem ein Paket gehört */
+  themaVon(paket, drin) { const p = this.bringer(paket, drin)?.platte; return this.platten.find(q => q.id === p)?.name; }
   k(id) { return this.katalog.find(k => k.id === id); }
 
   /** Der Inhalt, der dieses Paket bringt. `drin` (Kennungen) hat Vorrang, sonst der beste, nie ein Ersatz. */
@@ -46,7 +48,7 @@ export class Platten {
     const inhalte = mit.length ? mit : einmal(apps.flatMap(id => this.mitVon(this.k(id), apps))), platten = einmal(inhalte.map(id => this.k(id).platte)).map(p => this.platten.find(q => q.id === p)).filter(Boolean), klar = mit.length > 0 || platten.length === 1;
     const thema = klar && (apps.length > 1 || mit.length) ? platten.map(p => p.name).join(' + ') : '', n = apps.map(id => this.k(id).name), vorn = n.length > 1 && n.some(x => x.startsWith(thema)) ? '' : thema;   // nicht „Chemie mit Chemie 3D und Lernen“
     return { adresse:'?apps=' + apps.join(',') + (mit.length ? '&mit=' + mit.join(',') : ''), apps, mit, module:[...apps, ...mit], farbe:klar ? platten[0]?.farbe : undefined,
-      name:n.length < 2 ? n[0] + (thema && ': ' + thema) : (vorn && vorn + ' mit ') + (n.length > 3 ? `${n[0]}, ${n[1]} und ${n.length - 2} ${vorn ? 'weiteren' : 'weitere'}` : und(n)),
+      name:n.length < 2 ? n[0] : (vorn && vorn + ' mit ') + (n.length > 3 ? `${n[0]}, ${n[1]} und ${n.length - 2} ${vorn ? 'weiteren' : 'weitere'}` : und(n)),
       // Oben ein Bild, unten der Text dazu; was eine andere App nur voraussetzt, tritt zurück. Gibt es nur eins von beiden, stehen die ersten zwei da.
       ansichten:[apps[0], apps.slice(1).findLast(unten) ?? apps[1]].filter(Boolean), start:thema ? inhalte.map(id => this.k(id).anfang).find(Boolean) : undefined };
   }

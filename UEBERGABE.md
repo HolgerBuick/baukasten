@@ -125,7 +125,7 @@ Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt 
 Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Im Baukasten zwei Ansichten, „Bibliothek“ und „Lernen“, dazu die Bücher aus dem gemeinsamen Regal (`buecher/`, gehört keiner App; Quelle).
 - Beide Apps liegen unter derselben Adresse, darum gilt im Baukasten derselbe Lernstand.
 - Beim Lernen meldet sie eine Struktur erst nach der Antwort, damit das Modell nichts verrät. Eine Auswahl von außen unterbricht die Runde nicht, sie bietet nur „Öffnen“ an.
-- Hat sie wenig Höhe, blendet sie ihr Suchfeld aus und macht die untere Leiste schmal (Klasse `hosted`).
+- Im Baukasten hat sie kein eigenes Suchfeld, von der Leiste oben bleibt nur ⋯; bei wenig Höhe wird auch die untere Leiste schmal (Klasse `hosted`).
 - Das Muster nutzt `{lernapp}` statt `{paket}`: Diese Eigenschaft setzt nur `quellen/lernapp.html`, so passt die Ansicht nur zu Dingen der Lern-App.
 
 ## Veröffentlichung

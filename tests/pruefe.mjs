@@ -24,7 +24,7 @@ const legeAn = (p, titel = 'Mein Bein', data = MEINS) => p.evaluate(([titel, dat
 
 const offen = p => p.locator('#pfad button').last();
 const heisst = (p, n) => p.waitForFunction(n => document.querySelector('#pfad button:last-child')?.textContent === n, n).catch(async () => assert.fail(`Überschrift ${await offen(p).textContent().catch(() => '–')} statt ${n}`));
-const aktiv = (p, n) => p.locator('.reiter').first().locator('[aria-pressed=true]').getByText(n, { exact:true }).waitFor({ state:'attached' });
+const aktiv = (p, n) => p.locator('.reiter').first().locator(`[aria-pressed=true][aria-label="${n}"]`).waitFor({ state:'attached' });
 const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])');
 const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
 const taste = (l, n) => l.getByRole('button', { name:n, exact:true }).first();
@@ -78,7 +78,7 @@ pruefe('Querverweise: Von der Geschichte zur Krankheit und zurück, das andere T
   await p.goto(EIGEN + '?apps=globus,bibliothek#weltgeschichte-1347-1789/armada'); await heisst(p, 'Die Armada'); await p.waitForTimeout(600); assert.equal(koerper, 0, 'Ohne Verweis wird nichts geholt');
   await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await zeigt('?lang=de#spanische-grippe'); await chip('Grippe').click(); await heisst(p, 'Grippe');
   await zeigt('#id=common-diseases/influenza'); await p.getByText('Kommt vor bei „Spanische Grippe“.').waitFor(); assert(await frei(p));
-  await p.locator('#suche').fill('Luftröhre'); await p.locator('#treffer').getByText('Nichts gefunden.').waitFor(); await p.locator('#suche').fill('');
+  await p.locator('#suche').fill('Luftröhre'); await p.locator('#treffer button').filter({ hasText:'Luftröhre' }).first().waitFor(); await p.locator('#suche').fill('');
   await p.goBack(); await heisst(p, 'Spanische Grippe'); await p.locator('#pfad button').first().click(); await heisst(p, 'Geschichte entdecken'); assert.equal(await chip('Abwehr').count(), 0, 'Die Übersicht bleibt beim Thema');
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=globus,bibliothek#common-diseases/influenza'); await heisst(p, 'Grippe'); await chip('Spanische Grippe').waitFor();   // als Lesezeichen
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,bibliothek#immune-system/lymph_node'); await heisst(p, 'Lymphknoten'); await chip('Die Pest').click(); await heisst(p, 'Die Pest'); await p.getByText('Betrifft „Lymphknoten“.').waitFor(); await zeigt('#id=weltgeschichte-1347-1789/pest');
@@ -92,10 +92,11 @@ pruefe('Dauert das Finden lange, bleibt nicht der Treffer von vorhin stehen', as
   for (const i of [0, 1]) await p.locator('.wie').nth(i).getByText('Kommt vor bei „Spanische Grippe“.').waitFor(); });
 // ---------- Zwei Ansichten ----------
 const zweite = p => p.locator('.reiter').nth(1), SEITE = `<b></b><button onclick="sag('gewaehlt', { id:'skeletal-system/hydroxyapatite' })">Karte</button><i></i><script>let n = 0; const b = document.querySelector('b'); b.textContent = location.hash;
-  const sag = (method, params) => { if (params) history.replaceState(null, '', '#id=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => { b.textContent = location.hash; document.querySelector('i').textContent = ++n; }; sag('bereit');</script>`;
+  const sag = (method, params) => { if (params) history.replaceState(null, '', '#id=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => { b.textContent = location.hash; document.querySelector('i').textContent = ++n; }; sag('bereit');
+  onmessage = e => { const { id, method, params } = e.data; if (method === 'suche') parent.postMessage({ jsonrpc:'2.0', id, result:{ treffer:/^nur hier/i.test(params.text) ? [{ nr:7, name:'Nur hier bekannt', text:'steht nur in dieser App' }] : [] } }, '*'); if (method === 'oeffne') document.querySelector('i').textContent = 'offen ' + params.nr; };</script>`;
 pruefe('Bibliothek und 3D-Modell zugleich: jede Seite führt das Modell, ohne dass die Bibliothek springt', async p => {
   const geladen = []; await p.route(/\/(humanmed\/|learning-app\/de\.html\?part=(read|learn))$/, r => { geladen.push(r.request().url()); return r.fulfill({ contentType:'text/html', body:SEITE }); });
-  await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await zweite(p).locator('[aria-pressed=true]').getByText('Bibliothek', { exact:true }).waitFor({ state:'attached' }); assert(await frei(p));
+  await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await zweite(p).locator('[aria-pressed=true][aria-label="Bibliothek"]').waitFor({ state:'attached' }); assert(await frei(p));
   const oben = sicht(p).frameLocator('iframe'), unten = p.frameLocator('#buehne iframe[data-platz="1"]:not([hidden])').frameLocator('iframe');
   await oben.getByText('#s=skeletal-system/femur').waitFor(); await unten.getByText('#id=skeletal-system/femur').waitFor();
   await unten.getByText('Karte').click(); await heisst(p, 'Hydroxylapatit'); await p.waitForTimeout(900); assert.equal(await unten.locator('i').textContent(), '', 'Bibliothek springt nicht');
@@ -109,12 +110,12 @@ pruefe('Zweite Ansicht: tauschen, schließen, wieder dazu, wird gemerkt', async 
   await p.getByRole('button', { name:'ChronoGlobe schließen' }).click(); assert.equal(await p.locator('#buehne iframe:not([hidden])').count(), 1); await aktiv(p, 'Radio'); await p.getByRole('button', { name:'Zweite Ansicht dazu' }).click(); await p.locator('#buehne iframe[data-platz="1"]:not([hidden])').waitFor(); });
 // ---------- Apps verbinden ----------
 const APPS = /\/(humanmed\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=(read|learn))$/, seiten = p => p.route(APPS, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', r.request().url().includes('humanmed') ? 'skeletal-system/hydroxyapatite' : 'weltgeschichte-1347-1789/armada') }));
-const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([hidden])`).frameLocator('iframe'), titel = (p, n, t) => p.locator('.reiter').nth(n).locator('[aria-pressed=true]').getByText(t, { exact:true }).waitFor({ state:'attached' });
+const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([hidden])`).frameLocator('iframe'), titel = (p, n, t) => p.locator('.reiter').nth(n).locator(`[aria-pressed=true][aria-label="${t}"]`).waitFor({ state:'attached' });
 // Umschalter oben (am Handy). Das × steht nur am großen Bildschirm, was danach passiert, gilt aber überall.
 const nur = (p, n) => p.locator('.umschalter').getByRole('button', { name:n === 'Beide' ? 'Beide zeigen' : 'Nur ' + n, exact:true }), zu = (p, n) => p.locator(`button.zu[aria-label="${n} schließen"]`).dispatchEvent('click');
 pruefe('Globus und Bibliothek: von der Startseite, führen sich gegenseitig, stehen fest', async p => {
   await seiten(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Geschichte entdecken' }).click(); await heisst(p, 'Mondlandung'); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek'); assert(await frei(p));
-  const g = innen(p, 0), l = innen(p, 1); await g.getByText('#mondlandung', { exact:true }).waitFor(); await l.getByText('#id=weltgeschichte-1900-1991/mondlandung').waitFor(); assert.equal(await p.locator('.reiter button[aria-pressed]').count(), 2);
+  const g = innen(p, 0), l = innen(p, 1); await g.getByText('#mondlandung', { exact:true }).waitFor(); await l.getByText('#id=weltgeschichte-1900-1991/mondlandung').waitFor(); assert.equal(await p.locator('.reiter button[aria-pressed]').count(), 4); assert.equal(await p.locator('.reiter img').count(), 4, 'Bilder statt Namen'); assert.equal((await p.locator('.reiter').allTextContents()).join(''), '');
   await g.getByText('Karte').click(); await heisst(p, 'Die Armada'); await l.getByText('#id=weltgeschichte-1347-1789/armada').waitFor(); await p.goBack(); await heisst(p, 'Mondlandung'); await l.getByText('Karte').click(); await heisst(p, 'Die Armada'); await g.getByText('#armada', { exact:true }).waitFor();
   // Ein Thema ohne Ort: Beide bleiben, wo sie sind
   await p.locator('#pfad').getByRole('button', { name:'Seuchen' }).click(); await heisst(p, 'Seuchen'); await p.waitForTimeout(500); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek'); await p.getByText(/^Zeigt „Die .*“ daraus\.$/).waitFor();
@@ -180,7 +181,7 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
   await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/salzmarsch'); await heisst(p, 'Salzmarsch'); await p.locator('.umschalter button[data-hat]').filter({ hasText:'Radio' }).waitFor();
   await reiter.click(); assert.equal(await hat(), null, 'angesehen: Hinweis weg'); });
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
-const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.textContent))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
+const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.ariaLabel))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe', async p => {
   await seiten(p); await p.goto(EIGEN + '?apps=radio,globus'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
@@ -191,7 +192,7 @@ pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe'
   l = await lager(p); await kachel(p, l, 'Fernseher').click(); await kachel(p, l, 'Bibliothek').click(); await taste(l, 'Schließen').click(); await p.waitForFunction(() => location.search === '?apps=globus,fernseher,bibliothek'); await heisst(p, 'Mondlandung');
   l = await lager(p); await l.locator('.name').getByText('ChronoGlobe, Fernseher und Bibliothek').waitFor(); await l.getByRole('button', { name:'Gruppe umbenennen' }).click(); await l.getByLabel('Name der Gruppe').fill('  Kino   zu Hause '); await l.getByLabel('Name der Gruppe').press('Enter'); await l.locator('.name').getByText('Kino zu Hause', { exact:true }).waitFor(); assert(await l.isVisible(), 'das Fenster bleibt offen');
   // Nichts geändert: nichts passiert
-  await taste(l, 'Fertig').click(); assert.equal(await p.locator('#pfad button').first().textContent(), 'Kino zu Hause'); assert.equal(new URL(p.url()).search, '?apps=globus,fernseher,bibliothek');
+  await taste(l, 'Fertig').click(); assert.equal(await p.locator('#pfad button').first().textContent(), 'Geschichte'); await p.locator('#pfad button').first().click(); await heisst(p, 'Kino zu Hause'); await p.goBack(); await heisst(p, 'Mondlandung'); assert.equal(new URL(p.url()).search, '?apps=globus,fernseher,bibliothek');
   // Alles abgewählt führt zur Startseite, dort steht die Gruppe oben
   l = await lager(p); for (const n of ['ChronoGlobe', 'Bibliothek', 'Fernseher']) await kachel(p, l, n).click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#gruppen li').first().waitFor();
   assert.deepEqual(await p.locator('#gruppen h3').allTextContents(), ['Kino zu Hause', 'Körper entdecken', 'Geschichte entdecken']); });
@@ -226,6 +227,22 @@ pruefe('Link aus einer App: von und wert finden das Ding', async p => {
 // ---------- Oberfläche ----------
 pruefe('Suche, Eingabetaste nimmt den ersten Treffer; Unbekanntes wird freundlich beantwortet', async p => { await seiten(p); await p.goto(EIGEN + '?apps=chemie,bibliothek'); await heisst(p, 'Traubenzucker'); await p.locator('#suche').fill('koffein'); await p.locator('#treffer button').first().waitFor(); await p.waitForTimeout(400); await p.locator('#suche').press('Enter'); await heisst(p, 'Koffein'); await p.locator('#suche').fill('sauerstoffatom'); await p.locator('#treffer').getByText('Sauerstoffatom (Wasser)').waitFor();
   await p.locator('#suche').fill('gibtesnichtxyz'); await p.getByText('Nichts gefunden.').waitFor(); await p.goto('about:blank'); await p.goto(EIGEN + '?apps=chemie,bibliothek#molekuele/nix'); await p.locator('#toast').getByText('Das gibt es hier nicht').waitFor({ timeout:20000 }); await heisst(p, 'Chemie 3D und Bibliothek'); });
+pruefe('Zwei Apps: links und rechts frei wählbar, mit den Bildern und mit dem Knopf auf dem Balken', async p => {
+  const geladen = []; await seiten(p); p.on('framenavigated', f => f.url().startsWith('https://holgerbuick') && geladen.push(f.url().split('#')[0])); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek'); await innen(p, 1).locator('b').waitFor(); await innen(p, 0).locator('b').waitFor();
+  const n = new Set(geladen).size; assert.equal(n, 2); const vorher = geladen.length;
+  await p.getByRole('button', { name:'Ansichten tauschen' }).click(); await titel(p, 0, 'Bibliothek'); await titel(p, 1, 'ChronoGlobe'); assert(await frei(p));
+  await p.setViewportSize({ width:1200, height:800 }); await p.locator('.reiter').nth(0).getByRole('button', { name:'ChronoGlobe', exact:true }).click(); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek');
+  await p.locator('.reiter').nth(0).getByRole('button', { name:'Bibliothek', exact:true }).click(); await titel(p, 0, 'Bibliothek'); await p.reload(); await titel(p, 0, 'Bibliothek'); await titel(p, 1, 'ChronoGlobe'); assert.equal(geladen.length, vorher + 2, 'nur das Neuladen lädt neu'); });
+pruefe('Der Pfad nennt das Thema der Sache, nicht das vom Anfang', async p => {
+  await p.route(/\/fernseher\//, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', 'skeletal-system/femur') })); const pfad = () => p.locator('#pfad button').allTextContents();
+  await p.goto(EIGEN + '?apps=fernseher&mit=geschichte'); await heisst(p, 'Mondlandung'); assert.equal((await pfad())[0], 'Geschichte'); await sicht(p).frameLocator('iframe').getByText('Karte').click(); await heisst(p, 'Oberschenkelknochen'); await p.waitForFunction(() => document.querySelectorAll('#pfad button').length > 2);
+  const l = await pfad(); assert.equal(l[0], 'Körper'); assert(!l.join().includes('Geschichte') && !l.join().includes('Fernseher'), l.join(' › ')); await p.locator('#pfad button').first().click(); await heisst(p, 'Fernseher'); });
+pruefe('Eine Suche für alles: auch was nur eine App kennt; sie öffnet es selbst', async p => { await seiten(p); await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await innen(p, 0).locator('b').waitFor(); await innen(p, 1).locator('b').waitFor();
+  await nur(p, 'Bibliothek').click(); await p.locator('#suche').fill('nur hier'); const f = p.locator('#treffer button').filter({ hasText:'Nur hier bekannt' }); await f.waitFor(); assert.equal(await f.count(), 1, 'von zwei Apps gefunden, einmal gezeigt'); assert.match(await f.textContent(), /HumanMed · steht nur/); assert(await frei(p));
+  await f.click(); await innen(p, 0).getByText('offen 7').waitFor(); assert.equal(await nur(p, 'HumanMed').getAttribute('aria-pressed'), 'true', 'die App kommt nach vorn'); await p.locator('#treffer').waitFor({ state:'hidden' }); });
+pruefe('Kopfzeile: kein Haus, ⋯ immer ganz rechts, zur Startseite geht es über die Bausteine', async p => { await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); assert.equal(await p.locator('header > *').count(), 3);
+  for (const width of [390, 800, 1280, 1900]) { await p.setViewportSize({ width, height:800 }); const b = await p.locator('header .hb-mehr').boundingBox(); assert(b.x + b.width > width - 14, width + ': ' + JSON.stringify(b)); }
+  await p.setViewportSize({ width:390, height:800 }); const l = await lager(p); await l.getByRole('link', { name:'Zur Startseite' }).click(); await p.locator('#gruppen').waitFor(); });
 pruefe('Zum Ausprobieren: Ohne Auswahl stehen ein paar Dinge zum Anfangen da', async p => { await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek#alles'); await heisst(p, 'Geschichte entdecken'); await leiste(p).getByText('Zum Ausprobieren:').waitFor(); assert(await frei(p)); await leiste(p).getByRole('button', { name:'Die Pest' }).click(); await heisst(p, 'Die Pest'); await leiste(p).waitFor({ state:'hidden' }); });
 pruefe('Weitermachen: die Startseite führt dorthin zurück, wo man war', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); assert.equal(await p.locator('#weiter').count(), 0); await p.evaluate(() => { localStorage['baukasten:zuletzt'] = '{"adresse":"?app=motor#motor/x","ding":"Kolben"}'; }); await p.reload(); await p.locator('#gruppen').waitFor(); assert.equal(await p.locator('#weiter').count(), 0);
   await p.goto(EIGEN + '?apps=chemie,bibliothek#molekuele/wasser'); await heisst(p, 'Wasser'); await p.goto(EIGEN); await p.locator('#weiter a').click(); await heisst(p, 'Wasser'); });
@@ -250,8 +267,7 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
   assert.deepEqual(r.filter(x => !/^(lernapp|biochemie) × cubeswap/.test(x)), []); });      // die Probe-Lern-App der Tests hat keine Puzzlebilder
 pruefe('Chemie 3D und Bibliothek: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await kachel(p, p, 'Chemie 3D').click(); await kachel(p, p, 'Bibliothek').click(); await p.locator('.knopf.los').click(); await heisst(p, 'Traubenzucker');
   await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
-  // Jedes Fenster sagt, was darin steht, Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern
-  for (const [i, n] of ['Traubenzucker', 'Glukose'].entries()) await p.locator('.reiter').nth(i).locator('.was').getByText(n, { exact:true }).waitFor({ state:'attached' });
+  // Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern
   assert.equal(await p.locator('#leiste').getByRole('button', { name:'Glukose' }).count(), 0);
   await p.evaluate(() => location.hash = '#biochemistry/water'); await heisst(p, 'Wasser'); await p.evaluate(() => location.hash = '#alles'); await heisst(p, 'Chemie 3D und Bibliothek'); for (const i of [0, 1]) await p.locator('#buehne iframe[data-platz="' + i + '"]:not([hidden])').waitFor(); });
 // ---------- Eigenes abgleichen ----------

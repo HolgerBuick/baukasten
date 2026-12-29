@@ -201,7 +201,7 @@ export class Huelle extends EventTarget {
     if (dinge.length) await Promise.allSettled(module.filter(m => m.kannst('kennt')).map(async m => { for (const i of kennungen((await m.leitung.frage('kennt', { dinge, alle:true }, 8000)).ids)) aus.get(i)?.push(m); }));
     return aus;
   }
-  /** `bei` bekommt Zwischenstände, damit eine langsame Quelle die schnellen nicht aufhält. Leise Quellen sind nur wegen eines Verweises da und werden nicht durchsucht. */
+  /** `bei` bekommt Zwischenstände, damit eine langsame Quelle die schnellen nicht aufhält. Was aus einem anderen Thema dazukam (leise), steht hinter dem eigenen. */
   async suche(wort, bei = () => {}) {
     const t = String(wort ?? '').trim().toLowerCase(); if (!t) return [];
     const listen = [];
@@ -210,12 +210,19 @@ export class Huelle extends EventTarget {
       const aus = [];
       for (let i = 0; i < 20; i++) for (const l of listen) if (l?.[i]) aus.push(l[i]);
       const genau = d => d.name.toLowerCase() === t || d.auch.some(a => a.toLowerCase() === t);
-      return aus.sort((a, b) => genau(b) - genau(a)).slice(0, 40);
+      const leise = d => !!this.quelleVon(d.id)?.leise;
+      return aus.sort((a, b) => genau(b) - genau(a) || leise(a) - leise(b)).slice(0, 40);
     };
-    await Promise.allSettled(this.module.filter(m => m.kannst('suche') && !m.leise).map(async (m, i) => {
+    await Promise.allSettled(this.module.filter(m => m.kannst('suche')).map(async (m, i) => {
       listen[i] = this.#nimm(m, (await m.leitung.frage('suche', { text:String(wort).trim(), anzahl:20 }, 15000)).dinge); bei(mische());
     }));
     return mische();
+  }
+  /** Was die Apps selbst noch finden, auch was sonst niemand kennt: [{modul, nr, name, text, id}]. `nr` gehört der App, sie öffnet ihren Fund mit `oeffne {nr}`. */
+  async stoebere(wort, frist = 4000) {
+    const alle = await Promise.allSettled(this.module.filter(m => m.kannst('stoebere')).map(async m => liste((await m.leitung.frage('stoebere', { text:String(wort).trim(), anzahl:20 }, frist)).treffer).slice(0, 20)
+      .filter(t => t?.nr != null && t.name).map(t => ({ modul:m, nr:t.nr, name:text(t.name), text:text(t.text), id:text(t.id) }))));
+    return alle.flatMap(r => r.value ?? []);
   }
   merkmal(id, schluessel) { return this.quelleVon(id)?.merkmale?.[schluessel]; }
 

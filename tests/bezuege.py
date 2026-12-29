@@ -121,6 +121,11 @@ pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md 
 ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
+for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html')]:
+    if not re.search(r'class="[^"]*\bhb-suche\b', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
+    if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
+pruefe('Ein Suchfeld für alles', zweite, set(), 'hb-suche und window.hbSuche, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
            if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}
 stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite in [('humanmed', 'src/seite.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html')]

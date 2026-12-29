@@ -45,7 +45,7 @@ function starteApp() {
   // Querverweise führen von einem Thema ins andere. Den Inhalt am anderen Ende holt die Hülle erst, wenn man an so einer Stelle ist.
   // Er ist dann `leise`: Verbindungen und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App.
   // `nebenbei`: Eigenes, das man in einer der Apps anlegen kann. So folgen die anderen auch dabei; verglichen wird es nur auf Wunsch.
-  const geholt = new Set(), nebenbei = () => app.apps.map(id => P.k(id).eigenes?.inhalt).filter(Boolean), soll = () => P.soll([...teile, ...geholt, ...nebenbei()], kaputt), paketIn = id => id.split('/')[0];
+  let allesDa = null; const geholt = new Set(), nebenbei = () => app.apps.map(id => P.k(id).eigenes?.inhalt).filter(Boolean), soll = () => P.soll([...teile, ...geholt, ...nebenbei()], kaputt), paketIn = id => id.split('/')[0];
   /** Was für diese Dinge noch fehlt, vormerken. Sagt, ob etwas dazukam. */
   function merkeVor(ids) {
     const vorher = geholt.size;
@@ -79,7 +79,7 @@ function starteApp() {
   function zieheUm(ziel) {
     const neu = ziel.apps, da = wunsch.filter(id => neu.includes(id)), dazu = neu.filter(id => !teile.includes(id)), rest = neu.filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
     const vomEigenen = eigener(ding); app = ziel; frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; voll = null; selbst = false; merkeAnsichten(); erste = false;
-    geholt.clear(); teile = ziel.module; const bleibtDa = P.soll(teile, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
+    geholt.clear(); allesDa = null; teile = ziel.module; const bleibtDa = P.soll(teile, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
     history.replaceState(null, '', app.adresse + location.hash); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); malePfad();
     if (vomEigenen && !eigener(ding)) geh('#alles');   // Eigenes herausgenommen: Es bleibt nur nebenbei da, zu sehen ist wieder das Thema der Apps
     if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
@@ -88,7 +88,7 @@ function starteApp() {
   // ---------- Ansichten ----------
   // Zwei Plätze auf der Bühne, jeder mit Reitern, Meldung und Fuß. Der zweite ist nur offen, wenn es zwei Apps gibt und man ihn will.
   // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
-  const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), was:h('span.was'), wie:h('span.wie'), griffe:h('div.leiste') };
+  const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), wie:h('span.wie'), griffe:h('div.leiste') };
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
   // Zwei Ansichten: am Handy oben die Umschalter (eine oder beide), dazwischen ein Balken zum Ziehen. In jeder App gleich.
   const umschalter = h('div.umschalter', { role:'group', ariaLabel:'Eine oder beide zeigen', hidden:true }); buehne.before(umschalter);
@@ -128,6 +128,7 @@ function starteApp() {
     };
   };
   teiler.onkeydown = e => { const d = { ArrowUp:-.05, ArrowLeft:-.05, ArrowDown:.05, ArrowRight:.05 }[e.key]; if (d) { e.preventDefault(); setzeAnteil(anteil + d); merkeDir.schreib('teiler', anteil); } };
+  const tausch = bildknopf('Ansichten tauschen', ZEICHEN.tausch, () => plaetze[1].aktiv && nimmVonHand(plaetze[0], plaetze[1].aktiv), '.tausch'); tausch.hidden = true; buehne.append(tausch);
   // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
   const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
   const sichtbar = m => { const q = steht(m); return !!q && (voll === null || innerWidth >= 860 || q.nr === voll); };
@@ -142,26 +143,30 @@ function starteApp() {
     b.dataset.hat = ''; b.ariaDescription = 'hat dazu etwas'; b.style.animationDelay = `${hin.seit.get(m) - Date.now()}ms`;   // neu gemalte Knöpfe glühen weiter, nicht von vorn
     return b;
   }
+  const bildVon = m => h('img', { src:P.k(m.schluessel)?.bild, alt:'' });
+  /** Was diese App jetzt zeigen kann: einen Treffer, sonst ihr Ganzes. undefined: nichts */
+  const etwasVon = m => treffer.find(t => t.modul === m) ?? (m.ganz ? { modul:m, ids:[], wie:'ganz' } : undefined);
+  function nimmAuf(m) { const t = etwasVon(m) ?? { modul:m, ids:[], wie:'ganz' }; if (!treffer.includes(t)) treffer = [...treffer, t]; return t; }
   function maleBuehne() {
     const da = [...treffer].sort((a, b) => huelle.module.indexOf(a.modul) - huelle.module.indexOf(b.modul)), leer = !da.length, kl = $('app').classList;
     $('nichts').hidden = !leer; $('nichts').textContent = !leer ? '' : ding && bereitAlle() ? `Zu „${ding.name}“ hat keine der offenen Apps etwas.` : 'Wird geladen …';
-    kl.toggle('doppelt', !!plaetze[1].aktiv); const alleDa = plaetze[1].aktiv && da.length === 2;   // nichts zu wählen: Der Reiter ist nur noch die Überschrift
+    kl.toggle('doppelt', !!plaetze[1].aktiv); const apps = appModule();
     for (const m of huelle.module) if (m.rahmen?.parentElement === buehne) { const p = steht(m); m.ruht = !p; m.rahmen.hidden = !p; if (p) m.rahmen.dataset.platz = p.nr; }
     merkeGesehen();
     for (const p of plaetze) {
       const offen = !p.nr || p.aktiv, r = p.reiter; r.hidden = p.fuss.hidden = !offen; if (!offen) melde(p);
       const rand = h('span.rand', null, !p.nr && !plaetze[1].aktiv && da.length > 1 && bildknopf('Zweite Ansicht dazu', ZEICHEN.zwei, () => teile2(true), '.mehrere'),
         plaetze[1].aktiv && p.aktiv && bildknopf(p.aktiv.modul.name + ' schließen', ZEICHEN.zu, () => schliesse(p), '.zu'));
-      r.replaceChildren(...da.filter(t => !alleDa || t === p.aktiv).map(t => glueht(t, h('button', { ariaPressed:String(t.modul === p.aktiv?.modul), onclick:() => nimmVonHand(p, t) }, t.modul.name))), p.was, rand);
-      r.classList.toggle('nur', !!alleDa);
-      r.hidden ||= da.length < 2;   // nur eine App hat etwas: Ihr Name steht schon oben
+      // Über jedem Fenster stehen alle offenen Apps als Bild: Eine antippen holt sie hierher. Steht sie im anderen Fenster, tauschen die beiden. Was gewählt ist, sagt der Pfad.
+      r.replaceChildren(...apps.map(m => { const t = etwasVon(m), b = h('button', { title:m.name, ariaLabel:m.name, ariaPressed:String(m === p.aktiv?.modul), disabled:!t, onclick:() => { selbst = true; nimmVonHand(p, nimmAuf(m)); } }, bildVon(m)); return t ? glueht(t, b) : b; }), rand);
+      r.hidden ||= apps.length < 2;   // eine App allein: nichts zu wählen
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
-    maleLeiste(); const paar = !!plaetze[1].aktiv, apps = appModule(), viele = apps.length > 2; umschalter.hidden = teiler.hidden = !paar; umschalter.classList.toggle('viele', viele);
+    maleLeiste(); const paar = !!plaetze[1].aktiv, viele = apps.length > 2; umschalter.hidden = teiler.hidden = tausch.hidden = !paar; umschalter.classList.toggle('viele', viele);
     const schalter = (an, name, tu, ...inhalt) => h('button', { ariaPressed:String(an), ariaLabel:name, onclick:tu }, ...inhalt);
-    const eine = m => { const p = steht(m), t = treffer.find(t => t.modul === m), k = P.k(m.schluessel);
-      const b = schalter(!!p && voll === p.nr, 'Nur ' + m.name, () => zeigeNur(m), viele && k?.bild ? h('img', { src:k.bild, alt:'' }) : '', h('span', null, m.name));
-      b.disabled = !p && !t && !m.ganz; if (p && voll === null) b.dataset.da = ''; return t ? glueht(t, b) : b; };
+    const eine = m => { const p = steht(m), t = etwasVon(m);
+      const b = schalter(!!p && voll === p.nr, 'Nur ' + m.name, () => zeigeNur(m), bildVon(m), h('span', null, m.name));
+      b.disabled = !p && !t; if (p && voll === null) b.dataset.da = ''; return t ? glueht(t, b) : b; };
     // Zwei Apps stehen so da wie die Fenster: die obere zuerst
     const reihum = apps.length === 2 && plaetze.every(p => apps.includes(p.aktiv?.modul)) ? plaetze.map(p => p.aktiv.modul) : apps.length > 1 ? apps : plaetze.map(p => p.aktiv?.modul).filter(Boolean);
     umschalter.replaceChildren(...paar ? [...reihum.map(eine), schalter(voll === null, viele ? 'Zwei zeigen' : 'Beide zeigen', () => macheVoll(null), h('span', null, viele ? 'Zwei' : 'Beide'))] : []);
@@ -175,7 +180,7 @@ function starteApp() {
   /** Eine Ansicht auf einen Platz. Steht sie schon auf dem anderen, tauschen die beiden. */
   function nimmVonHand(p, t) {
     const q = steht(t.modul), alt = p.aktiv; if (q === p) return; wunsch[p.nr] = t.modul.schluessel;
-    if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); zeigeAn(p, ...q ? [q] : []);
+    if (q) { q.aktiv = alt; wunsch[q.nr] = alt?.modul.schluessel ?? null; } p.aktiv = t; merkeAnsichten(); return zeigeAn(p, ...q ? [q] : []);
   }
   /** Ein Name oben angetippt: nur diese App. Steht sie noch auf keinem Platz, nimmt sie den der am längsten nicht angesehenen: So sind „Zwei“ immer die beiden zuletzt angesehenen. */
   function zeigeNur(m) {
@@ -183,8 +188,7 @@ function starteApp() {
     const q = steht(m), p = q ?? (!b.aktiv ? a : voll !== null ? plaetze[1 - voll] : alter(a) > alter(b) ? a : b);
     selbst = true; benutzt = [m.schluessel, ...benutzt.filter(x => x !== m.schluessel)]; voll = b.aktiv ? p.nr : null;
     if (q) { merkeAnsichten(); return maleBuehne(); }
-    let t = treffer.find(t => t.modul === m); if (!t) treffer = [...treffer, t = { modul:m, ids:[], wie:'ganz' }];
-    nimmVonHand(p, t);
+    return nimmVonHand(p, nimmAuf(m));
   }
   /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
   function schliesse(p) { voll = null; const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
@@ -200,12 +204,12 @@ function starteApp() {
     const [a, b] = plaetze; zwei = an; merkeAnsichten(); if (!an) { b.aktiv = null; return zeigeAn(); }
     const rest = treffer.filter(t => t.modul !== a.aktiv?.modul).sort((x, y) => reihe(x) - reihe(y)); b.aktiv = rest.find(t => t.modul.schluessel === wunsch[1]) ?? rest[0] ?? null; zeigeAn(b);
   }
-  function zeigeAn(...neu) { maleBuehne(); maleGriffe(); neu.forEach(zeigePlatz); }
+  function zeigeAn(...neu) { maleBuehne(); maleGriffe(); return Promise.all(neu.map(zeigePlatz)); }
   async function zeigePlatz(p) {
-    const t = p.aktiv; if (!t) return void (p.was.textContent = '');
+    const t = p.aktiv; if (!t) return;
     const name = t.ids.length === 1 ? (await huelle.dinge(t.ids))[0]?.name : null; if (p.aktiv !== t) return;
-    // Die Überschrift des Fensters sagt, was darin steht; darunter nur noch, was man sich nicht denken kann
-    p.was.textContent = name ?? ''; maleLeiste(); const eins = huelle.wahl !== t.ids[0] ? name : null;
+    // Was gewählt ist, steht im Pfad. Unter dem Fenster steht nur, was man sich nicht denken kann.
+    maleLeiste(); const eins = huelle.wahl !== t.ids[0] ? name : null;
     p.wie.textContent = t.wie === 'gleich' ? (t.ids.length === 1 ? '' : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
     try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
@@ -227,7 +231,7 @@ function starteApp() {
         if (m?.ganz && !treffer.some(t => t.modul === m || !(selbst && appModule().length > 2) && m.schluessel !== frisch && !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
       for (const p of offen()) { if (fest.has(p.nr)) continue;
         const frei = treffer.filter(t => ![...fest.values()].includes(t.modul) && (t.modul !== melder || vorher[p.nr] === melder)), alt = frei.find(t => t.modul === vorher[p.nr]);
-        const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), wartet = frisch && wunsch[p.nr] === frisch, fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
+        const lieb = frei.find(t => t.modul.schluessel === wunsch[p.nr]), wartet = frisch && wunsch[p.nr] === frisch || jetzt !== 'ende' && !!wunsch[p.nr] && p.aktiv?.modul.schluessel === wunsch[p.nr], fremd = t => zwei && t.modul.schluessel === wunsch[1 - p.nr], beste = [...frei].sort((a, b) => fremd(a) - fremd(b) || reihe(a) - reihe(b))[0];
         const t = (melder && vorher[p.nr] === melder && alt) || lieb || !wartet && bleib && alt || jetzt && beste && (jetzt === 'ende' || !wartet) && (jetzt === 'ende' || !fremd(beste)) && beste;
         if (t) { fest.set(p.nr, t.modul); p.aktiv = t; neu.push(p); } else if (jetzt === 'ende') p.aktiv = null; }
       if (!treffer.length) { if (jetzt === 'ende') ohneAnsicht(); return; }
@@ -312,7 +316,9 @@ function starteApp() {
   function malePfad() {
     merkeZuletzt();
     const glieder = [...ahnen].reverse(); if (ding) glieder.push(ding);
-    $('pfad').replaceChildren(h('button', { onclick:() => geh('#alles') }, app.name), ...glieder.map(d => h('button', { onclick:() => waehle(d.id) }, d.name))); $('pfad').scrollLeft = 1e6;
+    // Vorn steht das Thema der Sache, die gerade gewählt ist, nicht das, womit die Gruppe einmal anfing: Man darf überallhin weitergehen
+    const thema = ding && P.themaVon(paketIn(ding.id), soll()), vorn = thema && thema !== glieder[0].name ? thema : ding && thema ? null : app.name;
+    $('pfad').replaceChildren(vorn ? h('button', { title:'Zur Übersicht', onclick:() => geh('#alles') }, vorn) : '', ...glieder.map(d => h('button', { onclick:() => waehle(d.id) }, d.name))); $('pfad').scrollLeft = 1e6;
   }
   async function mitOber(ds) {   // „Sauerstoff“ in Wasser und in Ethanol auseinanderhalten
     const ober = new Map((await huelle.dinge([...new Set(ds.map(d => d.teilVon).filter(Boolean))])).map(d => [d.id, d.name]));
@@ -359,13 +365,32 @@ function starteApp() {
   addEventListener('popstate', () => { if (location.search !== app.adresse) history.replaceState(null, '', app.adresse + location.hash); folge(); });
 
   // ---------- Suche ----------
+  // Gesucht wird in allem, was die offenen Apps zeigen können, nicht nur im Thema vom Anfang. Die übrigen Inhalte kommen erst, wenn jemand sucht.
+  function holeAlles() {
+    if (allesDa) return allesDa; const da = soll(); for (const t of app.apps.flatMap(id => P.k(id).mit ?? [])) if (!da.includes(t)) geholt.add(t);
+    const lauf = allesDa = Promise.allSettled(gleicheAb()).then(() => { if (allesDa === lauf) allesDa = true; }); return lauf;
+  }
   let tipp; const feld = $('suche'), aus = $('treffer');
   async function suche() {
     const gilt = neueSuche(), wort = feld.value.trim(); if (!wort) { aus.hidden = true; return; }
-    const male = (ds, fertig) => { if (!gilt()) return; aus.hidden = false; const p = new Map(huelle.pakete().map(p => [p.id, p.name]));
-      aus.replaceChildren(...ds.map(d => h('button', { onclick:() => { feld.blur(); waehle(d.id); } }, d.name, h('small', null, [p.get(d.id.split('/')[0]), d.auch.slice(0, 2).join(', ')].filter(Boolean).join(' · ')))), ds.length ? '' : h('p', null, fertig ? 'Nichts gefunden.' : 'Suche …')); };
-    male([], false); const alle = await huelle.suche(wort, ds => ds.length && male(ds)); male(alle, true);
-    const ober = await mitOber(alle); male(alle.map((d, i) => ({ ...d, name:alle.filter(x => x.name === d.name).length > 1 ? ober[i].name : d.name })), true);
+    let ds = [], funde = [], fertig = false; const gleichName = s => s.trim().toLowerCase();
+    // Zuerst die Dinge, die alle Apps kennen, dann, was eine App allein noch findet
+    const male = () => { if (!gilt()) return; aus.hidden = false; const p = new Map(huelle.pakete().map(p => [p.id, p.name])), da = new Set(ds.flatMap(d => [d.id, gleichName(d.name)]));
+      const dazu = funde.filter(f => { const s = f.id ?? gleichName(f.name); if (da.has(s) || !f.id && da.has(gleichName(f.name))) return false; da.add(s); return true; });
+      aus.replaceChildren(...ds.map(d => h('button', { onclick:() => { feld.blur(); waehle(d.id); } }, d.name, h('small', null, [p.get(paketIn(d.id)), d.auch.slice(0, 2).join(', ')].filter(Boolean).join(' · ')))),
+        ...dazu.map(f => h('button', { onclick:() => { feld.blur(); aus.hidden = true; oeffneFund(f).catch(e => sag(e.message)); } }, f.name, h('small', null, [f.modul.name, f.text].filter(Boolean).join(' · ')))),
+        ds.length || dazu.length ? '' : h('p', null, fertig ? 'Nichts gefunden.' : 'Suche …')); };
+    male(); const inApps = huelle.stoebere(wort).then(f => { funde = f; if (f.length) male(); });
+    const durch = async () => { ds = await huelle.suche(wort, l => { if (l.length) { ds = l; male(); } }); };
+    await durch(); if (!gilt()) return; male();
+    const lief = allesDa !== true; await holeAlles(); if (!gilt()) return; if (lief) { await durch(); if (!gilt()) return; }
+    await inApps; fertig = true; male();
+    const ober = await mitOber(ds); ds = ds.map((d, i) => ({ ...d, name:ds.filter(x => x.name === d.name).length > 1 ? ober[i].name : d.name })); male();
+  }
+  /** Was nur eine App kennt, öffnet sie selbst; sie steht dabei vorn. Kennt es der Baukasten doch, geht es den gewohnten Weg. */
+  async function oeffneFund({ modul:m, nr, id }) {
+    if (id) { holeDazu([id]); if (huelle.quelleVon(id) && (await huelle.dinge([id])).length) return waehle(id); }
+    if (!sichtbar(m)) await zeigeNur(m); await m.leitung.frage('oeffne', { nr });
   }
   feld.oninput = () => { clearTimeout(tipp); tipp = setTimeout(suche, 180); };
   feld.onfocus = () => { if (feld.value.trim()) suche(); };

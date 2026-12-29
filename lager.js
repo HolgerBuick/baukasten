@@ -17,7 +17,7 @@ export function lager(dialog, { platten:P, apps, fehler, gruppe, nenne, kaputt, 
       vergleiche().map(v => h('div.tun', null, h('button.knopf', { onclick:v.tu }, v.name))),
       g && [h('h3', null, 'Name dieser Gruppe'), neuerName ? h('div', null, namensfeld(g, name => { neuerName = false; if (name !== null) nenne(name); if (dialog.open) male(); }))
         : h('div.name', null, h('span', null, g.name), h('button.rund', { title:'Umbenennen', ariaLabel:'Gruppe umbenennen', onclick:() => { neuerName = true; male(); } }, bildchen(ZEICHEN.stift)))],
-      h('h3', null, 'Hell oder dunkel'), aussehenWahl(), h('div.unten')].flat().filter(Boolean)); dialog.scrollTop = wo;
+      h('h3', null, 'Hell oder dunkel'), aussehenWahl(), h('div.unten', null, h('a.knopf', { href:'./' }, 'Zur Startseite'))].flat().filter(Boolean)); dialog.scrollTop = wo;
   }
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
   dialog.onclose = () => { neuerName = false; if (wahl) fertig(wahl.gewaehlt()); };
