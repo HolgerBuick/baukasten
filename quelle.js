@@ -39,11 +39,11 @@ export class Vorrat {
   }
 }
 
-/** Eine Quelle allein geöffnet zeigt ihren Inhalt in der Hülle, nur mit sich selbst. */
+/** Eine Quelle meldet sich an. Allein geöffnet hat sie nichts zu zeigen und sagt das. */
 export async function quelle(karte, dienste) {
   let l;
   try { l = await modul(karte, dienste); } catch (f) { document.body.textContent = f.message; throw f; }
-  if (!l) location.replace(new URL('index.html?module=' + encodeURIComponent(location.href.split('#')[0]) + location.hash, import.meta.url));
+  if (!l) document.body.textContent = 'Dieser Inhalt braucht den Baukasten.';
   return l;
 }
 

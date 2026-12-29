@@ -1,57 +1,5 @@
 [
  {
-  "id": "raum",
-  "name": "Raum",
-  "text": "Zeigt Dinge mit einer Form räumlich.",
-  "art": "ansicht",
-  "adresse": "ansichten/raum.html",
-  "kurz": "räumlich",
-  "fehlt": "räumlicher Form",
-  "braucht": [
-   "form"
-  ],
-  "allgemein": true
- },
- {
-  "id": "raster",
-  "name": "Übersicht",
-  "text": "Zeigt die Teile als Kacheln oder an ihrem festen Platz.",
-  "art": "ansicht",
-  "adresse": "ansichten/raster.html",
-  "kurz": "als Kacheln",
-  "fehlt": "einzelnen Teilen",
-  "braucht": [
-   "teile"
-  ],
-  "allgemein": true
- },
- {
-  "id": "fluss",
-  "name": "Zusammenhänge",
-  "text": "Zeigt Verbindungen und Abläufe als Schaubild.",
-  "art": "ansicht",
-  "adresse": "ansichten/fluss.html",
-  "kurz": "als Schaubild",
-  "fehlt": "Verbindungen",
-  "braucht": [
-   "verbindungen"
-  ],
-  "allgemein": true
- },
- {
-  "id": "werte",
-  "name": "Werte",
-  "text": "Zeigt Zahlen im Verlauf und als Tabelle.",
-  "art": "ansicht",
-  "adresse": "ansichten/werte.html",
-  "kurz": "Kurve und Tabelle",
-  "fehlt": "Zahlen",
-  "braucht": [
-   "werte"
-  ],
-  "allgemein": true
- },
- {
   "id": "humanmed",
   "name": "HumanMed",
   "text": "Zeigt Körperteile im 3D-Modell von HumanMed.",
@@ -66,7 +14,6 @@
   },
   "offline": 12,
   "kurz": "3D-Modell",
-  "fehlt": "Körperteilen",
   "braucht": [
    "koerperteile"
   ],
@@ -78,20 +25,51 @@
   "namen": "inhalte/koerper-namen.json"
  },
  {
-  "id": "lernen",
-  "name": "Lern-App",
-  "text": "Die Lern-App selbst: lesen, Karten üben, Wege nachgehen. Mit deinem Lernstand.",
+  "id": "bibliothek",
+  "name": "Bibliothek",
+  "text": "Nachschlagen und lesen: Erklärungen, Bilder und Zusammenhänge aus allen Büchern.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
-   "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#id={lernapp}/{kennung}",
+   "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#id={lernapp}/{kennung}",
    "eigen": true,
-   "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#",
-   "quelle": "Lern-App"
+   "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#",
+   "quelle": "Bibliothek"
   },
   "offline": 3,
-  "kurz": "lesen und üben",
-  "fehlt": "Texten der Lern-App",
+  "kurz": "nachschlagen",
+  "braucht": [
+   "lernapp"
+  ],
+  "mit": [
+   "lernapp",
+   "geschichte",
+   "biochemie"
+  ],
+  "app": true,
+  "bild": "bilder/app-bibliothek.png",
+  "eigenes": {
+   "name": "Eigene Inhalte",
+   "text": "selbst eingeben",
+   "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own",
+   "inhalt": "eigenes"
+  },
+  "selbst": true,
+  "unten": true
+ },
+ {
+  "id": "lernen",
+  "name": "Lernen",
+  "text": "Karten üben, geprüft werden, Fortschritt sehen. Mit deinem Lernstand.",
+  "art": "ansicht",
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#id={lernapp}/{kennung}",
+   "eigen": true,
+   "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#",
+   "quelle": "Lernen"
+  },
+  "kurz": "üben und prüfen",
   "braucht": [
    "lernapp"
   ],
@@ -107,7 +85,9 @@
    "text": "selbst eingeben",
    "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own",
    "inhalt": "eigenes"
-  }
+  },
+  "selbst": true,
+  "unten": true
  },
  {
   "id": "globus",
@@ -125,7 +105,6 @@
   },
   "offline": 5,
   "kurz": "Weltkugel",
-  "fehlt": "Ereignissen auf der Weltkugel",
   "braucht": [
    "globus"
   ],
@@ -151,7 +130,6 @@
   },
   "netz": true,
   "kurz": "Radio von früher",
-  "fehlt": "Ereignissen aus der Radiozeit",
   "braucht": [
    "radio"
   ],
@@ -178,7 +156,6 @@
   "netz": "Videos im Fernseher",
   "offline": 2,
   "kurz": "Videos",
-  "fehlt": "Inhalten mit Videos",
   "braucht": [
    "video"
   ],
@@ -202,7 +179,6 @@
   },
   "offline": 1,
   "kurz": "Moleküle in 3D",
-  "fehlt": "Molekülen",
   "braucht": [
    "formel"
   ],
@@ -229,48 +205,11 @@
    "quelle": "Cube Swap"
   },
   "kurz": "3D-Puzzle",
-  "fehlt": "Dingen mit 3D-Bild",
   "braucht": [
    "puzzle"
   ],
   "mit": [
    "lernapp"
-  ]
- },
- {
-  "id": "karte",
-  "name": "Landkarte",
-  "text": "Zeigt Orte auf OpenStreetMap. Braucht Internet.",
-  "art": "ansicht",
-  "adresse": "ansichten/fremd.html",
-  "einstellungen": {
-   "muster": "https://www.openstreetmap.org/export/embed.html?bbox={laenge-0.1}%2C{breite-0.06}%2C{laenge+0.1}%2C{breite+0.06}&layer=mapnik&marker={breite}%2C{laenge}",
-   "quelle": "OpenStreetMap"
-  },
-  "netz": true,
-  "kurz": "OpenStreetMap",
-  "fehlt": "Orten",
-  "braucht": [
-   "laenge",
-   "breite"
-  ]
- },
- {
-  "id": "elemente",
-  "name": "Elemente",
-  "text": "Alle 118 chemischen Elemente.",
-  "art": "inhalt",
-  "adresse": "quellen/datei.html",
-  "einstellungen": {
-   "datei": "inhalte/elemente.json"
-  },
-  "platte": "chemie",
-  "bringt": [
-   "teile",
-   "werte"
-  ],
-  "pakete": [
-   "elemente"
   ]
  },
  {
@@ -282,17 +221,28 @@
   "einstellungen": {
    "datei": "inhalte/molekuele.json"
   },
-  "einzeln": true,
   "platte": "chemie",
   "bringt": [
-   "form",
-   "teile",
-   "werte",
    "formel"
   ],
   "pakete": [
    "molekuele"
-  ]
+  ],
+  "beispiele": [
+   {
+    "id": "molekuele/glucose",
+    "name": "Traubenzucker"
+   },
+   {
+    "id": "molekuele/wasser",
+    "name": "Wasser"
+   },
+   {
+    "id": "molekuele/atp",
+    "name": "ATP"
+   }
+  ],
+  "anfang": "molekuele/glucose"
  },
  {
   "id": "koerper",
@@ -307,7 +257,6 @@
   "bringt": [
    "video",
    "koerperteile",
-   "teile",
    "puzzle"
   ],
   "ersatz": true,
@@ -327,8 +276,8 @@
  },
  {
   "id": "lernapp",
-  "name": "Körper-Texte der Lern-App",
-  "text": "Texte zu Körper und Krankheiten, damit jede Ansicht sie zeigen kann.",
+  "name": "Körper-Bücher",
+  "text": "Texte zu Körper und Krankheiten, damit jede App sie finden kann.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
   "einstellungen": {
@@ -343,8 +292,6 @@
    "video",
    "koerperteile",
    "lernapp",
-   "teile",
-   "verbindungen",
    "puzzle"
   ],
   "anfang": "cardiovascular-system/heart",
@@ -362,12 +309,26 @@
    "skeletal-system",
    "skin-and-senses",
    "urinary-system"
+  ],
+  "beispiele": [
+   {
+    "id": "cardiovascular-system/heart",
+    "name": "Herz"
+   },
+   {
+    "id": "nervous-system/brain",
+    "name": "Gehirn"
+   },
+   {
+    "id": "skeletal-system/skull",
+    "name": "Schädel"
+   }
   ]
  },
  {
   "id": "biochemie",
-  "name": "Biochemie der Lern-App",
-  "text": "Das Chemie-Buch: die Biochemie aus der Lern-App, von Wasser und Zucker bis zum Stoffwechsel.",
+  "name": "Chemie-Buch",
+  "text": "Die Biochemie, von Wasser und Zucker bis zum Stoffwechsel.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
   "einstellungen": {
@@ -379,8 +340,6 @@
   "platte": "chemie",
   "bringt": [
    "lernapp",
-   "teile",
-   "verbindungen",
    "puzzle"
   ],
   "anfang": "biochemistry/biochemistry",
@@ -390,7 +349,7 @@
  },
  {
   "id": "geschichte",
-  "name": "Weltgeschichte",
+  "name": "Geschichts-Bücher",
   "text": "Weltgeschichte und große Feldzüge: Ort, Jahr, Ursachen und Folgen.",
   "art": "inhalt",
   "adresse": "quellen/lernapp.html",
@@ -404,17 +363,27 @@
    "video",
    "globus",
    "radio",
-   "lernapp",
-   "laenge",
-   "breite",
-   "teile",
-   "verbindungen"
+   "lernapp"
   ],
   "anfang": "weltgeschichte-1900-1991/mondlandung",
   "pakete": [
    "feldzuege",
    "weltgeschichte-1347-1789",
    "weltgeschichte-1900-1991"
+  ],
+  "beispiele": [
+   {
+    "id": "weltgeschichte-1900-1991/mondlandung",
+    "name": "Mondlandung"
+   },
+   {
+    "id": "weltgeschichte-1347-1789/pest",
+    "name": "Die Pest"
+   },
+   {
+    "id": "weltgeschichte-1347-1789/buchdruck",
+    "name": "Buchdruck"
+   }
   ]
  },
  {
@@ -429,8 +398,7 @@
   "platte": "geschichte",
   "bringt": [
    "video",
-   "globus",
-   "teile"
+   "globus"
   ],
   "pakete": [
    "chronoglobe"
@@ -439,7 +407,7 @@
  {
   "id": "eigenes",
   "name": "Eigene Inhalte",
-  "text": "Was du in der Lern-App selbst angelegt hast. Es bleibt auf diesem Gerät.",
+  "text": "Was du selbst eingegeben hast. Es bleibt auf diesem Gerät.",
   "art": "inhalt",
   "adresse": "quellen/eigenes.html",
   "einstellungen": {
@@ -448,75 +416,7 @@
   "platte": "eigenes",
   "abgleichen": true,
   "bringt": [
-   "lernapp",
-   "teile",
-   "verbindungen"
-  ]
- },
- {
-  "id": "motor",
-  "name": "Motor",
-  "text": "Ein laufender Viertaktmotor zum Bedienen.",
-  "art": "inhalt",
-  "adresse": "quellen/motor.html",
-  "platte": "motor",
-  "bringt": [
-   "form",
-   "teile",
-   "verbindungen",
-   "werte"
-  ]
- },
- {
-  "id": "bestellung",
-  "name": "Bestellung",
-  "text": "Ein Ablauf, durch den man Schritt für Schritt geht.",
-  "art": "inhalt",
-  "adresse": "quellen/ablauf.html",
-  "einstellungen": {
-   "datei": "inhalte/bestellung.json"
-  },
-  "platte": "ablauf",
-  "bringt": [
-   "teile",
-   "verbindungen",
-   "werte"
-  ],
-  "pakete": [
-   "bestellung"
-  ]
- },
- {
-  "id": "orte",
-  "name": "Städte",
-  "text": "Vier Städte mit ihrer Lage.",
-  "art": "inhalt",
-  "adresse": "quellen/datei.html",
-  "einstellungen": {
-   "datei": "inhalte/orte.json"
-  },
-  "platte": "orte",
-  "bringt": [
-   "laenge",
-   "breite",
-   "teile",
-   "werte"
-  ],
-  "pakete": [
-   "orte"
-  ]
- },
- {
-  "id": "zahlen",
-  "name": "Zahlen",
-  "text": "Eine Milliarde Zahlen und ihre Teiler, auf Nachfrage berechnet.",
-  "art": "inhalt",
-  "adresse": "quellen/zahlen.html",
-  "platte": "zahlen",
-  "bringt": [
-   "teile",
-   "verbindungen",
-   "werte"
+   "lernapp"
   ]
  }
 ]

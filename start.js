@@ -1,22 +1,31 @@
-// Die Startseite: fertige Paare, eigene Apps selbst verbinden, darunter die Werkstatt. Kennt kein Fachgebiet: Was zusammenpasst, sagt der Katalog (platten.js).
-import { h } from './ansicht.js';
-import { appbild, appwahl } from './wahl.js';
-const farbe = f => /^#\w{6}$/.test(f) ? f : '#1f5fbf';
-/** stand(app): was in dieser App gerade steckt. oeffne(ids, mit): genau diese Apps zusammen öffnen, auf Wunsch nur mit diesem Inhalt. */
-export function startseite(ort, { P, apps, stand, oeffne, unten, zuletzt }) {
-  const alleApps = P.apps().map(id => P.k(id)), steine = l => h('ul', null, l.map(a => h('li', null, h('a.stein' + (a.hell ? '.hell' : ''), { href:'?app=' + a.id, style:`--s:${farbe(a.farbe)}` }, a.beispiel && h('span.marke', null, 'Beispiel'), h('h2', null, a.name), h('p', null, a.text)))));
-  const paar = a => { const drin = alleApps.filter(k => stand(a).includes(k.id));
-    return h('li', null, h('a.paar', { href:'?app=' + a.id, style:`--s:${farbe(a.farbe)}` }, h('span.bilder', null, drin.flatMap((k, i) => [i ? h('b', null, '+') : null, appbild(k)])), h('h3', null, a.name), h('small', null, drin.map(k => k.name).join(' + ')), h('p', null, a.text))); };
+// Die Startseite: weitermachen, Gruppen, Apps selbst verbinden. Kennt kein Fachgebiet: Was zusammenpasst, sagt der Katalog (platten.js), welche Gruppen es gibt, gruppen.js.
+import { h, bildchen, ZEICHEN } from './ansicht.js';
+import { appbild, appwahl, namensfeld } from './wahl.js';
+const farbe = f => /^#\w{6}$/.test(f) ? f : '#1f5fbf', ZUERST = 6;
+/** gruppen: siehe gruppen.js. zuletzt: {adresse, ding}. sag(text, {name, tu}): Meldung unten, auf Wunsch mit Knopf. */
+export function startseite(ort, { P, gruppen, zuletzt, unten, sag }) {
+  const bilder = g => h('span.bilder', null, g.apps.map(id => appbild(P.k(id))));
+  /** Die Zeile darunter nennt die Apps, solange der Name sie nicht schon alle nennt */
+  const dabei = g => { const n = g.apps.map(id => P.k(id).name); return n.every(x => g.name.includes(x)) ? null : n.join(' + '); };
+  const kachel = (g, titel, klein, adresse = g.adresse) => h('a.paar', { href:adresse, style:`--s:${farbe(g.farbe)}` }, bilder(g), h('h3', null, titel), klein && h('small', null, klein));
 
-  const zuletztApps = alleApps.filter(k => zuletzt?.apps?.includes(k.id));
-  const weiter = zuletztApps.length > 0 && h('section', { id:'weiter' }, h('h2', null, 'Weitermachen'), h('a.paar', { href:zuletzt.adresse, style:`--s:${farbe(zuletzt.farbe)}` },
-    h('span.bilder', null, zuletztApps.flatMap((k, i) => [i ? h('b', null, '+') : null, appbild(k)])), h('h3', null, zuletzt.ding ?? zuletzt.name), h('small', null, zuletzt.ding ? zuletzt.name : 'Zuletzt geöffnet')));
+  let alle = false; const liste = h('div');
+  function male(neuerName) {
+    const l = gruppen.liste(), da = alle ? l : l.slice(0, ZUERST);
+    liste.replaceChildren(da.length ? h('ul', null, da.map(g => h('li.gruppe', { style:`--s:${farbe(g.farbe)}` },
+      neuerName === g.adresse ? h('div.paar', null, bilder(g), namensfeld(g, name => { if (name !== null) gruppen.nenne(g.adresse, name); male(); }))
+        : [kachel(g, g.name, dabei(g)), h('div.tun', null, h('button', { type:'button', title:'Umbenennen', ariaLabel:`„${g.name}“ umbenennen`, onclick:() => male(g.adresse) }, bildchen(ZEICHEN.stift)),
+          h('button', { type:'button', title:'Löschen', ariaLabel:`„${g.name}“ löschen`, onclick:() => { const zurueck = gruppen.loesche(g.adresse); male(); sag(`„${g.name}“ ist gelöscht.`, { name:'Rückgängig', tu:() => { zurueck(); male(); } }); } }, bildchen(ZEICHEN.weg)))])))
+      : h('p.leer', null, 'Noch keine Gruppe. Wähle unten Apps aus und öffne sie, dann stehen sie beim nächsten Mal hier.'), l.length > da.length ? h('button.knopf', { type:'button', onclick:() => { alle = true; male(); } }, `Alle ${l.length} zeigen`) : '');
+  }
+  male();
 
+  const vorhin = zuletzt && gruppen.vonAdresse(zuletzt.adresse), raute = vorhin && String(zuletzt.adresse).split('#')[1];
   ort.append(h('div.oben', null, h('h1.hb-name', null, 'Baukasten'), h('button.rund.hb-rund.hb-mehr', { type:'button', title:'Menü', 'aria-label':'Menü', 'aria-haspopup':'dialog' }, '⋯')), h('p', null, 'Hier arbeiten deine Apps zusammen: Tippst du in der einen etwas an, zeigt die andere es auch.'),
-    weiter || '',
-    h('section', { id:'paare' }, h('h2', null, 'Fertig verbunden'), h('ul', null, apps.filter(a => a.ansichten).map(paar))),
-    h('section', { id:'verbinden' }, h('h2', null, 'Selbst verbinden'), appwahl({ P, oeffne }).teile),
-    unten ?? '',
-    h('details', { id:'werkstatt' }, h('summary', null, 'Werkstatt und Beispiele'), h('p', null, 'Zum Tüfteln: Hier steckst du jeden Baustein einzeln zusammen.'), steine(apps.filter(a => !a.ansichten && !a.beispiel)),
-      h('section', { id:'beispiele' }, h('h2', null, 'Beispiele'), h('p', null, 'Nur zum Ausprobieren.'), steine(apps.filter(a => a.beispiel)))));
+    vorhin ? h('section', { id:'weiter' }, h('h2', null, 'Weitermachen'), kachel(vorhin, zuletzt.ding ?? vorhin.name, zuletzt.ding ? vorhin.name : 'Zuletzt geöffnet', vorhin.adresse + (raute ? '#' + raute : ''))) : '',
+    h('section', { id:'gruppen' }, h('h2', null, 'Gruppen'), liste),
+    h('section', { id:'verbinden' }, h('h2', null, 'Selbst verbinden'), appwahl({ P, oeffne:(ids, mit) => { const g = gruppen.von(ids, mit ? [mit] : []); gruppen.merke(g); location.href = g.adresse; } }).teile),
+    unten ?? '');
+  // Zurück aus einer Gruppe holt der Browser die Seite manchmal so, wie sie vorher war: Dann fehlte die neue
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 }

@@ -45,17 +45,7 @@ sie leitet an die richtige Quelle weiter. Dazu `pakete` → `{pakete:[{id, name,
 „Teil von“ steht nur in `teilVon`, nie als Verbindung.
 
 ## Eigenschaften
-Auf der Karte stehen nur Eigenschaften, die in `merkmale` (`{schluessel:{name, einheit}}`) angemeldet sind.
-Diese kennen die mitgelieferten Ansichten, alle anderen werden überlesen:
-
-| Eigenschaft | Wofür |
-|---|---|
-| `form` | `{art:"kugel", r}`, `quader` mit `b h t`, `zylinder` und `rohr` mit `r h`, `netz` mit `punkte flaechen` |
-| `lage`, `drehung`, `mass`, `farbe`, `deckkraft` | Ort und Aussehen im Raum |
-| `szene:true` | dieses Ding ist ein eigenes Bild im Raum, mit allen Teilen |
-| `zeile`, `spalte`, `kuerzel` | fester Platz in der Übersicht |
-| `aktiv` | hervorgehoben im Schaubild, etwa der laufende Schritt |
-| `breite`, `laenge` | Ort auf der Erde |
+Frei je Quelle. Sie dienen dazu, dass eine App ihr Ding findet: Im Adressmuster steht `{jahr}`, `{globus}` oder `{lernapp}`, und die Quelle setzt diese Eigenschaft (unten, „Fremde Seiten“).
 
 ## Inhalt als Datei
 JSON mit `dinge` und `verbindungen`, dazu nach Wunsch `pakete`, `merkmale`, `quelle`. Fehlen die Pakete,
@@ -65,14 +55,14 @@ entstehen sie aus den Kennungen; Wurzel ist das erste Ding ohne `teilVon`.
 Verbunden wird immer über Kennungen (`paket/kennung`), nie über Namen. Sprachen sind nur Namensschilder: `name` ist der Hauptname, `auch` trägt alle weiteren (Englisch, Latein, gebräuchliche).
 Für Eigenes (Katalog: `abgleichen`, dazu jede Datei von Hand) sucht `abgleich.js` über alle Namen, was es schon gibt, und fragt nach. Nichts gilt ohne Bestätigung.
 Gemerkt wird das Paar aus zwei Kennungen; daraus wird eine Verbindung mit `art:'gleich'`. Neuer Text oder eine andere Sprache ändern daran nichts. Zeigt eine Ansicht ein Ding nicht, zeigt sie das gleiche.
-Auf der Karte lässt sich ein eigener Eintrag auch von Hand verbinden („Selbst verbinden“: suchen, antippen) und wieder lösen.
+Von Hand geht es über die Zeile über der Bühne („Verbinden“: suchen oder antippen). Lösen und ändern: „Meine Bausteine“, „Eigenes vergleichen“.
 Klar ist ein Treffer nur, wenn er allein vorn liegt und nicht bloß auf einem Kürzel wie „SMA“ beruht; sonst wählt der Mensch.
 Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im Katalog unter `namen` eine Datei mit: `{"paket/kennung":["Name", …]}`.
 
 ## Fremde Seiten
 `ansichten/fremd.html` zeigt jede Seite über ein Adressmuster. Kennt die Seite den Baukasten, darf sie ihrem Rahmen (`parent.postMessage`) sagen:
 - `{jsonrpc:'2.0', method:'bereit'}`: Sie folgt einem neuen `#…` selbst, der Rahmen lädt sie dann nicht neu.
-- `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die Hülle zeigt den Text dazu.
+- `{jsonrpc:'2.0', method:'gewaehlt', params:{id}}`: Das wurde bei ihr angetippt, `id` ist `paket/kennung`. Die anderen offenen Apps folgen.
   Ihr eigenes `#…` setzt die Seite dabei selbst mit `history.replaceState`, sonst wirkt der nächste Sprung zurück nicht.
   Das gilt in jeder Betriebsart der Seite (bei Cube Swap auch im Schnittmodus): Wo man etwas mit Namen antippen kann, wird es gemeldet.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
@@ -100,54 +90,55 @@ Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den B
 - **Fenster:** Am Handy kommt jedes von unten (jeder modale `<dialog>`, andere mit Klasse `hb-blatt`), in ganzer Breite. Zu geht es mit einem runden ✕ oben rechts (`hb-zu`), nie mit einem Wort „Schließen“, und durch Antippen daneben (außer es gibt darin ein Textfeld zum Schreiben). Das Menü ⋯ hat oben den Namen der App (`hb-kopf`, `hb-titel`). Eine Rückfrage („Wirklich löschen?“) hat stattdessen ihre zwei Antworten. Alles dafür steht in `menue.js`.
 - **Zurück-Taste:** Sie schließt zuerst das zuletzt Geöffnete, geht dann durch die angesehenen Ansichten rückwärts und verlässt die installierte App erst beim zweiten Mal („Noch einmal zurück, um die App zu verlassen“). Fenster (`<dialog>`, `hb-blatt`) gehen von selbst zu; alles andere, was man zumachen kann (Infokarte, Liste, Bereich), bekommt `data-hb-zurueck="Wähler seines Schließknopfs"`. Ein Wechsel der Ansicht, den man zurückgehen will, ist ein `history.pushState` (im Baukasten führt der die Schritte, eine eingebettete App nicht). Das Übrige macht `menue.js`; die Lern-App führt ihren Verlauf selbst (`hbZurueckSelbst`).
 - **Hell oder dunkel: eine Wahl für alle.** Anfang ist dunkel (dunkelblauer Grund), dazu „Hell“ und „Wie Handy“. Gemerkt unter `hb:aussehen` (`dunkel`, `hell`, `auto`) im Speicher der gemeinsamen Adresse; wer sie irgendwo ändert, ändert sie überall, offene Fenster sofort.
-  Jede App trägt dieselbe `aussehen.js` aus dem Baukasten (als Datei, oder unverändert eingesetzt, wo die Seite als eine Datei laufen muss), macht ihre hellen Farben unter `html[data-theme=light]` und bietet den Schalter im Menü ⋯ (im Baukasten: Startseite und „Meine Bausteine“). Geräte, die ein Bild sind (Radio, Fernsehgehäuse, Kino), behalten ihr Aussehen; hell wird alles drumherum.
+  Jede App trägt dieselbe `aussehen.js` aus dem Baukasten (als Datei, oder unverändert eingesetzt, wo die Seite als eine Datei laufen muss), macht ihre hellen Farben unter `html[data-theme=light]` und bietet den Schalter im Menü ⋯ (im Baukasten auch in „Meine Bausteine“). Geräte, die ein Bild sind (Radio, Fernsehgehäuse, Kino), behalten ihr Aussehen; hell wird alles drumherum.
+- **Gruppen:** Was zusammen geöffnet wird (Startseite oder „Meine Bausteine“, ab zwei Apps), merkt sich der Baukasten als Gruppe, die neueste oben, jede Auswahl nur einmal. Den Namen bildet er selbst („Geschichte mit Radio und Bibliothek“); ändern lässt er sich immer, ein leeres Feld holt den selbst gebildeten zurück. Links aus anderen Apps machen keine Gruppe. Vorgegeben sind zwei (`gruppen.json`), sie verhalten sich wie alle anderen.
+- **Umbenennen und Löschen:** überall Stift und Papierkorb (`ZEICHEN` in `ansicht.js`), 44 px, mit Beschriftung zum Vorlesen. Was sich zurückholen lässt, wird ohne Rückfrage gelöscht und bietet unten „Rückgängig“ an.
 - **Er öffnet diese App allein** (`?apps=kennung`, Kennung aus `katalog.json`) und nimmt mit, was gerade gewählt ist (`#paket/ding`, beim Radio `von` und `wert`). Weitere Apps kommen über „Meine Bausteine“ dazu.
 
 Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
 
-## Grundplatten
-Unter „Meine Bausteine“ liegt jeder Inhalt auf einer Platte, Ansichten stecken als Steine darauf. Das steht im Katalog, die Hülle rechnet nur (`platten.js`):
+## Der Katalog
+`katalog.json` nennt alle Apps (Ansichten) und alle Inhalte. Die Hülle rechnet daraus nur (`platten.js`): welche Apps zusammenpassen und welche Inhalte sie im Hintergrund brauchen. Inhalte sieht man nie selbst, nur die gewählten Apps.
 
 | Feld | Bei | Bedeutung |
 |---|---|---|
-| `braucht` | Ansicht | Eigenschaften, die ein Inhalt alle bringen muss, damit die Ansicht passt. Ohne passenden Inhalt steht sie lose |
-| `fehlt` | Ansicht | womit der Satz „Hier fehlt ein Inhalt mit …“ endet |
+| `braucht` | Ansicht | Eigenschaften, die ein Inhalt alle bringen muss, damit die Ansicht passt. Jede App braucht eine |
 | `mit` | Ansicht | Inhalte, die beim Einstecken von selbst mitkommen |
-| `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite unter „Selbst verbinden“. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
+| `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
+| `unten` | Ansicht | steht bei zwei Ansichten unten (Text unter dem Bild) und im Namen einer Gruppe hinten |
 | `selbst` | Ansicht | eine App mit eigenem Programm: allein öffnet sie ohne die Frage nach dem Thema |
-| `allgemein` | Ansicht | passt zu vielen Inhalten |
-| `bringt` | Inhalt | was er mitbringt: Eigenschaften, dazu `teile`, `verbindungen`, `werte` |
+| `bringt` | Inhalt | was er mitbringt: die Eigenschaften, nach denen eine App mit `braucht` fragt |
 | `pakete` | Inhalt | die Pakete, die er bringt. Nur nötig, wenn Querverweise in sie führen oder aus ihnen heraus |
 | `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
-| `einzeln` | Inhalt | bleibt in der Werkstatt einzeln wählbar, auch wenn eine Ansicht ihn mitbringt |
-| `anfang` | Inhalt | das Ding, mit dem es losgeht, wenn man eine App nur mit diesem Inhalt öffnet |
+| `anfang` | Inhalt | das Ding, mit dem es losgeht |
+| `beispiele` | Inhalt | `[{id, name}]`: Vorschläge zum Ausprobieren, solange nichts gewählt ist |
 | `eigenes` | Ansicht | `{name, adresse, inhalt}`: `inhalt` ist der Baustein, der dieses Eigene auch den anderen Ansichten gibt. Unter `adresse` gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist |
 | `abgleichen` | Inhalt | Eigenes: wird mit dem verglichen, was schon da ist, und kommt nur auf Wunsch dazu |
 | `namen` | beide | Datei mit weiteren Namen, siehe „Gleiches erkennen“ |
-| `kurz` | beide | die kleine Zeile auf dem Stein |
+| `kurz` | beide | die kleine Zeile auf der Kachel |
 
-Eigene Dateien und fremde Adressen mit Inhalt bekommen eine eigene Platte. Was sie bringen, wird aus den Daten gelesen.
+`platten.json` gibt den Themen (`platte`) Namen und Farbe.
 
 ## Querverweise
 `inhalte/querverweise.json` verbindet Dinge aus verschiedenen Themen: `[{von, nach, name, art}]`, Verbindungen wie alle anderen, nur mit Kennungen, ohne Ansicht oder App.
 **Kein Wissen im Baukasten** (Holger, 28.12.2026): Er merkt sich nur, was zusammengehört, damit die Apps einander folgen können. `name` ist ein kurzes Schild, keine Erklärung, ein `text` steht hier nie. Erklärungen gehören in die Wissensbibliotheken, jede aus ihrer Sicht (Eisen in der Medizin anders als in der Chemie). Was innerhalb einer Bibliothek oder zwischen Bibliotheken an Wissen verbunden ist, regeln diese selbst; der Baukasten baut darauf nicht auf und pflegt es nicht.
 Sie gelten in beide Richtungen. Die Hülle holt den Inhalt am anderen Ende erst, wenn man bei so einem Ding ist; welcher Inhalt das Paket bringt, sagt `pakete` im Katalog.
-Ein so geholter Inhalt ist leise: Karte und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App. Am Handy steht der Verweis in der Leiste („Mehr dazu“), weil die Karte dort zu ist.
+Ein so geholter Inhalt ist leise: Verbindungen und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App. Der Verweis steht in der Zeile über der Bühne („Mehr dazu“).
 
 ## Zwei Ansichten zugleich
-Die Bühne hat zwei Plätze. Dazwischen liegt ein Balken zum Ziehen (die Teilung gilt für alle Apps), am Handy stehen darüber Umschalter: jede offene App einzeln, dazu „Beide“ (ab drei Apps „Zwei“: die beiden zuletzt angesehenen; was selbst gewählt wurde, bleibt stehen). Das macht allein die Hülle, für jedes Paar gleich; kein Modul baut so etwas selbst. `apps.json` kann mit `ansichten:[oben, unten]` vorgeben, was dort steht; danach gilt, was von Hand gewählt wurde.
+Die Bühne hat zwei Plätze. Dazwischen liegt ein Balken zum Ziehen (die Teilung gilt für alle Apps), am Handy stehen darüber Umschalter: jede offene App einzeln, dazu „Beide“ (ab drei Apps „Zwei“: die beiden zuletzt angesehenen; was selbst gewählt wurde, bleibt stehen). Das macht allein die Hülle, für jedes Paar gleich; kein Modul baut so etwas selbst. Anfangs stehen dort die ersten beiden Apps des Katalogs, die mit `unten` unten; danach gilt, was von Hand gewählt wurde.
 Meldet eine Ansicht `gewaehlt`, folgt nur die andere; die meldende bleibt, wie sie ist. Eine Ansicht steht nie auf beiden Plätzen.
-`?app=kennung` öffnet eine App aus `apps.json`, `?apps=a,b` verbindet beliebige Bausteine; ihre Inhalte kommen über `mit` von selbst.
-`&mit=inhalt` nimmt nur diesen Inhalt: `?apps=lernen&mit=geschichte`. Die Startseite fragt danach, wenn das Thema sonst offen wäre.
-`#paket/ding` zeigt gleich dieses Ding. Kennt eine App nur ihren eigenen Wert (Jahr, Moment), nimmt sie `?app=kennung&von=ansicht&wert=…`; mehrere `wert` heißen: der liebste zuerst.
+`?apps=a,b` öffnet beliebige Apps zusammen; ihre Inhalte kommen über `mit` von selbst. Dieselbe Auswahl hat immer dieselbe Adresse, in der Reihenfolge des Katalogs; schreibt ein Link sie anders, ordnet die Hülle sie. Adressen von früher (`?app=medizin`) stehen in `gruppen.json`, `frueher`.
+`&mit=inhalt` nimmt nur diesen Inhalt: `?apps=fernseher,bibliothek&mit=geschichte`. Die Startseite fragt danach, wenn das Thema sonst offen wäre.
+`#paket/ding` zeigt gleich dieses Ding. Kennt eine App nur ihren eigenen Wert (Jahr, Moment), nimmt sie `?apps=kennung&von=ansicht&wert=…`; mehrere `wert` heißen: der liebste zuerst.
 Die Hülle fragt dann die Ansicht `von` mit dem Dienst `finde {werte}` und bekommt `{id}` des passenden Dings zurück. `ansichten/fremd.html` kann das für jede fremde Seite mit Vorsatz.
 Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben an zwei von ihnen.
 
 ## Regeln
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
-- Eigene Module laufen offen, fremde Adressen erst nach Rückfrage und abgeschottet, Bausteine aus Dateien ganz ohne eigene Herkunft.
-  Jedes eingesteckte Modul kann über die Hülle alle Inhalte lesen.
+- **Es ist nur zu sehen, was gewählt wurde** (Holger, 29.12.2026). Die Hülle zeigt selbst keinen Inhalt und keinen Text zu einem Ding. Wer lesen will, nimmt die Bibliothek dazu; sie kommt nie ungefragt mit.
+- Die Hülle öffnet nur Bausteine aus dem Katalog, nichts aus einem Link oder einer Datei.
 - Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, (höchstens drei Schritte, etwa Ereignis → Krankheit → Organ), seine Teile (höchstens etwa 600), sein Oberbegriff, der Oberbegriff des Betroffenen, zuletzt andersherum das, was dieses Ding betrifft.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.
 - Fremder Text wird nie als HTML eingesetzt.

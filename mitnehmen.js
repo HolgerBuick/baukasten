@@ -44,10 +44,12 @@ const und = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) :
 export function bereich(katalog) {
   if (!geht) return null;
   const gross = katalog.filter(k => k.offline), nurNetz = katalog.filter(k => k.netz).map(k => k.netz === true ? k.name : k.netz), mb = gross.reduce((s, k) => s + k.offline, 0);
+  // Genannt werden nur Apps, auch die zweite aus demselben Programm (gleiche Seite): Inhalte gehören zu ihnen
+  const seite = k => k.einstellungen?.muster?.split(/[?#]/)[0], namen = katalog.filter(k => k.app && gross.some(g => g === k || seite(g) && seite(g) === seite(k))).map(k => k.name);
   const text = h('p'), balken = h('progress', { max:1, value:0, hidden:true, ariaLabel:'Fortschritt' }), hol = h('button.knopf', { onclick:los });
   async function male(fehler) {
     const da = await caches.open(MIT).then(c => c.match(MARKE)).catch(() => null), wann = da && new Date(await da.text()).toLocaleDateString('de-DE');
-    text.textContent = (fehler ? 'Das hat nicht ganz geklappt. Prüfe die Verbindung und versuche es noch einmal. ' : '') + (da ? `Alles ist auf diesem Gerät, Stand ${wann}.` : `Die App läuft auch ohne Internet. ${und(gross.map(k => k.name))} gehören erst dazu, wenn du sie einmal lädst (etwa ${mb} MB).`)
+    text.textContent = (fehler ? 'Das hat nicht ganz geklappt. Prüfe die Verbindung und versuche es noch einmal. ' : '') + (da ? `Alles ist auf diesem Gerät, Stand ${wann}.` : `Die App läuft auch ohne Internet. ${und(namen)} gehören erst dazu, wenn du sie einmal lädst (etwa ${mb} MB).`)
       + (nurNetz.length ? ` ${und(nurNetz)} ${nurNetz.length > 1 || /^Videos/.test(nurNetz[0]) ? 'brauchen' : 'braucht'} immer Internet.` : '');
     hol.textContent = da ? 'Neu laden' : 'Für unterwegs laden'; hol.className = da ? 'knopf leicht' : 'knopf';
   }

@@ -23,13 +23,21 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
     for (const { id, k, e, klein } of kacheln) { const lage = gewaehlt.includes(id) ? 'an' : !gewaehlt.length ? 'frei' : warumNicht(P, id, gewaehlt) ? 'fremd' : 'passt', f = lage === 'an' && fehler(id);
       e.dataset.lage = lage; e.ariaPressed = String(lage === 'an'); e.ariaLabel = [k.name, LAGE[lage]].filter(Boolean).join(', '); klein.textContent = f || k.kurz; klein.className = f ? 'schlecht' : ''; }
     const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? (namen.length ? '' : 'Tippe eine App an. Was gestrichelt ist, passt dazu.');
-    // Steht das Thema noch nicht fest, öffnet die Wahl des Themas gleich mit
-    const allein = gewaehlt.length === 1 && P.k(gewaehlt[0]).selbst, themen = allein ? [] : P.wahl(gewaehlt), eigenes = gewaehlt.map(id => P.k(id).eigenes).find(Boolean), dazu = gewaehlt.length > 1 && !!eigenes?.inhalt, frage = themen.length > 0 || !!eigenes;
+    // Steht das Thema noch nicht fest, öffnet die Wahl des Themas gleich mit. Apps mit eigenem Programm (`selbst`) brauchen keins.
+    const themen = gewaehlt.every(id => P.k(id).selbst) ? [] : P.wahl(gewaehlt), eigenes = gewaehlt.map(id => P.k(id).eigenes).find(Boolean), dazu = gewaehlt.length > 1 && !!eigenes?.inhalt, frage = themen.length > 0 || !!eigenes;
     const offen = wieJetzt(), meins = dazu && offen && jetzt.themen.includes(eigenes.inhalt);
-    womit.hidden = !frage; womit.replaceChildren(...frage ? [!dazu || themen.length ? h('p', null, (namen.length > 1 ? namen.join(' + ') : `Nur ${namen[0]}`) + ' öffnen mit:') : h('p', null, 'Auf Wunsch dazu:'),
+    womit.hidden = !frage; womit.replaceChildren(...frage ? [h('p', null, themen.length ? (namen.length > 1 ? namen.join(' + ') : `Nur ${namen[0]}`) + ' öffnen mit:' : dazu ? 'Auf Wunsch dazu:' : 'Oder selbst etwas eingeben:'),
       ...themen.map(t => h('button.knopf' + (wieJetzt() ? '' : '.haupt'), { ariaPressed:wieJetzt() ? String(jetzt.themen.includes(t.id)) : null, onclick:() => oeffne([...gewaehlt], t.id) }, t.name)), ...dazu ? [h('button.knopf', { ariaPressed:offen ? String(meins) : null, onclick:() => oeffne([...gewaehlt], meins ? null : eigenes.inhalt) }, eigenes.name)] : eigenes ? [h('a.knopf', { href:eigenes.adresse }, eigenes.name)] : []] : []);
     los.hidden = !namen.length || themen.length > 0 && !wieJetzt(); los.textContent = wieJetzt() ? 'Fertig' : namen.length > 1 ? namen.join(' + ') + ' öffnen' : `Nur ${namen[0]} öffnen`;
   }
   male();
   return { teile:[h('div.apps', null, kacheln.map(x => x.e)), hinweis, womit, los], male, gewaehlt:() => [...gewaehlt], setze:ids => { gewaehlt = [...ids]; satz = null; male(); } };
+}
+
+/** Der Name einer Gruppe, zum Ändern an Ort und Stelle. fertig(name) bekommt, was eingegeben wurde, null heißt: doch nicht. Leer: Der Baukasten bildet ihn wieder selbst. */
+export function namensfeld(g, fertig) {
+  let zu = false; const ende = w => { if (zu) return; zu = true; fertig(w); };
+  const feld = h('input', { type:'text', value:g.name, placeholder:g.vonSelbst, maxLength:80, ariaLabel:'Name der Gruppe', enterKeyHint:'done', autocomplete:'off', onkeydown:e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ende(null); } }, onblur:() => ende(feld.value) });
+  setTimeout(() => { feld.focus(); feld.select(); });
+  return h('form.namensfeld', { onsubmit:e => { e.preventDefault(); ende(feld.value); } }, feld, h('button.knopf.haupt', null, 'Fertig'));
 }

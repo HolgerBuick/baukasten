@@ -11,7 +11,15 @@ export function h(art, werte, ...kinder) {
 export const NS = 'http://www.w3.org/2000/svg';
 export function s(name, werte, ...kinder) { const e = document.createElementNS(NS, name); for (const [k, w] of Object.entries(werte ?? {})) e.setAttribute(k, w); e.append(...kinder); return e; }
 
-/** Ein Wert, wie er auf der Karte steht. Gibt null zurück, wenn er nicht zum Lesen gedacht ist. */
+/** Ein Zeichen als Bild, gezeichnet mit einem Pfad in 24 × 24 */
+export const bildchen = d => s('svg', { viewBox:'0 0 24 24', 'aria-hidden':'true' }, s('path', { d }));
+export const ZEICHEN = {
+  zu:'m6 4.6 6 6 6-6L19.4 6l-6 6 6 6-1.4 1.4-6-6-6 6L4.6 18l6-6-6-6z',
+  stift:'M3 17.2V21h3.8L17.9 9.9l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8L19 8.9z',
+  weg:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z',
+  zwei:'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z' };
+
+/** Ein Wert, wie man ihn liest. Gibt null zurück, wenn er nicht zum Lesen gedacht ist. */
 export function zeig(w, merkmal) {
   const t = typeof w === 'number' ? w.toLocaleString('de-DE', { maximumFractionDigits:4 }) : typeof w === 'boolean' ? (w ? 'ja' : 'nein')
     : typeof w === 'string' ? w : Array.isArray(w) && w.every(x => typeof x !== 'object') ? w.join(', ') : null;

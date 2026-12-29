@@ -14,12 +14,13 @@
 
 ## Aufbau
 - `vertrag.js` Nachrichten und Anmeldung, `kern.js` Vermittlung ohne Fachwissen und ohne Oberfläche, `quelle.js` Hilfe für Datenquellen.
-- `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Bausteine, `platten.json` die Grundplatten, `platten.js` rechnet aus, was wo steckt, `start.js` malt die Startseite (deine Apps verbinden), `wahl.js` die Kacheln zum Auswählen der Apps (für beide), `lager.js` malt „Meine Bausteine“, `apps.json` die Apps (`beispiel` kennzeichnet Beispiele); `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
+- `index.html`, `huelle.js`, `huelle.css` die Hülle; `katalog.json` alle Apps und Inhalte, `platten.json` Name und Farbe der Themen, `platten.js` rechnet aus, was zusammenpasst und wie eine Auswahl heißt, `gruppen.js` merkt sich Gruppen, `gruppen.json` die zwei vorgegebenen und die Adressen von früher, `start.js` malt die Startseite, `wahl.js` die Kacheln zum Auswählen und das Feld für den Namen (für beide), `lager.js` malt „Meine Bausteine“; `ansicht.js` Hilfe für Ansichten, `stil.css` für alle.
 - `aussehen.js` Hell oder dunkel, eine Wahl für alle Apps. Sie liegt unverändert auch in jeder anderen App: nach einer Änderung überall hinkopieren (Lern-App: in `index.html` eingesetzt), dann prüft `tests/bezuege.py`.
 - `menue.js` das Gemeinsame im Menü ⋯ (installieren, herunterladen, teilen, hell/dunkel, Impressum), für alle Apps, wie `aussehen.js` kopiert.
 - `namen.js` Namen vergleichen, `abgleich.js` Eigenes mit Vorhandenem verbinden, `lernformat.js` Datensätze der Lern-App übersetzen (für `quellen/lernapp.html` und `quellen/eigenes.html`).
 - `sw.js` Betrieb ohne Netz (speichert die Hülle und alles aus dem Katalog), `mitnehmen.js` Einrichten und große Inhalte laden.
-- `quellen/` Datenmodule, `ansichten/` Darstellungen, `inhalte/` Beispieldaten (`python3 inhalte/bau.py`), `lib/` three.js mit Lizenz.
+- `quellen/` Datenmodule, `ansichten/fremd.html` zeigt jede App, `inhalte/` Listen aus den Nachbarprojekten (`python3 inhalte/bau.py`).
+- Zu sehen ist nur, was gewählt wurde: Die Hülle zeigt selbst keinen Text und keinen Inhalt. Bibliothek und Lernen sind zwei Apps aus einem Programm (Lern-App, `?part=read` und `?part=learn`).
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
 - Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
 - Passen die Kennungen aller Projekte noch zusammen? `python3 tests/bezuege.py` (Stand auf GitHub) oder `--hier` (Ordner daneben, vor dem Hochladen). Nach jeder Änderung an Kennungen in Lern-App, HumanMed, ChronoGlobe oder Radio, und nach jedem `inhalte/bau.py`.

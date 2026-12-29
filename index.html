@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Baukasten</title>
-<meta name="claude:search" content="Baukasten: verbindet eigene Apps, die dann immer dasselbe zeigen. Lern-App mit HumanMed (Körper) oder mit ChronoGlobe (Geschichte).">
+<meta name="claude:search" content="Baukasten: verbindet eigene Apps, die dann immer dasselbe zeigen: Bibliothek und Lernen mit HumanMed (Körper), ChronoGlobe (Geschichte), Chemie 3D und anderen.">
 
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="bilder/icon-192.png"><link rel="apple-touch-icon" href="bilder/icon-192.png">
 <meta name="theme-color" content="#0d1320">
@@ -22,11 +22,10 @@
   </header>
   <div id="treffer" hidden></div>
   <nav id="pfad" aria-label="Wo bin ich"></nav>
-  <section id="sicht" hidden>
+  <section id="sicht">
     <p id="leiste" hidden></p>
-    <div id="buehne"></div>
+    <div id="buehne"><p id="nichts" class="meldung" hidden></p></div>
   </section>
-  <article id="karte"></article>
 </div>
 <dialog id="lager" aria-label="Meine Bausteine"></dialog>
 <dialog id="abgleich" aria-label="Eigenes vergleichen"></dialog>

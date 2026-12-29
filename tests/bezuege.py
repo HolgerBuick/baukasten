@@ -29,7 +29,7 @@ with ThreadPoolExecutor(8) as pool:
     knoten = dict(zip([a[0] for a in aufgaben], pool.map(lambda a: hol(a[1][0], a[1][1] + a[2])['nodes'], aufgaben)))
 namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
 da = set(namen)
-for f in ('elemente', 'molekuele', 'bestellung', 'orte', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
+for f in ('molekuele', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
 
 BAU = 'im Baukasten: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
@@ -38,8 +38,13 @@ pruefe('Querverweise ohne Erklärtexte: Wissen steht in den Bibliotheken', [f"{x
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
 im_katalog = [p for k in katalog.values() if k['adresse'] == 'quellen/lernapp.html' for p in k['pakete']]
 pruefe('katalog.json: Jedes Buch des Regals gehört zu genau einem Inhalt', set(im_katalog) ^ set(buecher) | {p for p in im_katalog if im_katalog.count(p) > 1}, set(), BAU + '; neues Fach: dafür einen Inhalt im Katalog anlegen (einstellungen: fach)')
-apps = json.loads(eigen('apps.json')); ziele = [b['id'] for a in apps for b in a.get('beispiele', [])] + [a['start'] for a in apps if a.get('start')]
-pruefe('apps.json, Beispiele', [z for z in ziele if z.split('/')[0] in knoten], da, 'Beispiel in apps.json anpassen')
+pruefe('katalog.json: Anfang und Beispiele der Inhalte', [b['id'] for k in katalog.values() for b in k.get('beispiele', [])] + [k['anfang'] for k in katalog.values() if k.get('anfang')], da, 'Kennung in katalog.json anpassen')
+apps, gruppen = {i for i, k in katalog.items() if k.get('app')}, json.loads(eigen('gruppen.json'))
+verlangt = lambda text: [a for l in re.findall(r'\?apps=([\w,]+)', text) for a in l.split(',')]
+pruefe('gruppen.json: Jede App gibt es', [a for g in gruppen['vorgegeben'] for a in g['apps']] + verlangt(' '.join(gruppen['frueher'].values())), apps, 'gruppen.json anpassen')
+pruefe('Links in den Baukasten nennen Apps, die es gibt', verlangt(lies('cube-swap', 'js/baukasten.js') + lies('colab-knowledge-graph', 'learning-app/index.html') + lies('colab-knowledge-graph', 'learning-app/de.html')), apps, 'Link in der App anpassen (?apps=…)')
+haelften = [re.search(r'\?part=(\w+)', k['einstellungen']['muster']) for k in katalog.values() if 'learning-app' in k.get('einstellungen', {}).get('muster', '')]
+pruefe('Bibliothek und Lernen: Die Lern-App kennt ihre beiden Hälften', {m[1] if m else 'ohne part' for m in haelften} | {'read', 'learn'}, {t for t in ('read', 'learn') if f"part==='{t}'" in lies('colab-knowledge-graph', 'learning-app/index.html') and f'.part-{t}' in lies('colab-knowledge-graph', 'learning-app/index.html')} & {m[1] for m in haelften if m}, 'learning-app/index.html, `part`, oder katalog.json anpassen')
 
 # Jeder Eintrag des Chemie-Buchs hat ein Molekül oder steht mit Absicht in ohne-molekuel.json: So fällt Neues auf
 ohne = json.loads(eigen('tests/ohne-molekuel.json'))

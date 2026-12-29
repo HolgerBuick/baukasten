@@ -1,0 +1,28 @@
+{
+ "vorgegeben": [
+  {
+   "name": "Körper entdecken",
+   "apps": [
+    "humanmed",
+    "bibliothek"
+   ]
+  },
+  {
+   "name": "Geschichte entdecken",
+   "apps": [
+    "globus",
+    "bibliothek"
+   ]
+  }
+ ],
+ "frueher": {
+  "medizin": "?apps=humanmed,bibliothek",
+  "geschichte": "?apps=globus,bibliothek",
+  "radioglobus": "?apps=radio,globus",
+  "radiolernen": "?apps=radio,bibliothek",
+  "fernsehlernen": "?apps=fernseher,bibliothek&mit=geschichte",
+  "fernsehkoerper": "?apps=fernseher,bibliothek&mit=lernapp",
+  "chemielernen": "?apps=chemie,bibliothek",
+  "koerperpuzzle": "?apps=cubeswap,bibliothek"
+ }
+}
