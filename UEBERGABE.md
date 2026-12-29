@@ -19,7 +19,7 @@ Neue eigene App: Eintrag in `katalog.json` mit `app`, `bild`, `mit`, `braucht` (
 ## Nur was gewählt ist (29.12.2026)
 Holger: „wenn ich die Bibliothek nicht mit reinnehme in den Baukasten, dann erwarte ich die Textkarte nicht.“ Bis dahin zeigte die Hülle zu jedem Ding eine eigene Karte mit dem Text der Bücher, mit der Lern-App stand alles doppelt da.
 - Die Textkarte ist weg. Was auf ihr stand, hat einen anderen Platz: Querverweise, Vorschläge und Hinweise in der Zeile über der Bühne, der Abgleich in „Meine Bausteine“.
-- Die Lern-App steht als zwei Apps im Baukasten: „Bibliothek“ (nachschlagen) und „Lernen“ (üben und prüfen). Es bleibt ein Programm mit einem Speicher (`?part=read`, `?part=learn`); allein geöffnet ist sie ganz wie immer. Die Bibliothek ist nie Pflicht: „Lernen“ allein öffnet den Text bei Bedarf in einem eigenen Fenster.
+- Die Lern-App steht als zwei Apps im Baukasten: „Bibliothek“ (nachschlagen) und „Lernen“ (üben und prüfen). Es bleibt ein Programm mit einem Speicher (`?part=read`, `?part=learn`); allein geöffnet ist sie ganz wie immer. **Die Bibliothek steht für sich, Lernen setzt sie voraus** (Holger, 29.12.2026: „die lernapp ist nur mit der bibliothek zu öffnen“). Bücher wählen, lesen und eigene anlegen geht nur in der Bibliothek, darum steht nichts doppelt da. Katalogfeld und Nachricht `voraus` in `VERTRAG.md`; „Text dazu“ in Lernen holt die Bibliothek nach vorn.
 - Die Bücher laufen im Hintergrund immer mit, wenn eine App sie braucht, um den anderen zu folgen. Zu sehen sind sie nicht.
 
 ## Gruppen statt Werkstatt (29.12.2026)
@@ -115,7 +115,7 @@ Ohne Baukasten geöffnet fragt die Lern-App selbst, womit es losgehen soll. Fäc
 
 ## Eigene Inhalte und Abgleich (26.12.2026)
 Holgers Frage war: In welcher Sprache werden die Bausteine verbunden, und passt ein selbst geschriebener Eintrag „Knochen“ zu HumanMed? Regel: verbunden wird über die Kennung, Namen in allen Sprachen helfen beim Finden, der Mensch bestätigt (`VERTRAG.md`, „Gleiches erkennen“).
-- `quellen/eigenes.html` liest, was in der Lern-App selbst angelegt wurde, aus deren Speicher auf dem Gerät (`wg_main`, gleiche Herkunft) und merkt Änderungen von selbst. Auf der Startseite: Bibliothek mit HumanMed wählen, „Eigene Inhalte“.
+- `quellen/eigenes.html` liest, was in der Bibliothek selbst angelegt wurde, aus deren Speicher auf dem Gerät (`wg_main`, gleiche Herkunft) und merkt Änderungen von selbst. Auf der Startseite: Bibliothek mit HumanMed wählen, „Eigene Inhalte“.
 - Die Paketkennung entsteht aus dem Titel (`eigeneKennung` in `lernformat.js`, `ownSlug` in der Lern-App, beide müssen gleich rechnen). Ein umbenannter Datensatz gilt darum als neu.
 - `inhalte/koerper-namen.json` enthält lateinische Namen für Teile, die in der Lern-App keinen haben (`inhalte/bau.py`).
 - Der Auftrag für die KI in der Lern-App verlangt zusätzlich den Fachnamen, in der Anatomie den lateinischen. Von Kennungen muss die KI nichts wissen.

@@ -17,7 +17,7 @@ const lies = () => new Promise(ja => {
 async function frisch() {
   const l0 = (await lies()).sort((a, b) => b.zeit - a.zeit), neu = JSON.stringify(l0.map(x => x.d)); if (neu === stand) return; const erst = !stand; stand = neu;
   v.leere(); const pakete = l0.map(({ titel, d }) => { const id = eigeneKennung(titel), da = new Set(d.nodes.map(n => n.id)), spitzen = d.nodes.filter(n => !da.has(n.parent)), p = { id, name:titel, wurzel:id + '/' + (spitzen.length === 1 ? spitzen[0].id : '_alles') }; v.fuege(uebersetze(d, p, { spitze:{ lernapp:id } })); return { id, name:titel, wurzel:p.wurzel }; });
-  l.melde('karte', { pakete, stoerung:pakete.length ? null : 'Du hast noch keine eigenen Inhalte. Lege sie in der Lern-App an.' });
+  l.melde('karte', { pakete, stoerung:pakete.length ? null : 'Du hast noch keine eigenen Inhalte. Lege sie in der Bibliothek an.' });
   if (!erst) for (const p of pakete) l.melde('geaendert', { paket:p.id });
 }
 const l = await quelle({ name:'Eigene Inhalte', merkmale:MERKMALE, quelle:'von dir' }, v.dienste(() => bereit));

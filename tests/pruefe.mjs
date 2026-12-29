@@ -135,6 +135,30 @@ pruefe('Bibliothek und Lernen: zwei Apps, einzeln oder zusammen; keine kommt ung
   assert.deepEqual(p.frames().map(f => f.url().match(/part=(\w+)/)?.[1]).filter(Boolean).sort(), ['learn', 'read']);
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=globus,radio#weltgeschichte-1900-1991/salzmarsch'); await heisst(p, 'Salzmarsch'); await titel(p, 1, 'Radio').catch(() => titel(p, 0, 'Radio')); await p.waitForTimeout(500);
   assert.equal(await p.getByText('Salzmarsch geschah.').count(), 0, 'Ohne Bibliothek kein Text'); assert(!p.frames().some(f => f.url().includes('learning-app')), 'und keine Bibliothek'); });
+pruefe('Lernen setzt die Bibliothek voraus: Sie kommt immer mit, und ohne sie geht Lernen nicht', async p => {
+  const seite = n => `<b></b><button onclick="sag('voraus',{id:'skeletal-system/femur'})">Text dazu</button><button onclick="sag('voraus',{})">Zur Bibliothek</button><script>const sag=(method,params)=>parent.postMessage({jsonrpc:'2.0',method,params},'*'),z=()=>document.querySelector('b').textContent+=location.hash;z();addEventListener('hashchange',z);sag('bereit')</script>`;
+  await seiten(p); for (const n of ['read', 'learn']) await p.route(new RegExp('learning-app/de\\.html\\?part=' + n), r => r.fulfill({ contentType:'text/html', body:seite(n) }));
+  await p.goto(EIGEN); const s = p.locator('#verbinden'), an = () => s.locator('[aria-pressed=true] b').allTextContents();
+  await kachel(p, s, 'Lernen').click(); assert.deepEqual(await an(), ['Bibliothek', 'Lernen']); await s.getByText('Lernen braucht dazu: Bibliothek.').waitFor();
+  await kachel(p, s, 'Bibliothek').click(); assert.deepEqual(await an(), []); await s.getByText('Lernen geht nicht ohne Bibliothek.').waitFor();
+  await kachel(p, s, 'Bibliothek').click(); await kachel(p, s, 'Lernen').click(); await kachel(p, s, 'Lernen').click(); assert.deepEqual(await an(), ['Bibliothek']);
+  // Auch ein Link und eine früher gemerkte Gruppe bringen sie mit; der eigene Name bleibt, löschen geht
+  await p.evaluate(() => localStorage.setItem('baukasten:gruppen', JSON.stringify({ eigene:['?apps=chemie,lernen'], weg:[], namen:{ '?apps=chemie,lernen':'Abends' } }))); await p.goto(EIGEN); const g = p.locator('.gruppe').filter({ hasText:'Abends' });
+  assert.equal(await g.locator('a').getAttribute('href'), '?apps=chemie,bibliothek,lernen'); await g.getByRole('button', { name:/löschen/ }).click(); await g.waitFor({ state:'detached' });
+  await p.goto(EIGEN + '?apps=lernen#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); assert.equal(new URL(p.url()).search, '?apps=bibliothek,lernen'); await titel(p, 0, 'Bibliothek'); await titel(p, 1, 'Lernen');
+  // „Text dazu“: Die Bibliothek springt noch einmal hin, auch wenn sie dort schon war, und kommt nach vorn
+  await innen(p, 0).locator('b').getByText('#id=skeletal-system/femur', { exact:true }).waitFor(); await nur(p, 'Lernen').click(); await innen(p, 1).getByText('Text dazu').click();
+  await innen(p, 0).locator('b').getByText(/femur.*femur/).waitFor(); await p.waitForFunction(() => document.querySelector('#app').dataset.voll === '0');
+  // Zu dritt stehen Bild und Lernen da; gefragt nimmt die Bibliothek den Platz neben Lernen
+  await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,lernen#skeletal-system/skeletal_system'); await heisst(p, 'Skelett'); const da = () => p.locator('#buehne iframe[data-platz]:not([hidden])').evaluateAll(l => l.map(f => f.title).sort().join());
+  await p.waitForTimeout(600); assert.equal(await da(), 'HumanMed,Lernen'); await innen(p, 1).getByText('Text dazu').click(); await heisst(p, 'Oberschenkelknochen'); await p.waitForTimeout(900); assert.equal(await da(), 'Bibliothek,Lernen'); });
+pruefe('Eigene Bücher: Lernen folgt der Bibliothek auch dort, ohne dass verglichen wird', async p => {
+  await seiten(p); await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=lernen'); await p.waitForTimeout(500); const id = await p.evaluate(async () => (await import('./lernformat.js')).eigeneKennung('Mein Bein'));
+  await p.evaluate(h => location.hash = h, '#' + id + '/k4'); await heisst(p, 'Gipsverband'); for (const n of [0, 1]) await innen(p, n).getByText('#id=' + id + '/k4').waitFor(); assert.equal(await p.locator('#leiste').isVisible(), false);
+  // Ein eben angelegtes Buch nennt die App sofort, der Baukasten hat es erst einen Moment später gelesen
+  const neu = await p.evaluate(async () => (await import('./lernformat.js')).eigeneKennung('Mein Garten'));
+  await legeAn(p, 'Mein Garten', { meta:{ title:'Mein Garten' }, nodes:[{ id:'beet', name:'Beet', parent:null }], edges:[] });
+  await innen(p, 0).locator('body').evaluate((_, id) => parent.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id } }, '*'), neu + '/beet'); await heisst(p, 'Beet'); assert.equal(await p.getByText('Das gibt es hier nicht').isVisible(), false); });
 pruefe('Eine App mit eigenem Programm öffnet allein ohne Themenwahl', async p => {
   await seiten(p); await p.route(/\/fernseher\//, r => r.fulfill({ contentType:'text/html', body:'<b>Programm</b>' }));
   await p.goto(EIGEN); const s = p.locator('#verbinden'); await kachel(p, s, 'Fernseher').click(); assert.equal(await s.locator('.womit').isVisible(), false);
@@ -173,12 +197,12 @@ pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe'
   assert.deepEqual(await p.locator('#gruppen h3').allTextContents(), ['Kino zu Hause', 'Körper entdecken', 'Geschichte entdecken']); });
 pruefe('Gruppen: entstehen beim Öffnen, umbenennen, löschen und zurückholen', async p => {
   await seiten(p); await chemieStumm(p); const namen = async () => { await p.locator('#gruppen li, #gruppen .leer').first().waitFor(); return p.locator('#gruppen h3').allTextContents(); }, oeffne = async (...n) => { await p.goto(EIGEN); for (const x of n) await kachel(p, p.locator('#verbinden'), x).click(); await p.locator('.knopf.los').click(); await p.waitForURL(/apps=/); await p.locator('#pfad button').first().waitFor(); };
-  await oeffne('Chemie 3D', 'Lernen'); await oeffne('Radio', 'Bibliothek'); await p.goto(EIGEN); assert.deepEqual(await namen(), ['Geschichte mit Radio und Bibliothek', 'Chemie 3D und Lernen', 'Körper entdecken', 'Geschichte entdecken']);
+  await oeffne('Chemie 3D', 'Lernen'); await oeffne('Radio', 'Bibliothek'); await p.goto(EIGEN); assert.deepEqual(await namen(), ['Geschichte mit Radio und Bibliothek', 'Chemie 3D, Bibliothek und Lernen', 'Körper entdecken', 'Geschichte entdecken']);
   // Noch einmal geöffnet: keine zweite, sie rückt nach oben. Eine App allein und ein Link aus einer anderen App machen keine Gruppe.
-  await oeffne('Lernen', 'Chemie 3D'); await p.goto(EIGEN + '?apps=radio,globus'); await p.locator('#pfad button').first().waitFor(); await oeffne('Fernseher'); await p.goto(EIGEN); assert.deepEqual(await namen(), ['Chemie 3D und Lernen', 'Geschichte mit Radio und Bibliothek', 'Körper entdecken', 'Geschichte entdecken']);
-  const g = p.locator('#gruppen'); await g.getByRole('button', { name:'„Chemie 3D und Lernen“ umbenennen' }).click(); const feld = g.getByLabel('Name der Gruppe'); assert.equal(await feld.inputValue(), 'Chemie 3D und Lernen'); assert(await frei(p)); await feld.fill('Für die Prüfung'); await g.getByRole('button', { name:'Fertig' }).click();
-  await g.getByText('Für die Prüfung').waitFor(); await g.getByText('Chemie 3D + Lernen').waitFor(); await p.reload(); assert.equal((await namen())[0], 'Für die Prüfung');
-  await g.getByRole('button', { name:'„Für die Prüfung“ umbenennen' }).click(); await feld.fill('Nein'); await feld.press('Escape'); assert.equal((await namen())[0], 'Für die Prüfung'); await g.getByRole('button', { name:'„Für die Prüfung“ umbenennen' }).click(); await feld.fill(' '); await feld.press('Enter'); await g.getByText('Chemie 3D und Lernen').waitFor();   // leer: wieder der eigene Name
+  await oeffne('Lernen', 'Chemie 3D'); await p.goto(EIGEN + '?apps=radio,globus'); await p.locator('#pfad button').first().waitFor(); await oeffne('Fernseher'); await p.goto(EIGEN); assert.deepEqual(await namen(), ['Chemie 3D, Bibliothek und Lernen', 'Geschichte mit Radio und Bibliothek', 'Körper entdecken', 'Geschichte entdecken']);
+  const g = p.locator('#gruppen'); await g.getByRole('button', { name:'„Chemie 3D, Bibliothek und Lernen“ umbenennen' }).click(); const feld = g.getByLabel('Name der Gruppe'); assert.equal(await feld.inputValue(), 'Chemie 3D, Bibliothek und Lernen'); assert(await frei(p)); await feld.fill('Für die Prüfung'); await g.getByRole('button', { name:'Fertig' }).click();
+  await g.getByText('Für die Prüfung').waitFor(); await g.getByText('Chemie 3D + Bibliothek + Lernen').waitFor(); await p.reload(); assert.equal((await namen())[0], 'Für die Prüfung');
+  await g.getByRole('button', { name:'„Für die Prüfung“ umbenennen' }).click(); await feld.fill('Nein'); await feld.press('Escape'); assert.equal((await namen())[0], 'Für die Prüfung'); await g.getByRole('button', { name:'„Für die Prüfung“ umbenennen' }).click(); await feld.fill(' '); await feld.press('Enter'); await g.getByText('Chemie 3D, Bibliothek und Lernen').waitFor();   // leer: wieder der eigene Name
   // Löschen, zurückholen, löschen; auch die vorgegebenen
   await g.getByRole('button', { name:'„Körper entdecken“ löschen' }).click(); assert.equal((await namen()).length, 3); await p.locator('#toast').getByRole('button', { name:'Rückgängig' }).click(); assert.equal((await namen()).length, 4);
   for (let n = 4; n; n--) await g.getByRole('button', { name:/löschen$/ }).first().click(); await g.getByText('Noch keine Gruppe.').waitFor(); await p.reload(); await g.getByText('Noch keine Gruppe.').waitFor(); assert(await frei(p));

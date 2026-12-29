@@ -32,6 +32,7 @@ sie leitet an die richtige Quelle weiter. Dazu `pakete` → `{pakete:[{id, name,
 ## Meldungen
 - vom Modul: `gewaehlt {id | name}`, `wert {werte:[{id, eigenschaften}]}`, `geaendert {paket}`,
   `karte {name, pakete, merkmale, aktionen, quelle, stoerung}` (nur, was sich an der Anmeldung ändert; `stoerung:null` hebt sie auf)
+- `voraus {id?}` von einer Ansicht: Die App, die sie voraussetzt, soll nach vorn und dieses Ding zeigen
 - `platz {ganz}` von einer Ansicht: Sie braucht gerade den ganzen Bildschirm (`true`) oder nicht mehr (`false`)
 - `gewaehlt` nur mit `name` startet eine Suche in der Hülle
 - von der Hülle: `umgebung`, `wert` (nur an sichtbare Ansichten), `geaendert`
@@ -67,6 +68,7 @@ Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im
   Das gilt in jeder Betriebsart der Seite (bei Cube Swap auch im Schnittmodus): Wo man etwas mit Namen antippen kann, wird es gemeldet.
 - `{jsonrpc:'2.0', method:'gewaehlt', params:{wert}}`: für Seiten, die keine Kennungen kennen. `wert` steht für das, was im Muster in der Klammer steht (beim Radio Jahr oder Anlass).
   Der Rahmen sucht das erste Ding dazu, und zwar unter dem Ding aus der Einstellung `unter`. Passt keins genau, gilt das erste, bei dem die Eigenschaft aus der Einstellung `auch` diesen Wert hat (beim Radio das Jahr). Gibt es auch das nicht, bleibt die andere Ansicht stehen.
+- `{jsonrpc:'2.0', method:'voraus', params:{id}}`: Sie braucht die App, die sie voraussetzt (Katalog, `voraus`): „Text dazu“ in „Lernen“. Die Hülle holt diese App nach vorn, neben die fragende, wenn Platz ist, und zeigt dort `id`, auch wenn sie da schon einmal war. Ohne `id` kommt sie nur nach vorn.
 - `{jsonrpc:'2.0', method:'platz', params:{ganz:true}}`: Bei ihr ist ein Fenster aufgegangen, für das die Höhe nicht reicht. Auf dem Handy bekommt sie allen Platz, bis sie `{ganz:false}` meldet. Was der Mensch selbst groß gestellt hat, bleibt groß.
   Wird sie bei wenig Höhe enger, darf sie das Feld, in dem gerade getippt wird, nicht ausblenden: Sonst geht am Handy die Tastatur sofort wieder zu.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
@@ -105,6 +107,7 @@ Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
 | `braucht` | Ansicht | Eigenschaften, die ein Inhalt alle bringen muss, damit die Ansicht passt. Jede App braucht eine |
 | `mit` | Ansicht | Inhalte, die beim Einstecken von selbst mitkommen |
 | `app`, `bild` | Ansicht | eine eigene App: steht mit Bild auf der Startseite. Zwei Apps passen zusammen, wenn sie über die Inhalte aus `mit` ein gemeinsames Thema haben |
+| `voraus` | Ansicht | Apps, ohne die sie nicht geht. Sie kommen beim Wählen immer mit (auch über einen Link oder eine alte Gruppe), und wird eine davon abgewählt, geht auch diese App. Bei zwei Ansichten tritt die vorausgesetzte zurück, wenn auch ein Bild da ist |
 | `unten` | Ansicht | steht bei zwei Ansichten unten (Text unter dem Bild) und im Namen einer Gruppe hinten |
 | `selbst` | Ansicht | eine App mit eigenem Programm: allein öffnet sie ohne die Frage nach dem Thema |
 | `bringt` | Inhalt | was er mitbringt: die Eigenschaften, nach denen eine App mit `braucht` fragt |
@@ -113,7 +116,7 @@ Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
 | `anfang` | Inhalt | das Ding, mit dem es losgeht |
 | `beispiele` | Inhalt | `[{id, name}]`: Vorschläge zum Ausprobieren, solange nichts gewählt ist |
-| `eigenes` | Ansicht | `{name, adresse, inhalt}`: `inhalt` ist der Baustein, der dieses Eigene auch den anderen Ansichten gibt. Unter `adresse` gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist |
+| `eigenes` | Ansicht | `{name, adresse, inhalt}`: `inhalt` ist der Baustein, der dieses Eigene auch den anderen Ansichten gibt. Unter `adresse` gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist. Ist die App offen, läuft `inhalt` still mit, damit die anderen auch Eigenem folgen; verglichen wird nur, wenn „Eigene Inhalte“ gewählt ist |
 | `abgleichen` | Inhalt | Eigenes: wird mit dem verglichen, was schon da ist, und kommt nur auf Wunsch dazu |
 | `namen` | beide | Datei mit weiteren Namen, siehe „Gleiches erkennen“ |
 | `kurz` | beide | die kleine Zeile auf der Kachel |
@@ -137,7 +140,8 @@ Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben 
 
 ## Regeln
 - Ein Paket gehört dem Modul, das es zuerst bringt. Eine Quelle spricht nur über ihre eigenen Pakete. Wird der Besitzer entfernt, rückt das nächste Modul nach.
-- **Es ist nur zu sehen, was gewählt wurde** (Holger, 29.12.2026). Die Hülle zeigt selbst keinen Inhalt und keinen Text zu einem Ding. Wer lesen will, nimmt die Bibliothek dazu; sie kommt nie ungefragt mit.
+- **Es ist nur zu sehen, was gewählt wurde** (Holger, 29.12.2026). Die Hülle zeigt selbst keinen Inhalt und keinen Text zu einem Ding. Wer lesen will, nimmt die Bibliothek dazu; sie kommt nur mit, wo eine App sie voraussetzt.
+- **Jede Sache hat genau einen Platz** (Holger, 29.12.2026). Bücher wählen, suchen, lesen und eigene anlegen: Bibliothek. Üben und prüfen: Lernen. Zeigt eine App etwas, das schon eine andere zeigt, ist die Aufteilung falsch; sie ruft dann die andere (`voraus`), statt es selbst noch einmal zu zeigen.
 - Die Hülle öffnet nur Bausteine aus dem Katalog, nichts aus einem Link oder einer Datei.
 - Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, (höchstens drei Schritte, etwa Ereignis → Krankheit → Organ), seine Teile (höchstens etwa 600), sein Oberbegriff, der Oberbegriff des Betroffenen, zuletzt andersherum das, was dieses Ding betrifft.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.

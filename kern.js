@@ -21,7 +21,7 @@ class Modul {
     this.leitung = new Leitung(senden, huelle.dienste(this));
   }
   kannst(d) { return !this.fehler && this.kann.includes(d); }
-  zeige(ids, wahl) { return this.leitung.frage('zeige', { ids, wahl }, 60000); }
+  zeige(ids, wahl, neu) { return this.leitung.frage('zeige', { ids, wahl, neu }, 60000); }
   aktion(id, wert, ding) { return this.leitung.frage('aktion', { id, wert, ding }); }
 }
 
@@ -130,6 +130,7 @@ export class Huelle extends EventTarget {
       },
       karte: k => { this.#karte(m, k); this.#sag('module'); },
       platz: k => this.#sag('platz', { modul:m, ganz:k?.ganz === true }),
+      voraus: k => this.#sag('voraus', { modul:m, id:text(k?.id) }),
       pakete: () => ({ pakete:this.pakete() }),
       ding: async ({ ids }) => ({ dinge:await this.dinge(ids) }),
       teile: p => this.teile(p), verbindungen: async ({ ids }) => ({ verbindungen:await this.verbindungen(ids) }),

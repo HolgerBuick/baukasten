@@ -44,7 +44,8 @@ function starteApp() {
   const kaputt = t => { const m = modulVon(t); return !!m && !!(m.fehler || m.stoerung) && !m.wunsch.length; };
   // Querverweise führen von einem Thema ins andere. Den Inhalt am anderen Ende holt die Hülle erst, wenn man an so einer Stelle ist.
   // Er ist dann `leise`: Verbindungen und Ansichten finden ihn, Suche und Übersicht bleiben beim Thema der App.
-  const geholt = new Set(), soll = () => P.soll([...teile, ...geholt], kaputt), paketIn = id => id.split('/')[0];
+  // `nebenbei`: Eigenes, das man in einer der Apps anlegen kann. So folgen die anderen auch dabei; verglichen wird es nur auf Wunsch.
+  const geholt = new Set(), nebenbei = () => app.apps.map(id => P.k(id).eigenes?.inhalt).filter(Boolean), soll = () => P.soll([...teile, ...geholt, ...nebenbei()], kaputt), paketIn = id => id.split('/')[0];
   /** Was für diese Dinge noch fehlt, vormerken. Sagt, ob etwas dazukam. */
   function merkeVor(ids) {
     const vorher = geholt.size;
@@ -59,7 +60,7 @@ function starteApp() {
     if (dabei) { nochmal = true; return []; } dabei = true; const neu = [];
     do { nochmal = false; const jetzt = soll(), eigentlich = P.soll(teile, kaputt);
       for (const t of jetzt) if (!steckt.has(t)) neu.push(stecke(t));
-      for (const [t, m] of [...steckt]) { m.leise = !eigentlich.includes(t); if (jetzt.includes(t)) continue;
+      for (const [t, m] of [...steckt]) { const leise = !eigentlich.includes(t); if (leise !== !!m.leise) gezogen = true; m.leise = leise; if (jetzt.includes(t)) continue;
         if (P.k(t).art === 'inhalt' && !jetzt.every(u => u === t || P.k(u).art !== 'inhalt' || P.k(u).platte !== P.k(t).platte || bereit(steckt.get(u)))) continue;
         steckt.delete(t); gezogen = true; huelle.ziehe(m); }
     } while (nochmal); dabei = false; if (gezogen) { gezogen = false; raeumeAuf(); nachModul(); } return neu;
@@ -77,9 +78,10 @@ function starteApp() {
   /** Aus der Gruppe wird ohne Neuladen eine andere: Was bleibt, läuft weiter, was neu ist, steht gleich da */
   function zieheUm(ziel) {
     const neu = ziel.apps, da = wunsch.filter(id => neu.includes(id)), dazu = neu.filter(id => !teile.includes(id)), rest = neu.filter(id => !da.includes(id) && !dazu.includes(id)), w = dazu.length ? [...da.slice(0, 1), ...dazu, ...da.slice(1), ...rest] : [...da, ...rest];
-    app = ziel; frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; voll = null; selbst = false; merkeAnsichten(); erste = false;
+    const vomEigenen = eigener(ding); app = ziel; frisch = dazu[0] ?? null; [wunsch[0], wunsch[1]] = [w[0] ?? null, w[1] ?? null]; zwei = !!w[1]; voll = null; selbst = false; merkeAnsichten(); erste = false;
     geholt.clear(); teile = ziel.module; const bleibtDa = P.soll(teile, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
     history.replaceState(null, '', app.adresse + location.hash); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); malePfad();
+    if (vomEigenen && !eigener(ding)) geh('#alles');   // Eigenes herausgenommen: Es bleibt nur nebenbei da, zu sehen ist wieder das Thema der Apps
     if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
   }
 
@@ -186,6 +188,14 @@ function starteApp() {
   }
   /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
   function schliesse(p) { voll = null; const [a, b] = plaetze; if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } teile2(false); if (!p.nr) zeigePlatz(a); }
+  // Eine App braucht die, die sie voraussetzt (`voraus` im Katalog): Die kommt nach vorn, wenn möglich neben die fragende. Mit `id` zeigt sie dieses Ding.
+  huelle.addEventListener('voraus', async ev => {
+    const { modul, id } = ev.detail, m = P.k(modul.schluessel)?.voraus?.map(modulVon).find(m => m?.kannst('zeige')); if (!m) return;
+    if (id && ding?.id !== id) await huelle.waehle(id, modul);
+    const t = id ? { modul:m, ids:[id], wie:'genau' } : treffer.find(t => t.modul === m) ?? { modul:m, ids:[], wie:'ganz' }; treffer = [...treffer.filter(x => x.modul !== m), t];
+    const q = steht(m), p = q ?? plaetze.find(p => p.aktiv?.modul !== modul); if (q) q.aktiv = t; else { zwei = true; nimmVonHand(p, t); }
+    if (!sichtbar(m)) voll = p.nr; merkeAnsichten(); maleBuehne(); if (id) m.zeige([id], id, true).catch(f => melde(p, f.message));
+  });
   function teile2(an) {
     const [a, b] = plaetze; zwei = an; merkeAnsichten(); if (!an) { b.aktiv = null; return zeigeAn(); }
     const rest = treffer.filter(t => t.modul !== a.aktiv?.modul).sort((x, y) => reihe(x) - reihe(y)); b.aktiv = rest.find(t => t.modul.schluessel === wunsch[1]) ?? rest[0] ?? null; zeigeAn(b);
@@ -254,7 +264,7 @@ function starteApp() {
   }
 
   // ---------- Eigenes abgleichen ----------
-  const eintragVon = m => [...steckt].find(([, x]) => x === m)?.[0], istEigen = m => !!P.k(eintragVon(m))?.abgleichen;
+  const eintragVon = m => [...steckt].find(([, x]) => x === m)?.[0], istEigen = m => !!P.k(eintragVon(m))?.abgleichen && !m.leise;
   const abgleich = new Abgleich({ huelle, merke:merkeDir, istEigen, bringtMit:() => [...steckt.keys()].map(t => P.k(t)?.namen).filter(Boolean) }), frageNach = abgleichFenster($('abgleich'), { abgleich, sag, zu:() => bildchen(ZEICHEN.zu) });
   const bestaetigt = huelle.eigene; huelle.eigene = ids => [...bestaetigt(ids), ...quer.filter(q => ids.includes(q.von) || ids.includes(q.nach))];
   let gleichUhr; const sucheGleiches = () => { clearTimeout(gleichUhr); gleichUhr = setTimeout(() => abgleich.suche().catch(console.error), 600); };
@@ -319,8 +329,9 @@ function starteApp() {
   // Wer selbst irgendwohin geht, bekommt nicht hinterher noch den Anfang vorgesetzt
   function folge() { const id = ausAdresse(); erste = erstesPaket = false; if (id.includes('/')) waehle(id, 0); else { huelle.lass(); maleUebersicht(); } }
   let erste = true, erstesPaket = location.hash === '';
+  let nochmalNach = null;   // Eine App nennt etwas, das sie eben erst angelegt hat: einmal kurz warten, bis es auch hier gelesen ist
   huelle.addEventListener('gewaehlt', async ev => {
-    frisch = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = []; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
+    frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = []; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     holeDazu([id, ...amAnderenEnde(id)]);
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
@@ -331,10 +342,12 @@ function starteApp() {
     ahnen = kette; malePfad(); maleGriffe();
   });
   huelle.addEventListener('wert', ev => { for (const w of ev.detail.werte) if (ding && w.id === ding.id) { ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; } });
-  huelle.addEventListener('unbekannt', ev => { const { id, name, modul } = ev.detail; if (id && holeDazu([id])) return void huelle.waehle(id, modul, 15000); if (name) { $('suche').value = name; suche(); } else if (id && modul && huelle.quelleVon(id)) console.info('unbekannt', id);   // eine App zeigt etwas, wozu sonst niemand etwas hat: Die anderen bleiben, wo sie sind
+  huelle.addEventListener('unbekannt', ev => { const { id, name, modul } = ev.detail; if (id && holeDazu([id])) return void huelle.waehle(id, modul, 15000); 
+    if (id && modul && !huelle.quelleVon(id) && nochmalNach !== id) { nochmalNach = id; return void huelle.waehle(id, modul, 2500); } nochmalNach = null;
+    if (name) { $('suche').value = name; suche(); } else if (id && modul && huelle.quelleVon(id)) console.info('unbekannt', id);   // eine App zeigt etwas, wozu sonst niemand etwas hat: Die anderen bleiben, wo sie sind
     else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
-  huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
-  let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz])]);
+  huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (nochmalNach) return; if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
+  let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz]), huelle.module.filter(m => m.leise).map(m => m.schluessel)]);
   huelle.addEventListener('module', () => { if (dabei) { nochmal = true; return; } gleicheAb(); nachModul(); });
   function nachModul() {
     $('bausteine').querySelector('i').hidden = !huelle.module.some(m => !m.leise && (m.fehler || m.stoerung) || m.doppelt.length && !imWechsel()); maleGriffe(); maleLeiste(); bausteine.male();

@@ -20,7 +20,7 @@
 - `namen.js` Namen vergleichen, `abgleich.js` Eigenes mit Vorhandenem verbinden, `lernformat.js` Datensätze der Lern-App übersetzen (für `quellen/lernapp.html` und `quellen/eigenes.html`).
 - `sw.js` Betrieb ohne Netz (speichert die Hülle und alles aus dem Katalog), `mitnehmen.js` Einrichten und große Inhalte laden.
 - `quellen/` Datenmodule, `ansichten/fremd.html` zeigt jede App, `inhalte/` Listen aus den Nachbarprojekten (`python3 inhalte/bau.py`).
-- Zu sehen ist nur, was gewählt wurde: Die Hülle zeigt selbst keinen Text und keinen Inhalt. Bibliothek und Lernen sind zwei Apps aus einem Programm (Lern-App, `?part=read` und `?part=learn`).
+- Zu sehen ist nur, was gewählt wurde: Die Hülle zeigt selbst keinen Text und keinen Inhalt. Bibliothek und Lernen sind zwei Apps aus einem Programm (Lern-App, `?part=read` und `?part=learn`). Lernen setzt die Bibliothek voraus (`voraus` im Katalog), die Bibliothek geht auch ohne Lernen; jede Sache hat genau einen Platz.
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
 - Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
 - Passen die Kennungen aller Projekte noch zusammen? `python3 tests/bezuege.py` (Stand auf GitHub) oder `--hier` (Ordner daneben, vor dem Hochladen). Nach jeder Änderung an Kennungen in Lern-App, HumanMed, ChronoGlobe oder Radio, und nach jedem `inhalte/bau.py`.

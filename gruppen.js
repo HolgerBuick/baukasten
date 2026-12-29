@@ -10,15 +10,18 @@ export class Gruppen {
   }
   #lies() {
     const d = this.#merke.lies('gruppen') ?? {}, texte = l => Array.isArray(l) ? l.filter(x => typeof x === 'string') : [];
-    return { eigene:texte(d.eigene), weg:texte(d.weg), namen:d.namen && typeof d.namen === 'object' ? { ...d.namen } : {} };
+    // Was eine Auswahl umfasst, kann sich im Katalog ändern (`voraus`). Gemerktes von früher gilt dann unter der Adresse von heute.
+    const heute = a => this.#rechne(a)?.adresse, um = l => [...new Set(texte(l).map(heute).filter(Boolean))], namen = d.namen && typeof d.namen === 'object' ? Object.entries(d.namen) : [];
+    return { eigene:um(d.eigene), weg:um(d.weg), namen:Object.fromEntries(namen.map(([a, n]) => [heute(a), n]).filter(([a, n]) => a && typeof n === 'string')) };
   }
   #schreib(d) { return this.#merke.schreib('gruppen', d); }
 
   /** Was eine Adresse öffnet, auch eine von früher (`?app=…`). undefined: nichts, was es noch gibt */
-  vonAdresse(text) {
+  vonAdresse(text) { const g = this.#rechne(text); return g && this.von(g.apps, g.mit); }
+  #rechne(text) {
     let u = new URLSearchParams(String(text ?? '').replace(/^[^?]*\??/, '').split('#')[0]);
     if (!u.has('apps')) { const alt = this.#frueher[u.get('app')]; if (!alt) return undefined; u = new URLSearchParams(alt.slice(1)); }
-    return this.von(u.get('apps').split(','), u.get('mit')?.split(','));
+    return this.#P.zusammen(u.get('apps').split(','), u.get('mit')?.split(','));
   }
   /** Diese Apps zusammen, mit dem Namen, den sie hier tragen. `vonSelbst` ist der Name, den der Baukasten vorgibt. */
   von(apps, mit) {

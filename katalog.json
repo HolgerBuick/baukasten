@@ -27,7 +27,7 @@
  {
   "id": "bibliothek",
   "name": "Bibliothek",
-  "text": "Nachschlagen und lesen: Erklärungen, Bilder und Zusammenhänge aus allen Büchern.",
+  "text": "Nachschlagen und lesen: Erklärungen, Bilder und Zusammenhänge aus allen Büchern, auch aus deinen eigenen.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
@@ -60,7 +60,7 @@
  {
   "id": "lernen",
   "name": "Lernen",
-  "text": "Karten üben, geprüft werden, Fortschritt sehen. Mit deinem Lernstand.",
+  "text": "Karten üben, geprüft werden, Fortschritt sehen. Gelernt wird aus den Büchern der Bibliothek.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
@@ -69,7 +69,7 @@
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#",
    "quelle": "Lernen"
   },
-  "kurz": "üben und prüfen",
+  "kurz": "üben, mit Bibliothek",
   "braucht": [
    "lernapp"
   ],
@@ -80,14 +80,11 @@
   ],
   "app": true,
   "bild": "bilder/app-lernen.png",
-  "eigenes": {
-   "name": "Eigene Inhalte",
-   "text": "selbst eingeben",
-   "adresse": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html#own",
-   "inhalt": "eigenes"
-  },
   "selbst": true,
-  "unten": true
+  "unten": true,
+  "voraus": [
+   "bibliothek"
+  ]
  },
  {
   "id": "globus",

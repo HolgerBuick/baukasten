@@ -17,7 +17,12 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
   let gewaehlt = [...jetzt?.ids ?? []], satz = null;
   const hinweis = h('p.hinweis', { role:'status' }), womit = h('div.womit', { hidden:true }), los = h('button.knopf.haupt.los', { onclick:() => oeffne([...gewaehlt]) });
   const kacheln = P.apps().map(id => { const k = P.k(id), klein = h('small'), e = h('button.app', { onclick:() => tippe(id) }, h('i.zeichen', { ariaHidden:'true' }), appbild(k), h('b', null, k.name), klein); return { id, k, e, klein }; });
-  function tippe(id) { satz = gewaehlt.includes(id) ? null : warumNicht(P, id, gewaehlt); gewaehlt = P.tippe(gewaehlt, id); male(); }
+  /** Kommt oder geht eine App mit, die nicht angetippt wurde, sagt das der Hinweis. */
+  function mitgegangen(id, vorher) {
+    const name = x => P.k(x).name, dazu = gewaehlt.filter(x => x !== id && !vorher.includes(x)), weg = vorher.filter(x => !gewaehlt.includes(x) && P.mitVoraus([x]).includes(id) && x !== id);
+    return dazu.length ? `${name(id)} braucht dazu: ${dazu.map(name).join(', ')}.` : weg.length ? `${weg.map(name).join(', ')} geht nicht ohne ${name(id)}.` : null;
+  }
+  function tippe(id) { const vorher = gewaehlt; satz = vorher.includes(id) ? null : warumNicht(P, id, vorher); gewaehlt = P.tippe(vorher, id); satz ??= mitgegangen(id, vorher); male(); }
   const wieJetzt = () => !!jetzt && jetzt.ids.length === gewaehlt.length && gewaehlt.every(id => jetzt.ids.includes(id));
   function male() {
     for (const { id, k, e, klein } of kacheln) { const lage = gewaehlt.includes(id) ? 'an' : !gewaehlt.length ? 'frei' : warumNicht(P, id, gewaehlt) ? 'fremd' : 'passt', f = lage === 'an' && fehler(id);

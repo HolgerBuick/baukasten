@@ -56,11 +56,11 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     return { id:v.get(nah) ?? null };
   },
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
-  zeige:async ({ ids }) => {
+  zeige:async ({ ids, neu }) => {
     await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (!a) throw Error('Dazu gibt es hier nichts');
-    document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (l.umgebung.einstellungen.eigen) fuss.hidden = !hinweis.textContent; if (a === zuletzt) return;
+    document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (l.umgebung.einstellungen.eigen) fuss.hidden = !hinweis.textContent; if (a === zuletzt && !neu) return;
     if (!navigator.onLine && !await ohneNetz(a)) throw Error('Das braucht Internet'); zuletzt = a;
-    if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) return rahmen.contentWindow.location.replace(a);
+    if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) { if (neu) rahmen.contentWindow.location.replace(ohneRaute(a) + '#'); return rahmen.contentWindow.location.replace(a); }   // `neu`: noch einmal hin, auch wenn sie dort schon war
     folgt = false;
     // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
     const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (l.umgebung.einstellungen.eigen ? ' allow-modals' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“)
@@ -74,6 +74,7 @@ addEventListener('message', async ev => {
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
   if (method === 'platz') l.melde('platz', { ganz:params?.ganz === true });
+  if (method === 'voraus') l.melde('voraus', { id:typeof id === 'string' ? id : undefined });
   if (method !== 'gewaehlt') return;
   const von = rahmen, gilt = neueMeldung(), { unter } = l.umgebung.einstellungen;
   if (typeof id !== 'string') {
