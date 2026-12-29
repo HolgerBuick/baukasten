@@ -126,7 +126,7 @@ pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(),
 zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
 for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'),
                        ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js')]:
-    if not re.search(r'class="[^"]*\bhb-suche\b|<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
+    if not re.search(r'<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
     if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
 voll = {k['id'] for k in katalog.values() if k.get('einstellungen', {}).get('sucht')}
 SUCHT = {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html'), 'fernseher': ('fernseher', 'app.js'), 'humanmed': ('humanmed', 'src/app.js'),

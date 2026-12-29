@@ -20,7 +20,7 @@ Neue eigene App: Eintrag in `katalog.json` mit `app`, `bild`, `mit`, `braucht` (
 Holger wollte die Suche für drei Lagen grundsätzlich durchdacht haben: App allein, App allein im Baukasten, mehrere im Baukasten, und welche Rolle die Bibliothek dabei spielt. Ergebnis (`VERTRAG.md`, „Ein Suchfeld für alles“):
 - Gefunden wird, was die offenen Apps zeigen können. Die Bibliothek ist dabei eine App wie jede andere. Lernen hat keine eigenen Funde.
 - Andere Namen („Mauerfall“) stehen nur in den Büchern (`synonyms.txt`), es gibt kein zweites Wörterbuch.
-- Alle sieben Apps mit eigenen Funden haben die vollständige Suche (`hbSuche.alles`, `sucht: true`). ChronoGlobe und Bibliothek waren der Probelauf und behalten ihr eigenes Feld; Fernseher, HumanMed, Radio, Chemie 3D und Cube Swap haben die gemeinsame Lupe `<hb-suche>` aus `menue.js`, auch die drei, die allein vorher keine hatten.
+- Alle sieben Apps mit eigenen Funden haben die vollständige Suche (`hbSuche.alles`, `sucht: true`). Alle haben allein dieselbe Lupe `<hb-suche>` aus `menue.js` mit demselben Fenster; ein eigenes Suchfeld hat oben keine mehr.
 - Die Namen aus den Büchern nimmt jede App beim Bauen mit: `programm.json` (Fernseher), `modelle/suchworte.json` (HumanMed), `ereignisse.json` (Radio), `daten/namen.json` (Chemie), `names.json` (Cube Swap). `tests/bezuege.py` merkt, wenn eine Abschrift veraltet ist, und nennt den Befehl.
 - Höchstens 40 Funde je Liste, die besten zuerst, überall gleich.
 - ChronoGlobe lädt seine Einträge aus Wikidata im Baukasten erst mit der ersten Suche (4 bis 5 MB). Die eigenen Ereignisse stehen sofort da.
