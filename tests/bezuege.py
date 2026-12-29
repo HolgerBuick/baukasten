@@ -123,6 +123,20 @@ pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md 
 ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+def versteckt_menue(p, stil, code):
+    """Blendet eine eingebettete App ihr ⋯ aus? Entweder direkt, oder mit der ganzen Leiste, ohne den Knopf vorher umzuhängen."""
+    for wahl, regel in re.findall(r'([^{}]*\.drin[^{}]*)\{([^{}]*)\}', lies(p, stil)):
+        wahl = re.sub(r':not\([^()]*\)', '', wahl)
+        if not re.search(r'display:\s*none', regel):
+            continue
+        if re.search(r'#(menuAuf|appAuf|menue)\b|\.hb-mehr', wahl):
+            return True
+        if re.search(r'\.drin header\s*(,|$)', wahl) and "append($('menuAuf'))" not in lies(p, code):
+            return True
+    return False
+pruefe('Das Menü ⋯ bleibt im Baukasten', {p for p, stil, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chemie', 'stil.css', 'js/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'style.css', 'ui.js'),
+                                             ('fernseher', 'style.css', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('cube-swap', 'style.css', 'js/baukasten.js')] if versteckt_menue(p, stil, code)},
+       set(), 'sichtbar lassen oder umhängen, VERTRAG.md „Gemeinsame Bedienung“')
 zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
 for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'),
                        ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js')]:
