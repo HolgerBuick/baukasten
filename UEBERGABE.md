@@ -42,6 +42,9 @@ Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/b
 Alle Videos stehen im Fernseher, keine in ChronoGlobe (28.12.2026). Holgers Grundsatz: In einer App wird etwas angetippt, der Baukasten fragt die anderen, ob sie etwas dazu haben. „Eigentlich sollte das immer so umgesetzt sein.“
 ChronoGlobe meldet darum jeden Eintrag, auch ohne Lernpaket (`chronoglobe/…`). Die mit Video kennt der Inhalt `ereignisse` (`inhalte/ereignisse.json`, nur Kennung, Name und Jahr, von `inhalte/bau.py` aus dem Programm des Fernsehers). Meldet eine App etwas, das kein Inhalt kennt, bleiben die anderen still stehen.
 
+## Werbefreie Videos (29.12.2026)
+Holger: deutsche Videos, möglichst außerhalb von YouTube, YouTube abschaltbar (Werbung). Der Fernseher nutzt dafür die Mediatheken (mediathekviewweb.de, nur ausgesuchte Wissensreihen): fest im Programm, als sechs eigene Sender (`reihen.json`, dem Baukasten nicht bekannt) und in der Suche der App. Wöchentlich aufgefrischt (`fernseher/.github/workflows/mediathek.yml`). Offen: Die meisten Medizin-Einträge haben noch kein deutsches Video.
+
 ## Cube Swap (27.12.2026)
 Holgers 3D-Würfelpuzzle (`HolgerBuick/cube-swap`), eigene App. Puzzeln lässt sich nur, was ein Bild hat: `baukasten.json` dort, Abschrift `inhalte/cubeswap.json` (`bau.py`); die Inhalte sagen dafür `bringt: puzzle`. Gelöst meldet es `gewaehlt`; ein laufendes Spiel wird durch Lesen nicht verworfen. Am Handy meldet es beim ersten Zug `platz` und hat den Knopf „📖 Text zeigen“ zurück. Ohne Netz speichert es selbst, sobald man es einmal offen hatte; im Baukasten gibt es dafür keinen Schalter.
 Seit 28.12.2026: Teile mit Namen gibt es in allen Körpermodellen, in der Zelle und in den CT- und MRT-Schnitten (`js/parts.js` dort, die einzige Liste). Antippen meldet auch im Schnittmodus. Hat ein Ding mehrere Bilder, zeigt Cube Swap sie oben zur Auswahl, die mit antippbaren Teilen zuerst (`VERTRAG.md`, „Mehrere Bilder zu einem Ding“); Zuordnung und Reihenfolge macht `tools/links.js` dort. Ideen für später: Chemie (Moleküle aus Chemie 3D als Puzzle) und Geschichte (Bauwerke).
@@ -64,7 +67,7 @@ Alle eigenen Apps haben denselben Knopf mit dem Lego-Stein oben rechts (`VERTRAG
 Holger: Es soll sich wie ein System anfühlen und Gewohnheit unterstützen. Darum: alle Apps dunkel, oben rechts überall Lego-Stein und ⋯ (im Baukasten öffnet der Stein „Meine Bausteine“), eigene Apps ohne die Zeile „In neuem Fenster öffnen“, und „Weitermachen“ auf der Startseite.
 
 2026-12-27, Holger: „wenn die zusammen geöffnet sind, macht es keinen Sinn, dass die in unterschiedlichen Mode laufen“. Jetzt eine Wahl (Dunkel, Hell, Wie Handy) für alle Apps: `aussehen.js`, VERTRAG.md „Gemeinsame Bedienung“. Schalter im Baukasten (Startseite, „Meine Bausteine“) und in jedem Menü.
-Fernseher unterwegs: Programm, Infos und eigene Einstellungen gehen ohne Netz, YouTube-Videos nie. Freie Filme (Wikimedia, Internet Archive) könnte man speichern, das ist noch nicht gebaut.
+Fernseher unterwegs: Programm, Infos und eigene Einstellungen gehen ohne Netz, YouTube- und Mediathek-Videos nicht; freie Filme (Wikimedia, Internet Archive) lassen sich speichern.
 
 ## Inhalte richten sich nie nach Ansichten (26.12.2026)
 Holger: Die Einteilung darf sich nicht nach etwas richten, was wir noch nicht wissen; es muss flexibel bleiben. Darum:
