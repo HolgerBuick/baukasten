@@ -222,8 +222,8 @@ export class Huelle extends EventTarget {
    *  `laedt`: gleich noch einmal fragen, es kommt mehr. `alles`: mehr hat die App nicht, niemand muss ihr aushelfen. */
   async stoebere(m, wort, frist = 8000) {
     if (!m.kannst('stoebere')) return { treffer:[] };
-    const r = await m.leitung.frage('stoebere', { text:String(wort).trim(), anzahl:20 }, frist).catch(() => ({}));
-    return { laedt:r.laedt === true, alles:r.alles === true, treffer:liste(r.treffer).slice(0, 20).filter(t => t?.nr != null && t.name).map(t => ({ nr:t.nr, name:text(t.name), text:text(t.text), id:text(t.id), auch:text(t.auch), guete:Number.isFinite(t.guete) ? t.guete : undefined })) };
+    const r = await m.leitung.frage('stoebere', { text:String(wort).trim(), anzahl:40 }, frist).catch(() => ({}));
+    return { laedt:r.laedt === true, alles:r.alles === true, treffer:liste(r.treffer).slice(0, 40).filter(t => t?.nr != null && t.name).map(t => ({ nr:t.nr, name:text(t.name), text:text(t.text), id:text(t.id), auch:text(t.auch), guete:Number.isFinite(t.guete) ? t.guete : undefined })) };
   }
   merkmal(id, schluessel) { return this.quelleVon(id)?.merkmale?.[schluessel]; }
 

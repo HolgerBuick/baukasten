@@ -10,7 +10,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/humanmed/#",
    "nur": "inhalte/humanmed.json",
-   "quelle": "HumanMed"
+   "quelle": "HumanMed", "sucht": true
   },
   "offline": 12,
   "kurz": "3D-Modell",
@@ -126,7 +126,7 @@
    "ohne": "https://holgerbuick.github.io/radiotimemachine/#1969",
    "unter": "weltgeschichte-1900-1991/weltgeschichte_1900_1991",
    "auch": "jahr",
-   "quelle": "Radio-Zeitmaschine"
+   "quelle": "Radio-Zeitmaschine", "sucht": true
   },
   "netz": true,
   "kurz": "Radio von früher",
@@ -151,7 +151,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/fernseher/",
    "nur": "inhalte/fernseher.json",
-   "quelle": "Fernseher"
+   "quelle": "Fernseher", "sucht": true
   },
   "netz": "Videos im Fernseher",
   "offline": 2,
@@ -175,7 +175,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/chemie/#",
    "nur": "inhalte/chemie.json",
-   "quelle": "Chemie 3D"
+   "quelle": "Chemie 3D", "sucht": true
   },
   "offline": 1,
   "kurz": "Moleküle in 3D",
@@ -202,7 +202,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/cube-swap/",
    "nur": "inhalte/cubeswap.json",
-   "quelle": "Cube Swap"
+   "quelle": "Cube Swap", "sucht": true
   },
   "kurz": "3D-Puzzle",
   "braucht": [

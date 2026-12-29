@@ -124,12 +124,40 @@ ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'in
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
-for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html')]:
-    if not re.search(r'class="[^"]*\bhb-suche\b', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
+for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'),
+                       ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js')]:
+    if not re.search(r'class="[^"]*\bhb-suche\b|<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
     if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
 voll = {k['id'] for k in katalog.values() if k.get('einstellungen', {}).get('sucht')}
-stumm = {i for i, (p, code) in {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html')}.items() if i in voll and not re.search(r'hbSuche\.alles ?= ?true', lies(p, code))}
-pruefe('katalog.json: Wer `sucht: true` hat, bringt eine vollständige Suche mit', voll, {'globus', 'bibliothek'} - stumm, 'hbSuche.alles in der App setzen und die App hier in der Prüfung nennen')
+SUCHT = {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html'), 'fernseher': ('fernseher', 'app.js'), 'humanmed': ('humanmed', 'src/app.js'),
+         'chemie': ('chemie', 'js/app.js'), 'radio': ('radiotimemachine', 'ui.js'), 'cubeswap': ('cube-swap', 'js/baukasten.js')}
+stumm = {i for i, (p, code) in SUCHT.items() if i in voll and not re.search(r'hbSuche\.alles ?= ?true', lies(p, code))}
+pruefe('katalog.json: Wer `sucht: true` hat, bringt eine vollständige Suche mit', voll, set(SUCHT) - stumm, 'hbSuche.alles in der App setzen und die App hier in der Prüfung nennen')
+pruefe('katalog.json: Jede App sucht selbst (`sucht`: true, oder false ohne eigene Funde)', {i for i, k in katalog.items() if k.get('app') and 'sucht' not in k.get('einstellungen', {})}, set(), 'hbSuche in der App und `sucht` im Katalog, VERTRAG.md „Ein Suchfeld für alles“')
+# Unter allen Namen aus den Büchern ist in jeder App dasselbe zu finden: Die Abschriften in den Apps müssen auf dem Stand der Bücher sein
+deutsch = {f"{p}/{n['id']}": n for p, ns in knoten.items() for n in ns}
+with ThreadPoolExecutor(8) as pool:
+    englisch = {f"{p}/{n['id']}": n for p, b in zip(buecher, pool.map(lambda d: hol(REGAL[0], REGAL[1] + d['file']), buecher.values())) for n in b['nodes']}
+def buchnamen(i): return {x for x in (deutsch[i]['name'], englisch[i]['name'], *deutsch[i].get('synonyms', []), *englisch[i].get('synonyms', [])) if x}
+def vergleiche(was, hat, abhilfe, mehr=False):
+    """hat: Kennung → Namen in der App; mehr: Die App darf weitere eigene Namen haben"""
+    pruefe(f'{was}: Die Namen für die Suche sind auf dem Stand der Bücher', {i for i, l in hat.items() if i in deutsch and (buchnamen(i) - set(l) or not mehr and set(l) - buchnamen(i))}, set(), abhilfe)
+vergleiche('Fernseher', {s['id']: [s['name'], s['en'], *s.get('auch', [])] for s in programm if s['en']}, 'in fernseher: python3 tools/baue_programm.py', mehr=True)
+v, w = hol('humanmed', 'modelle/verweise.json'), hol('humanmed', 'modelle/suchworte.json')['worte']
+pruefe('HumanMed: Jeder Eintrag hat Namen für die Suche', set(v) ^ set(w), set(), 'in humanmed: npm run verweise')
+vergleiche('HumanMed', {i: [v[i][0], *w[i]] for i in v if i in w}, 'in humanmed: npm run verweise', mehr=True)
+w = hol('cube-swap', 'names.json')
+pruefe('Cube Swap: Jedes Ding hat Namen für die Suche', puzzle ^ set(w), set(), 'in cube-swap: node tools/links.js')
+vergleiche('Cube Swap', w, 'in cube-swap: node tools/links.js')
+w = hol('radiotimemachine', 'ereignisse.json')
+pruefe('Radio: Alle Ereignisse mit `radio` in den Büchern sind zu finden', {f"{e['id']} {e['radio']}" for e in w} ^ {f"{i} {n['radio']}" for i, n in deutsch.items() if n.get('radio')}, set(), 'in radiotimemachine: python3 tools/build_ereignisse.py')
+vergleiche('Radio', {e['id']: [e['name'], *e['auch']] for e in w}, 'in radiotimemachine: python3 tools/build_ereignisse.py')
+w, soll = hol('chemie', 'daten/namen.json'), {}
+for p in gleich:
+    for m in p:
+        if m.startswith('molekuele/'): soll.setdefault(m[10:], set()).update(*(buchnamen(i) for i in p if i in deutsch))
+soll = {m: l for m, l in soll.items() if l}
+pruefe('Chemie: Die Namen für die Suche sind auf dem Stand der Bücher', {m for m in soll.keys() | w.keys() if soll.get(m) != set(w.get(m, []))}, set(), 'in chemie: python3 build/namen.py')
 pruefe('Ein Suchfeld für alles', zweite, set(), 'hb-suche und window.hbSuche, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
            if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}
