@@ -87,6 +87,8 @@ liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/fernseher.json'))['nu
 pruefe('inhalte/fernseher.json auf dem Stand des Fernsehers', {s['id'] for s in programm} ^ liste, set(), BAU)
 globus = lies('chronoglobe', 'index.html')
 fest = json.JSONDecoder().raw_decode(globus[globus.index('const DATEN=') + 12:])[0]
+andere = {f"{p}/{n['id']}": n.get('synonyms') for p, ns in knoten.items() for n in ns}
+pruefe('ChronoGlobe: Die anderen Namen („Mauerfall“) sind auf dem Stand der Bücher', {f"{d['lp']}/{d['id']}" for d in fest if d.get('lp') and (d.get('auch') or None) != (andere.get(f"{d['lp']}/{d['id']}") or None)}, set(), 'in chronoglobe: python3 build.py')
 punkte = {'chronoglobe/' + z[0].lower() for k in re.findall(r"(\w+):\['", re.search(r'const KATS=\{.*?\};', globus)[0]) for z in hol('chronoglobe', f'punkte/{k}.json')}
 pruefe('Weitere Ereignisse → ChronoGlobe', [s['id'] for s in programm if s['id'].startswith('chronoglobe/')], punkte | {'chronoglobe/' + d['id'] for d in fest if not d.get('lp')}, 'in fernseher: Kennung in videos.json anpassen, python3 tools/baue_programm.py')
 pruefe('ChronoGlobe ohne eigene Videos: Die gehören dem Fernseher', re.findall(r'youtube[\w.-]*|ytimg', lies('chronoglobe', 'src/app.html'), re.I), set(), 'Video in fernseher/videos.json eintragen, in ChronoGlobe entfernen')
@@ -125,6 +127,9 @@ zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind
 for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html')]:
     if not re.search(r'class="[^"]*\bhb-suche\b', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
     if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
+voll = {k['id'] for k in katalog.values() if k.get('einstellungen', {}).get('sucht')}
+stumm = {i for i, (p, code) in {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html')}.items() if i in voll and not re.search(r'hbSuche\.alles ?= ?true', lies(p, code))}
+pruefe('katalog.json: Wer `sucht: true` hat, bringt eine vollständige Suche mit', voll, {'globus', 'bibliothek'} - stumm, 'hbSuche.alles in der App setzen und die App hier in der Prüfung nennen')
 pruefe('Ein Suchfeld für alles', zweite, set(), 'hb-suche und window.hbSuche, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
            if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}

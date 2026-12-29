@@ -21,7 +21,7 @@ class Modul {
     this.leitung = new Leitung(senden, huelle.dienste(this));
   }
   kannst(d) { return !this.fehler && this.kann.includes(d); }
-  zeige(ids, wahl, neu) { return this.leitung.frage('zeige', { ids, wahl, neu }, 60000); }
+  zeige(ids, wahl, neu, stand) { return this.leitung.frage('zeige', { ids, wahl, neu, stand }, 60000); }
   aktion(id, wert, ding) { return this.leitung.frage('aktion', { id, wert, ding }); }
 }
 
@@ -218,11 +218,12 @@ export class Huelle extends EventTarget {
     }));
     return mische();
   }
-  /** Was die Apps selbst noch finden, auch was sonst niemand kennt: [{modul, nr, name, text, id}]. `nr` gehört der App, sie öffnet ihren Fund mit `oeffne {nr}`. */
-  async stoebere(wort, frist = 4000) {
-    const alle = await Promise.allSettled(this.module.filter(m => m.kannst('stoebere')).map(async m => liste((await m.leitung.frage('stoebere', { text:String(wort).trim(), anzahl:20 }, frist)).treffer).slice(0, 20)
-      .filter(t => t?.nr != null && t.name).map(t => ({ modul:m, nr:t.nr, name:text(t.name), text:text(t.text), id:text(t.id) }))));
-    return alle.flatMap(r => r.value ?? []);
+  /** Die Suche einer App: {treffer:[{nr, name, text, id, guete, auch}], laedt, alles}. `nr` gehört der App, sie öffnet ihren Fund mit `oeffne {nr}`.
+   *  `laedt`: gleich noch einmal fragen, es kommt mehr. `alles`: mehr hat die App nicht, niemand muss ihr aushelfen. */
+  async stoebere(m, wort, frist = 8000) {
+    if (!m.kannst('stoebere')) return { treffer:[] };
+    const r = await m.leitung.frage('stoebere', { text:String(wort).trim(), anzahl:20 }, frist).catch(() => ({}));
+    return { laedt:r.laedt === true, alles:r.alles === true, treffer:liste(r.treffer).slice(0, 20).filter(t => t?.nr != null && t.name).map(t => ({ nr:t.nr, name:text(t.name), text:text(t.text), id:text(t.id), auch:text(t.auch), guete:Number.isFinite(t.guete) ? t.guete : undefined })) };
   }
   merkmal(id, schluessel) { return this.quelleVon(id)?.merkmale?.[schluessel]; }
 
@@ -253,7 +254,9 @@ export class Huelle extends EventTarget {
 
   // ---------- Auswahl und passende Ansichten ----------
   /** Nichts ist mehr gewählt, und was noch gesucht wird, kommt nicht mehr dazwischen. */
-  lass() { this.#lauf++; this.wahl = null; }
+  lass() { this.#lauf++; this.wahl = null; this.stand++; }
+  /** Zählt jede Auswahl. Kommt `zeige` mit demselben Stand noch einmal, ist es nur eine Wiederholung: Was in der App inzwischen angetippt wurde, gilt dann mehr. */
+  stand = 0;
   /** `geduld`: so lange auf eine Quelle warten, die sich noch nicht gemeldet hat (beim Start). */
   async waehle(id, modul = null, geduld = 0) {
     const lauf = ++this.#lauf, ende = Date.now() + geduld;
@@ -265,7 +268,7 @@ export class Huelle extends EventTarget {
       await new Promise(ja => setTimeout(ja, 150));
     }
     if (!ding) { this.#sag('unbekannt', { id:String(id), modul }); return false; }
-    this.wahl = id; this.#sag('gewaehlt', { id, ding, modul });
+    this.wahl = id; this.stand++; this.#sag('gewaehlt', { id, ding, modul });
     return true;
   }
   /**

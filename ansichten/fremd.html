@@ -41,9 +41,15 @@ async function sammle(id, nach = new Map(), sonst = new Map()) {
 const mitWert = w => l.umgebung.einstellungen.muster.replace(/\{\w+\}/, () => encodeURIComponent(w));
 /** Das Verzeichnis zu `unter`. Ist der Inhalt noch nicht da, wird beim nächsten Mal neu gesucht. */
 const schlageAuf = () => verzeichnis ??= (async () => { const sonst = new Map(), v = await sammle(l.umgebung.einstellungen.unter, new Map(), sonst); return new Map([...sonst, ...v]); })().catch(() => new Map()).then(v => { if (!v.size) verzeichnis = null; return v; });
-const offen = new Map(); let nummer = 0, stumm = false;   // stumm: hat einmal nicht geantwortet, dann wartet niemand mehr darauf
+const offen = new Map(); let nummer = 0, gesehen, angetippt = false, stumm = false;   // stumm: hat einmal nicht geantwortet, dann wartet niemand mehr darauf
 const sagSeite = n => { rahmen?.contentWindow?.postMessage({ jsonrpc:'2.0', ...n }, new URL(rahmen.src).origin); };
-const frageSeite = (method, params) => new Promise(ja => { const id = ++nummer, ende = r => { offen.delete(id); clearTimeout(uhr); ja(r ?? {}); }, uhr = setTimeout(() => { stumm = true; ende(); }, 2500); offen.set(id, ende); sagSeite({ id, method, params }); });
+const frageSeite = (method, params) => new Promise(ja => { const id = ++nummer, ende = r => { offen.delete(id); clearTimeout(uhr); ja(r); }, uhr = setTimeout(ende, 2500); offen.set(id, ende); sagSeite({ id, method, params }); });
+/** Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste */
+function neuerRahmen(a) {
+  folgt = false; const e = l.umgebung.einstellungen;
+  const r = h('iframe', { title:e.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (e.eigen ? ' allow-modals' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“)
+  rahmen?.remove(); fuss.before(rahmen = r);
+}
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   umgebung:u => {
     const e = u.einstellungen; fuss.replaceChildren(e.quelle ?? 'Fremde Seite', ' · ', h('a', { id:'auf', target:'_blank', rel:'noopener' }, 'In neuem Fenster öffnen'), ' ', hinweis); fuss.hidden = !!e.eigen;
@@ -58,19 +64,23 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     const weit = a => Math.abs(decodeURIComponent(a.slice(vorn.length, a.length - hinten.length)) - zahl), nah = [...v.keys()].filter(a => Number.isFinite(weit(a))).sort((a, b) => weit(a) - weit(b))[0];
     return { id:v.get(nah) ?? null };
   },
-  // Die Suche der Seite selbst: Der Baukasten hat nur ein Suchfeld und fragt sie mit. Wer `suche` nicht kennt, schweigt.
-  stoebere:async ({ text, anzahl }) => rahmen && folgt && !stumm ? { treffer:(await frageSeite('suche', { text, anzahl })).treffer ?? [] } : { treffer:[] },
+  // Die Suche der Seite selbst: Der Baukasten hat nur ein Suchfeld und fragt sie. `sucht` in den Einstellungen: true = sie bringt eine vollständige Suche mit und wird dafür
+  // auch verdeckt geladen, false = sie hat keine eigenen Funde. Fehlt es, antwortet sie nur, wenn sie schon da ist, und wer `suche` nicht kennt, schweigt.
+  stoebere:async ({ text, anzahl }) => {
+    const { sucht, ohne } = l.umgebung.einstellungen; if (sucht === false) return { treffer:[], alles:true };
+    if (sucht && !rahmen && ohne) neuerRahmen(zuletzt = ohne);
+    if (!rahmen || !folgt || stumm) return { treffer:[], laedt:!!sucht && !!rahmen };
+    const r = await frageSeite('suche', { text, anzahl }); if (!r) { stumm = !sucht; return { treffer:[], laedt:!!sucht }; }
+    return { treffer:r.treffer ?? [], laedt:!!r.laedt, alles:!!r.alles };
+  },
   oeffne:({ nr }) => sagSeite({ method:'oeffne', params:{ nr } }),
   mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
-  zeige:async ({ ids, neu }) => {
-    await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (!a) throw Error('Dazu gibt es hier nichts');
+  zeige:async ({ ids, neu, stand }) => {
+    if (neu || stand !== gesehen) { gesehen = stand; angetippt = false; } await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (angetippt) return; if (!a) throw Error('Dazu gibt es hier nichts');   // nur eine Wiederholung, seitdem wurde in der Seite etwas angetippt: Das gilt
     document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (l.umgebung.einstellungen.eigen) fuss.hidden = !hinweis.textContent; if (a === zuletzt && !neu) return;
     if (!navigator.onLine && !await ohneNetz(a)) throw Error('Das braucht Internet'); zuletzt = a;
     if (folgt && ohneRaute(a) === ohneRaute(rahmen.src)) { if (neu) rahmen.contentWindow.location.replace(ohneRaute(a) + '#'); return rahmen.contentWindow.location.replace(a); }   // `neu`: noch einmal hin, auch wenn sie dort schon war
-    folgt = false;
-    // Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste
-    const r = h('iframe', { title:l.umgebung.einstellungen.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (l.umgebung.einstellungen.eigen ? ' allow-modals' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“)
-    rahmen?.remove(); l.melde('platz', { ganz:false }); fuss.before(rahmen = r);
+    neuerRahmen(a); l.melde('platz', { ganz:false });
   },
 });
 if (l?.umgebung.einstellungen.ohne) l.melde('karte', { ganz:true });
@@ -82,7 +92,7 @@ addEventListener('message', async ev => {
   if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); }
   if (method === 'platz') l.melde('platz', { ganz:params?.ganz === true });
   if (method === 'voraus') l.melde('voraus', { id:typeof id === 'string' ? id : undefined });
-  if (method !== 'gewaehlt') return;
+  if (method !== 'gewaehlt') return; angetippt = true;
   const von = rahmen, gilt = neueMeldung(), { unter } = l.umgebung.einstellungen;
   if (typeof id !== 'string') {
     const wert = params?.wert; if (!unter || !['string', 'number'].includes(typeof wert)) return;

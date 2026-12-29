@@ -34,7 +34,8 @@
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#id={lernapp}/{kennung}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#",
-   "quelle": "Bibliothek"
+   "quelle": "Bibliothek",
+   "sucht": true
   },
   "offline": 3,
   "kurz": "nachschlagen",
@@ -67,7 +68,8 @@
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#id={lernapp}/{kennung}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#",
-   "quelle": "Lernen"
+   "quelle": "Lernen",
+   "sucht": false
   },
   "kurz": "üben, mit Bibliothek",
   "braucht": [
@@ -98,7 +100,8 @@
    "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de#{globus}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de#",
-   "quelle": "ChronoGlobe"
+   "quelle": "ChronoGlobe",
+   "sucht": true
   },
   "offline": 5,
   "kurz": "Weltkugel",

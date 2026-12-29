@@ -16,6 +16,13 @@ Startseite mit „Weitermachen“, „Gruppen“ und „Selbst verbinden“; ach
 Geprüft mit `node tests/pruefe.mjs` (unter einer Minute, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neue eigene App: Eintrag in `katalog.json` mit `app`, `bild`, `mit`, `braucht` (`VERTRAG.md`, „Der Katalog“). Alles andere kommt von selbst.
 
+## Eine Suche, die überall dasselbe findet (29.12.2026, Probelauf)
+Holger wollte die Suche für drei Lagen grundsätzlich durchdacht haben: App allein, App allein im Baukasten, mehrere im Baukasten, und welche Rolle die Bibliothek dabei spielt. Ergebnis (`VERTRAG.md`, „Ein Suchfeld für alles“):
+- Gefunden wird, was die offenen Apps zeigen können. Die Bibliothek ist dabei eine App wie jede andere. Lernen hat keine eigenen Funde.
+- Andere Namen („Mauerfall“) stehen nur in den Büchern (`synonyms.txt`), es gibt kein zweites Wörterbuch.
+- Probelauf mit ChronoGlobe und Bibliothek: beide haben die vollständige Suche (`hbSuche.alles`, `sucht: true`). **Offen:** Fernseher, HumanMed, Radio, Chemie 3D, Cube Swap. Bis dahin hilft ihnen der Baukasten mit den Büchern aus; Radio, Chemie und Cube Swap haben allein noch kein Suchfeld.
+- ChronoGlobe lädt seine Einträge aus Wikidata im Baukasten erst mit der ersten Suche (4 bis 5 MB). Die eigenen Ereignisse stehen sofort da.
+
 ## Nur was gewählt ist (29.12.2026)
 Holger: „wenn ich die Bibliothek nicht mit reinnehme in den Baukasten, dann erwarte ich die Textkarte nicht.“ Bis dahin zeigte die Hülle zu jedem Ding eine eigene Karte mit dem Text der Bücher, mit der Lern-App stand alles doppelt da.
 - Die Textkarte ist weg. Was auf ihr stand, hat einen anderen Platz: Querverweise, Vorschläge und Hinweise in der Zeile über der Bühne, der Abgleich in „Meine Bausteine“.

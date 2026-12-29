@@ -7,6 +7,7 @@ import { Gruppen } from './gruppen.js';
 import { lager } from './lager.js';
 import { startseite } from './start.js';
 import { Abgleich, abgleichFenster } from './abgleich.js';
+import { suche as sucheIn } from './suche.js';
 const $ = id => document.getElementById(id), json = async p => (await fetch(new URL(p, import.meta.url))).json();
 const merkeDir = { lies:k => { try { return JSON.parse(localStorage.getItem('baukasten:' + k)); } catch { return null; } },
   schreib:(k, w) => { try { w == null ? localStorage.removeItem('baukasten:' + k) : localStorage.setItem('baukasten:' + k, JSON.stringify(w)); return true; } catch { return false; } } };
@@ -212,7 +213,7 @@ function starteApp() {
     maleLeiste(); const eins = huelle.wahl !== t.ids[0] ? name : null;
     p.wie.textContent = t.wie === 'gleich' ? (t.ids.length === 1 ? '' : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
-    try { await t.modul.zeige(t.ids, huelle.wahl); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
+    try { await t.modul.zeige(t.ids, huelle.wahl, undefined, huelle.stand); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
   }
   /** Übersicht einer App: Ansichten, die auch ohne ausgewähltes Ding etwas Ganzes zeigen, dürfen das */
   function zeigeGanz() {
@@ -320,10 +321,6 @@ function starteApp() {
     const thema = ding && P.themaVon(paketIn(ding.id), soll()), vorn = thema && thema !== glieder[0].name ? thema : ding && thema ? null : app.name;
     $('pfad').replaceChildren(vorn ? h('button', { title:'Zur Übersicht', onclick:() => geh('#alles') }, vorn) : '', ...glieder.map(d => h('button', { onclick:() => waehle(d.id) }, d.name))); $('pfad').scrollLeft = 1e6;
   }
-  async function mitOber(ds) {   // „Sauerstoff“ in Wasser und in Ethanol auseinanderhalten
-    const ober = new Map((await huelle.dinge([...new Set(ds.map(d => d.teilVon).filter(Boolean))])).map(d => [d.id, d.name]));
-    return ds.map(d => ({ id:d.id, name:ober.has(d.teilVon) && ober.get(d.teilVon) !== d.name ? `${d.name} (${ober.get(d.teilVon)})` : d.name }));
-  }
   function maleUebersicht() {
     wahlGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
     zeigeGanz(); maleLeiste(); malePfad(); document.title = app.name + ' · Baukasten';
@@ -350,7 +347,7 @@ function starteApp() {
   huelle.addEventListener('wert', ev => { for (const w of ev.detail.werte) if (ding && w.id === ding.id) { ding.eigenschaften = { ...ding.eigenschaften, ...w.eigenschaften }; } });
   huelle.addEventListener('unbekannt', ev => { const { id, name, modul } = ev.detail; if (id && holeDazu([id])) return void huelle.waehle(id, modul, 15000); 
     if (id && modul && !huelle.quelleVon(id) && nochmalNach !== id) { nochmalNach = id; return void huelle.waehle(id, modul, 2500); } nochmalNach = null;
-    if (name) { $('suche').value = name; suche(); } else if (id && modul && huelle.quelleVon(id)) console.info('unbekannt', id);   // eine App zeigt etwas, wozu sonst niemand etwas hat: Die anderen bleiben, wo sie sind
+    if (name) { $('suche').value = name; suche(); } else if (id && modul) console.info('unbekannt', id);   // eine App zeigt etwas, wozu sonst niemand etwas hat: Die anderen bleiben, wo sie sind
     else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
   huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (nochmalNach) return; if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
   let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt')).map(m => [m.schluessel, m.ganz]), huelle.module.filter(m => m.leise).map(m => m.schluessel)]);
@@ -371,26 +368,23 @@ function starteApp() {
     const lauf = allesDa = Promise.allSettled(gleicheAb()).then(() => { if (allesDa === lauf) allesDa = true; }); return lauf;
   }
   let tipp; const feld = $('suche'), aus = $('treffer');
-  async function suche() {
-    const gilt = neueSuche(), wort = feld.value.trim(); if (!wort) { aus.hidden = true; return; }
-    let ds = [], funde = [], fertig = false; const gleichName = s => s.trim().toLowerCase();
-    // Zuerst die Dinge, die alle Apps kennen, dann, was eine App allein noch findet
-    const male = () => { if (!gilt()) return; aus.hidden = false; const p = new Map(huelle.pakete().map(p => [p.id, p.name])), da = new Set(ds.flatMap(d => [d.id, gleichName(d.name)]));
-      const dazu = funde.filter(f => { const s = f.id ?? gleichName(f.name); if (da.has(s) || !f.id && da.has(gleichName(f.name))) return false; da.add(s); return true; });
-      aus.replaceChildren(...ds.map(d => h('button', { onclick:() => { feld.blur(); waehle(d.id); } }, d.name, h('small', null, [p.get(paketIn(d.id)), d.auch.slice(0, 2).join(', ')].filter(Boolean).join(' · ')))),
-        ...dazu.map(f => h('button', { onclick:() => { feld.blur(); aus.hidden = true; oeffneFund(f).catch(e => sag(e.message)); } }, f.name, h('small', null, [f.modul.name, f.text].filter(Boolean).join(' · ')))),
-        ds.length || dazu.length ? '' : h('p', null, fertig ? 'Nichts gefunden.' : 'Suche …')); };
-    male(); const inApps = huelle.stoebere(wort).then(f => { funde = f; if (f.length) male(); });
-    const durch = async () => { ds = await huelle.suche(wort, l => { if (l.length) { ds = l; male(); } }); };
-    await durch(); if (!gilt()) return; male();
-    const lief = allesDa !== true; await holeAlles(); if (!gilt()) return; if (lief) { await durch(); if (!gilt()) return; }
-    await inApps; fertig = true; male();
-    const ober = await mitOber(ds); ds = ds.map((d, i) => ({ ...d, name:ds.filter(x => x.name === d.name).length > 1 ? ober[i].name : d.name })); male();
+  /** Dasselbe unter zwei Kennungen (Querverweise, `gleich`) hat einen gemeinsamen Schlüssel */
+  const dasselbe = id => [id, ...quer.filter(q => q.art === 'gleich' && (q.von === id || q.nach === id)).flatMap(q => [q.von, q.nach])].sort()[0];
+  function suche() {
+    const gilt = neueSuche(), wort = feld.value.trim(), apps = appModule().filter(m => m.kannst('stoebere') || m.kannst('kennt')); if (!wort) { aus.hidden = true; return; }
+    const hole = async () => { if (allesDa === true) return false; await holeAlles(); return true; };
+    sucheIn(huelle, wort, { apps, hole, gleich:dasselbe, gilt, male:(liste, fertig) => {
+      aus.hidden = false;
+      aus.replaceChildren(...liste.map(f => h('button', { onclick:() => { feld.blur(); aus.hidden = true; oeffneFund(f).catch(e => sag(e.message)); } }, f.name,
+        h('small', null, app.apps.length > 1 ? h('span.wo', { ariaLabel:'zu sehen in ' + f.apps.map(m => m.name).join(', '), role:'img' }, ...f.apps.map(bildVon)) : '', [f.auch && `auch „${f.auch}“`, ...f.texte].filter(Boolean).join(' · ')))),
+      liste.length ? '' : h('p', null, fertig ? 'Nichts gefunden.' : 'Suche …'));
+    } }).catch(console.error);
   }
-  /** Was nur eine App kennt, öffnet sie selbst; sie steht dabei vorn. Kennt es der Baukasten doch, geht es den gewohnten Weg. */
-  async function oeffneFund({ modul:m, nr, id }) {
+  /** Was alle kennen, geht den gewohnten Weg. Was nur einzelne Apps kennen, öffnen sie selbst; mindestens eine davon steht dabei vorn. */
+  async function oeffneFund({ id, wege }) {
     if (id) { holeDazu([id]); if (huelle.quelleVon(id) && (await huelle.dinge([id])).length) return waehle(id); }
-    if (!sichtbar(m)) await zeigeNur(m); await m.leitung.frage('oeffne', { nr });
+    if (!wege.length) return id && waehle(id); if (!wege.some(w => sichtbar(w.modul))) await zeigeNur(wege[0].modul);
+    await Promise.all(wege.filter(w => sichtbar(w.modul)).map(w => w.modul.leitung.frage('oeffne', { nr:w.nr })));
   }
   feld.oninput = () => { clearTimeout(tipp); tipp = setTimeout(suche, 180); };
   feld.onfocus = () => { if (feld.value.trim()) suche(); };
