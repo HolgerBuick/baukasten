@@ -146,5 +146,12 @@
  { "von":"molekuele/bisphosphoglycerat-2-3", "nach":"respiratory-system/bpg", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/kreatinin", "nach":"urinary-system/creatinine", "name":"dasselbe wie", "art":"gleich" },
  { "von":"molekuele/harnsaeure", "nach":"urinary-system/uric_acid", "name":"dasselbe wie", "art":"gleich" },
- { "von":"molekuele/vitamin-b12", "nach":"biochemistry/vitamin_b12", "name":"dasselbe wie", "art":"gleich" }
+ { "von":"molekuele/vitamin-b12", "nach":"biochemistry/vitamin_b12", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"weltgeschichte-1900-1991/mondlandung", "nach":"himmel/apollo-11", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"weltgeschichte-seit-1991/mond-rueckseite", "nach":"himmel/change-4", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"weltgeschichte-1900-1991/thema-raumfahrt", "nach":"himmel/apollo-11", "name":"Raumfahrt", "art":"betrifft" },
+ { "von":"weltgeschichte-seit-1991/artemis", "nach":"himmel/mond", "name":"Ziel", "art":"betrifft" },
+ { "von":"weltgeschichte-1347-1789/kopernikus", "nach":"himmel/sonnensystem", "name":"erforscht", "art":"betrifft" },
+ { "von":"weltgeschichte-1347-1789/kepler", "nach":"himmel/sonnensystem", "name":"erforscht", "art":"betrifft" },
+ { "von":"weltgeschichte-1347-1789/galilei", "nach":"himmel/jupiter", "name":"entdeckt Monde", "art":"betrifft" }
 ]

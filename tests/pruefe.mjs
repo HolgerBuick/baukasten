@@ -40,7 +40,7 @@ const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= inner
 // ---------- Startseite und einzelne Apps ----------
 pruefe('Startseite: zwei vorgegebene Gruppen, alle Apps, Tippen öffnet', async p => { await seiten(p); await p.goto(EIGEN); await p.locator('.paar').first().waitFor(); assert(await frei(p));
   assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper entdecken: HumanMed + Bibliothek', 'Geschichte entdecken: ChronoGlobe + Bibliothek']);
-  assert.deepEqual(await p.locator('#verbinden .app b').allTextContents(), ['HumanMed', 'Bibliothek', 'Lernen', 'ChronoGlobe', 'Radio', 'Fernseher', 'Chemie 3D', 'Cube Swap']);
+  assert.deepEqual(await p.locator('#verbinden .app b').allTextContents(), ['HumanMed', 'Bibliothek', 'Lernen', 'ChronoGlobe', 'Radio', 'Fernseher', 'Chemie 3D', 'Cube Swap', 'Sternwarte']);
   await p.locator('.paar').last().click(); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek'); });
 pruefe('Medizin: HumanMed bekommt die Kennung, sonst springt eine andere Ansicht ein', async p => {
   await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'HumanMed'); await p.waitForTimeout(500);
@@ -228,9 +228,9 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.ariaLabel))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe', async p => {
-  await seiten(p); await p.goto(EIGEN + '?apps=radio,globus'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd'); assert(await frei(p));
+  await seiten(p); await p.goto(EIGEN + '?apps=radio,globus'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd passt'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
-  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="0"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt passt an passt passt fremd fremd'); await taste(l, 'Schließen').click();
+  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="0"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt passt an passt passt fremd fremd passt'); await taste(l, 'Schließen').click();
   await p.locator('.teiler').waitFor({ state:'hidden', timeout:500 }); await titel(p, 0, 'ChronoGlobe'); assert.equal(await p.locator('#buehne iframe').count(), 1); assert.equal(await p.evaluate(() => document.querySelector('#buehne iframe').gleich), 1); await heisst(p, 'Mondlandung');
   assert.equal(new URL(p.url()).search, '?apps=globus'); await p.reload(); await titel(p, 0, 'ChronoGlobe'); assert.equal((await steht(p)).rahmen, 'ChronoGlobe');
   // Bibliothek dazu: Die Adresse sagt es, und es wird eine Gruppe daraus. Der Name lässt sich hier ändern.
@@ -239,7 +239,7 @@ pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe'
   // Nichts geändert: nichts passiert
   await taste(l, 'Fertig').click(); assert.equal(await p.locator('#pfad button').first().textContent(), 'Geschichte'); await p.locator('#pfad button').first().click(); await heisst(p, 'Kino zu Hause'); await p.goBack(); await heisst(p, 'Mondlandung'); assert.equal(new URL(p.url()).search, '?apps=globus,fernseher,bibliothek');
   // Alles abgewählt führt zur Startseite, dort steht die Gruppe oben
-  l = await lager(p); for (const n of ['ChronoGlobe', 'Bibliothek', 'Fernseher']) await kachel(p, l, n).click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#gruppen li').first().waitFor();
+  l = await lager(p); for (const n of ['ChronoGlobe', 'Bibliothek', 'Fernseher']) await kachel(p, l, n).click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#gruppen li').first().waitFor();
   assert.deepEqual(await p.locator('#gruppen h3').allTextContents(), ['Kino zu Hause', 'Körper entdecken', 'Geschichte entdecken']); });
 pruefe('Gruppen: entstehen beim Öffnen, umbenennen, löschen und zurückholen', async p => {
   await seiten(p); await chemieStumm(p); const namen = async () => { await p.locator('#gruppen li, #gruppen .leer').first().waitFor(); return p.locator('#gruppen h3').allTextContents(); }, oeffne = async (...n) => { await p.goto(EIGEN); for (const x of n) await kachel(p, p.locator('#verbinden'), x).click(); await p.locator('.knopf.los').click(); await p.waitForURL(/apps=/); await p.locator('#pfad button').first().waitFor(); };
@@ -415,7 +415,7 @@ pruefe('Ohne Netz: Server aus, der Baukasten läuft weiter', async p => {
   await p.goto(HIER); await p.locator('.paar').first().waitFor(); await p.goto(HIER + '?apps=chemie#molekuele/wasser'); await heisst(p, 'Wasser'); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/|sternwarte\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
   assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 6);

@@ -18,5 +18,10 @@
   "id": "chemie",
   "name": "Chemie",
   "farbe": "#1f5fbf"
+ },
+ {
+  "id": "astronomie",
+  "name": "Astronomie",
+  "farbe": "#3d46a8"
  }
 ]

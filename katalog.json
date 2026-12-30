@@ -220,6 +220,33 @@
   ]
  },
  {
+  "id": "sternwarte",
+  "name": "Sternwarte",
+  "text": "Sonnensystem, Mond und Planeten in 3D und der Flug von Apollo 11.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-sternwarte.png",
+  "selbst": true,
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/sternwarte/#{paket}/{kennung}",
+   "eigen": true,
+   "ohne": "https://holgerbuick.github.io/sternwarte/#",
+   "nur": "inhalte/sternwarte.json",
+   "quelle": "Sternwarte",
+   "sucht": true
+  },
+  "offline": 6,
+  "kurz": "Sonne, Mond und Planeten",
+  "braucht": [
+   "himmel"
+  ],
+  "mit": [
+   "himmel",
+   "geschichte"
+  ]
+ },
+ {
   "id": "molekuele",
   "name": "Moleküle",
   "text": "Moleküle und kleine Kristalle mit ihrer räumlichen Form.",
@@ -250,6 +277,38 @@
    }
   ],
   "anfang": "molekuele/glucose"
+ },
+ {
+  "id": "himmel",
+  "name": "Himmel",
+  "text": "Sonne, Planeten, der Mond mit seinen Landeplätzen.",
+  "art": "inhalt",
+  "adresse": "quellen/datei.html",
+  "einstellungen": {
+   "datei": "inhalte/himmel.json"
+  },
+  "platte": "astronomie",
+  "bringt": [
+   "himmel"
+  ],
+  "pakete": [
+   "himmel"
+  ],
+  "beispiele": [
+   {
+    "id": "himmel/mond",
+    "name": "Mond"
+   },
+   {
+    "id": "himmel/apollo-11",
+    "name": "Apollo 11"
+   },
+   {
+    "id": "himmel/saturn",
+    "name": "Saturn"
+   }
+  ],
+  "anfang": "himmel/sonnensystem"
  },
  {
   "id": "koerper",

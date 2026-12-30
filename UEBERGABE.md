@@ -1,5 +1,8 @@
 # Übergabe (29.12.2026)
 
+## Sternwarte (30.12.2026)
+Eigene App aus `HolgerBuick/sternwarte` (Sonnensystem, Mond, Planeten, Flug von Apollo 11), Inhalt `himmel`, Thema Astronomie. Offenes steht dort in `UEBERGABE.md`.
+
 ## Was Holger will (seine Worte, gekürzt)
 - „eine Hülle, in die die Daten auf einer Seite reinkommen, das ist die eine App, und die andere Seite HumanMed“; ebenso
   „chemische Ordnung und Moleküldarstellung oder eine technische Sache wie Auto mit einer entsprechenden visuellen Darstellung reinpluggen“.

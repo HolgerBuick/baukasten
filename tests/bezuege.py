@@ -29,7 +29,7 @@ with ThreadPoolExecutor(8) as pool:
     knoten = dict(zip([a[0] for a in aufgaben], pool.map(lambda a: hol(a[1][0], a[1][1] + a[2])['nodes'], aufgaben)))
 namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
 da = set(namen)
-for f in ('molekuele', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
+for f in ('molekuele', 'himmel', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
 
 BAU = 'im Baukasten: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
@@ -78,6 +78,11 @@ chemie = {f"molekuele/{m['id']}" for m in verb} | {f"molekuele/{m['id']}.{n}" fo
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/chemie.json'))['nur'].items() for k in ks}
 pruefe('inhalte/chemie.json und molekuele.json auf dem Stand von Chemie', (chemie ^ liste) | (chemie - da), set(), BAU)
 
+himmel = {f"himmel/{d['id']}": d for d in hol('sternwarte', 'daten/himmel.json')['dinge']}
+hier = {d['id']: d for d in json.loads(eigen('inhalte/himmel.json'))['dinge']}
+liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/sternwarte.json'))['nur'].items() for k in ks}
+pruefe('inhalte/himmel.json und sternwarte.json auf dem Stand der Sternwarte', (set(himmel) ^ set(hier)) | (set(himmel) ^ liste) | {i for i, d in himmel.items() if i in hier and (hier[i]['name'], hier[i].get('auch', [])) != (d['name'], d.get('auch', []))}, set(), BAU)
+
 momente = set(hol('radiotimemachine', 'specials.json')) | {m['id'] for m in hol('radiotimemachine', 'moments.json')['moments']}
 pruefe('Radio-Momente in den Büchern', [n['radio'] for ns in knoten.values() for n in ns if n.get('radio') and not re.fullmatch(r'\d{4}', n['radio'])], momente, 'in colab-knowledge-graph, buecher/quellen/<buch>/zeit_ort.txt radio=… anpassen, dann buecher/bauen.py')
 
@@ -113,15 +118,15 @@ for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'sr
         ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
         ('radio', 'radiotimemachine', 'index.html', 'style.css'),
         ('fernseher', 'fernseher', 'index.html', 'style.css'),
-        ('cubeswap', 'cube-swap', 'index.html', 'style.css')]:
+        ('cubeswap', 'cube-swap', 'index.html', 'style.css'), ('sternwarte', 'sternwarte', 'index.html', 'stil.css')]:
     knopf = re.search(r'<a class="bk-knopf"[^>]*>' + re.escape(SYMBOL) + '</a>', lies(projekt, seite))
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
 pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
-ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
+ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
-ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
+ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
 pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 def versteckt_menue(p, stil, code):
@@ -136,16 +141,17 @@ def versteckt_menue(p, stil, code):
             return True
     return False
 pruefe('Das Menü ⋯ bleibt im Baukasten', {p for p, stil, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chemie', 'stil.css', 'js/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'style.css', 'ui.js'),
-                                             ('fernseher', 'style.css', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('cube-swap', 'style.css', 'js/baukasten.js')] if versteckt_menue(p, stil, code)},
+                                             ('fernseher', 'style.css', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('cube-swap', 'style.css', 'js/baukasten.js'), ('sternwarte', 'stil.css', 'js/app.js')] if versteckt_menue(p, stil, code)},
        set(), 'sichtbar lassen oder umhängen, VERTRAG.md „Gemeinsame Bedienung“')
 zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
 for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'),
-                       ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js')]:
+                       ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js'),
+                       ('sternwarte', 'index.html', 'js/app.js')]:
     if not re.search(r'<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
     if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
 voll = {k['id'] for k in katalog.values() if k.get('einstellungen', {}).get('sucht')}
 SUCHT = {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html'), 'fernseher': ('fernseher', 'app.js'), 'humanmed': ('humanmed', 'src/app.js'),
-         'chemie': ('chemie', 'js/app.js'), 'radio': ('radiotimemachine', 'ui.js'), 'cubeswap': ('cube-swap', 'js/baukasten.js')}
+         'chemie': ('chemie', 'js/app.js'), 'radio': ('radiotimemachine', 'ui.js'), 'cubeswap': ('cube-swap', 'js/baukasten.js'), 'sternwarte': ('sternwarte', 'js/app.js')}
 stumm = {i for i, (p, code) in SUCHT.items() if i in voll and not re.search(r'hbSuche\.alles ?= ?true', lies(p, code))}
 pruefe('katalog.json: Wer `sucht: true` hat, bringt eine vollständige Suche mit', voll, set(SUCHT) - stumm, 'hbSuche.alles in der App setzen und die App hier in der Prüfung nennen')
 seite = lambda k: re.split(r'[?#]', k.get('einstellungen', {}).get('muster', k['id']))[0]
@@ -181,7 +187,7 @@ for p in gleich:
 soll = {m: l for m, l in soll.items() if l}
 pruefe('Chemie: Die Namen für die Suche sind auf dem Stand der Bücher', {m for m in soll.keys() | w.keys() if soll.get(m) != set(w.get(m, []))}, set(), 'in chemie: python3 build/namen.py')
 pruefe('Ein Suchfeld für alles', zweite, set(), 'hb-suche und window.hbSuche, VERTRAG.md „Gemeinsame Bedienung“')
-ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html')]
+ohne_zu = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
            if not re.search(r'class="[^"]*\bhb-zu\b', lies(p, seite))}
 stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite in [('humanmed', 'src/seite.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html')]
         for t in re.findall(r'<(?:section|div|aside|form)\b[^>]*class="[^"]*\b(?:blatt|glas|infosheet|momentmenu)\b[^>]*>', lies(p, seite)) if re.search(r'\shidden\b', t) and not re.search(r'hb-blatt|data-hb-zurueck|id="treffer"', t)}   # #treffer geht mit seiner Suche zu
@@ -192,6 +198,7 @@ pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'ang
 # (als Datei oder, wo die Seite allein laufen muss, eingesetzt), dazu helle Farben und der Block <hb-menue>
 SEITEN = [('humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'index.html', 'stil.css'), ('chronoglobe', 'src/app.html', 'src/app.html'),
           ('radiotimemachine', 'index.html', 'style.css'), ('fernseher', 'index.html', 'style.css'), ('cube-swap', 'index.html', 'style.css'),
+          ('sternwarte', 'index.html', 'stil.css'),
           ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html')]
 anders = []
 for datei in ('aussehen.js', 'menue.js'):
@@ -207,7 +214,7 @@ pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'a
 # Aufklapp-Listen (<select>) sehen überall gleich aus: nur menue.js sagt, wie
 pruefe('Alle Apps: dieselbe Aufklapp-Liste', {p for p, seite, stil in SEITEN if re.search(r'::picker\(select\)|base-select', lies(p, stil).replace(eigen('menue.js').strip(), ''))}, set(), 'eigene Regeln für die Liste entfernen, sie stehen in menue.js, VERTRAG.md „Gemeinsame Bedienung“')
 # Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
-pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
+pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html'), ('sternwarte', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
 # Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
 KOERPER = {'HumanMed': lies('humanmed', 'src/app.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js')}
 anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'vec3\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
@@ -219,7 +226,8 @@ PILLE = re.compile(r'border-radius:\s*[^;}"]*(?<![\d.])(1[6-9]|[2-9]\d|\d{3,})px
 OBERFLAECHE = [(None, 'index.html huelle.js start.js lager.js wahl.js suche.js ansicht.js kern.js menue.js ansichten/fremd.html stil.css huelle.css'),
     ('humanmed', 'src/seite.html src/app.js src/deutsch.js src/orte.js'), ('chemie', 'index.html stil.css js/app.js'), ('chronoglobe', 'src/app.html'),
     ('radiotimemachine', 'index.html app.js ui.js dial.js player.js globe.js style.css'), ('fernseher', 'index.html app.js speicher.js style.css'),
-    ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html style.css js/app.js js/baukasten.js js/album.js js/albumui.js js/tour.js js/i18n.js js/bodies.js')]
+    ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html style.css js/app.js js/baukasten.js js/album.js js/albumui.js js/tour.js js/i18n.js js/bodies.js'),
+    ('sternwarte', 'index.html stil.css js/app.js js/szene.js')]
 GERAETE = {('radiotimemachine', 'style.css'), ('fernseher', 'style.css')}
 def oberflaeche(auftrag):
     p, datei = auftrag
