@@ -3,7 +3,7 @@
 python3 tests/bezuege.py          Stand auf GitHub (main) der Nachbarn, dieser Ordner wie er ist
 python3 tests/bezuege.py --hier   Ordner neben diesem, um eine Änderung dort vor dem Hochladen zu prüfen
 Nach jedem Umbenennen, Löschen oder neuen Zuordnen von Kennungen in einem der Projekte laufen lassen."""
-import json, os, re, sys, time, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HIER, WURZEL = '--hier' in sys.argv, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def eigen(p): return open(os.path.join(WURZEL, p), encoding='utf-8').read()
@@ -98,7 +98,7 @@ pruefe('Cube Swap → Inhalte', puzzle, da, 'Kennung in cube-swap/baukasten.json
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/cubeswap.json'))['nur'].items() for k in ks}
 pruefe('inhalte/cubeswap.json auf dem Stand von Cube Swap', puzzle ^ liste, set(), BAU)
 teile, motive = set(re.findall(r"'(\w+)'", lies('cube-swap', 'js/parts.js'))), set(re.findall(r"'(\w+)'", re.search(r'const MOTIFS = \[(.*?)\]', lies('cube-swap', 'index.html'))[1]))
-neu = lies('cube-swap', 'js/bodies.js'); motive |= set(re.findall(r'^  (\w+):\{icon', neu, re.M)); teile |= set(re.findall(r'\["(\w+)","', neu))      # die Modelle aus tools/bodies.txt
+neu = lies('cube-swap', 'js/bodies.js'); motive |= set(re.findall(r'^  (\w+):\{en:', neu, re.M)); teile |= set(re.findall(r'\["(\w+)","', neu))      # die Modelle aus tools/bodies.txt
 alle = [b.split(':') for l in bilder.values() for b in l]
 pruefe('Cube Swap: Puzzlebilder zu den Kennungen', [b[0] for b in alle], motive, 'in cube-swap: node tools/links.js')
 pruefe('Cube Swap: antippbare Teile', [b[1] for b in alle if b[1:]], teile, 'in cube-swap: node tools/links.js')
@@ -200,6 +200,25 @@ pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'a
 KOERPER = {'HumanMed': lies('humanmed', 'src/app.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js')}
 anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'vec3\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
 pruefe('HumanMed und Cube Swap: drehen gemeinsam, gleiche Markierfarbe', anders, set(), 'in der App nachziehen, VERTRAG.md „Gemeinsame Bedienung“')
+
+# Ein Design (VERTRAG.md): keine Emojis in der Oberfläche, keine Pillen. Nachgebaute Geräte (Radio, Fernseher) behalten ihre Formen.
+EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2300-\u2317\u2319-\u23FF\u25B6\u25C0\u2600-\u2712\u2714\u2716\u2718-\u27BF\u2B00-\u2BFF]')
+PILLE = re.compile(r'border-radius:\s*[^;}"]*(?<![\d.])(1[6-9]|[2-9]\d|\d{3,})px')
+OBERFLAECHE = [(None, 'index.html huelle.js start.js lager.js wahl.js suche.js ansicht.js kern.js menue.js ansichten/fremd.html stil.css huelle.css'),
+    ('humanmed', 'src/seite.html src/app.js src/deutsch.js src/orte.js'), ('chemie', 'index.html stil.css js/app.js'), ('chronoglobe', 'src/app.html'),
+    ('radiotimemachine', 'index.html app.js ui.js dial.js player.js globe.js style.css'), ('fernseher', 'index.html app.js speicher.js style.css'),
+    ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html style.css js/app.js js/baukasten.js js/album.js js/albumui.js js/tour.js js/i18n.js js/bodies.js')]
+GERAETE = {('radiotimemachine', 'style.css'), ('fernseher', 'style.css')}
+def oberflaeche(auftrag):
+    p, datei = auftrag
+    try: text = eigen(datei) if p is None else lies(p, datei)
+    except (FileNotFoundError, urllib.error.HTTPError): return []
+    text = re.sub(r'/\*.*?\*/|(?<=\s)//[^\n]*', lambda m: '\n' * m[0].count('\n'), text, flags=re.S)
+    regeln = [(EMOJI, 'Emoji')] + ([] if (p, datei) in GERAETE else [(PILLE, 'zu runde Ecke')])
+    return [f'{p or "baukasten"}/{datei}:{i} {was}' for i, zeile in enumerate(text.split('\n'), 1) for muster, was in regeln if muster.search(zeile)]
+with ThreadPoolExecutor(8) as pool:
+    funde = [f for liste in pool.map(oberflaeche, [(p, d) for p, dateien in OBERFLAECHE for d in dateien.split()]) for f in liste]
+pruefe('Alle Apps: ein Design, keine Emojis und keine Pillen', funde, set(), 'VERTRAG.md „Ein Design“: Zeichen aus menue.js, Ecken 8 und 12 px')
 
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))

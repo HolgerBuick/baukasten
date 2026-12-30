@@ -81,6 +81,14 @@ Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaf
 Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu zeigen (HumanMed: den ganzen Körper). Der Rahmen meldet dann
 `karte {ganz:true}`; die Hülle bietet die Ansicht damit auch an, wenn nichts gewählt ist.
 
+## Ein Design
+Alle Apps und der Baukasten sehen aus wie ein Programm, nicht wie viele. Das ist Vertrag, `tests/bezuege.py` prüft die ersten beiden Punkte.
+- **Keine Emojis in der Oberfläche.** Zeichen sind Linienzeichen aus `menue.js`: `<hb-z n="suchen"></hb-z>` im Text, `hbZ('suchen')` als SVG, `hbZeige(element, 'suchen', 'Wort')` setzt Zeichen und Wort. Fehlt eines, kommt es in `menue.js` dazu (24er-Raster, nur Linien). Reine Textfelder (Meldungen, `title`, `aria-label`, `<option>`) bekommen nur das Wort. Erlaubt sind Satzzeichen wie ✕ ✓ ✗ ‹ ›.
+- **Ecken:** Knöpfe und Felder 8 px (`var(--hb-ecke)`), Tafeln und Fenster 12 px (`var(--hb-tafel)`), keine Pillen. Rund nur Knöpfe, die allein ein Zeichen zeigen.
+- **Schrift:** die des Geräts (`system-ui`). Ruhige Farben, eine Akzentfarbe je App.
+- **Ausnahme:** nachgebaute Geräte (Radiogehäuse, Fernseher) behalten ihr Aussehen. Ihre Bedienung außen herum folgt den Regeln.
+- Eigene Inhalte der Nutzer (eingelesene Dateien) bleiben, wie sie sind.
+
 ## Gemeinsame Bedienung
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
 - **Angetipptes bleibt, wo es ist**, in jeder App (Körper, Molekül, Weltkugel; Holger, 30.12.2026): Wo angetippt wird, wird nicht neu zentriert, gedreht oder gezoomt. In die Mitte rückt Gewähltes nur, wo es von außen kommt: in den anderen Apps, die davon mitgehen, und nach Suche, Liste oder Link. Nur was ein aufgehendes Fenster verdecken würde, schiebt sich gerade so weit, dass man es sieht (ChronoGlobe). Das Radio dreht zum angetippten Ort, weil erst dort seine Skala entsteht.

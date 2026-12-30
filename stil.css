@@ -12,4 +12,4 @@ button { cursor:pointer; }
 [hidden] { display:none !important; }
 .leer { padding:28px 20px; text-align:center; color:var(--leise); }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
-.aussehen { display:flex; gap:6px; margin:10px 0; } .aussehen button { flex:1; min-height:44px; padding:0 8px; border:1px solid var(--linie); border-radius:99px; background:var(--flaeche); } .aussehen button[aria-pressed=true] { background:var(--blau); border-color:var(--blau); color:var(--auf-blau); font-weight:600; }
+.aussehen { display:flex; gap:6px; margin:10px 0; } .aussehen button { flex:1; min-height:44px; padding:0 8px; border:1px solid var(--linie); border-radius:8px; background:var(--flaeche); } .aussehen button[aria-pressed=true] { background:var(--blau); border-color:var(--blau); color:var(--auf-blau); font-weight:600; }
