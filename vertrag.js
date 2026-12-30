@@ -32,7 +32,7 @@ export class Leitung {
 }
 
 // Meldungen der Hülle an Module; alles andere, was ein Modul anbietet, ist eine Fähigkeit.
-const MELDUNGEN = ['umgebung', 'wert', 'geaendert'];
+const MELDUNGEN = ['umgebung', 'wert', 'geaendert', 'drehe'];
 
 /**
  * Ein Modul anmelden. Steckt die Seite in einer Hülle, spricht es mit ihr.

@@ -73,6 +73,7 @@ Ein Baustein, dessen Dinge noch andere Namen haben (HumanMed: Latein), bringt im
 - `{jsonrpc:'2.0', method:'voraus', params:{id}}`: Sie braucht die App, die sie voraussetzt (Katalog, `voraus`): „Text dazu“ in „Lernen“. Die Hülle holt diese App nach vorn, neben die fragende, wenn Platz ist, und zeigt dort `id`, auch wenn sie da schon einmal war. Ohne `id` kommt sie nur nach vorn.
 - `{jsonrpc:'2.0', method:'platz', params:{ganz:true}}`: Bei ihr ist ein Fenster aufgegangen, für das die Höhe nicht reicht. Auf dem Handy bekommt sie allen Platz, bis sie `{ganz:false}` meldet. Was der Mensch selbst groß gestellt hat, bleibt groß.
   Wird sie bei wenig Höhe enger, darf sie das Feld, in dem gerade getippt wird, nicht ausblenden: Sonst geht am Handy die Tastatur sofort wieder zu.
+- `{jsonrpc:'2.0', method:'bereit', params:{dreht:true}}`: Sie dreht einen Körper und kann mit anderen zusammen gedreht werden („Gemeinsam drehen“, unten). Dann meldet sie `{method:'gedreht', params:{blick}}`, wenn von Hand gedreht wurde (HumanMed auch, wenn sie etwas selbst ins Bild setzt und noch kein Blick vorgegeben ist: So schauen alle von Anfang an gleich), und übernimmt `{method:'drehe', params:{blick}}` vom Rahmen, ohne es zurückzumelden. `blick` ist die Richtung vom Ding zum Auge als `[x, y, z]` in Körper-Koordinaten (x links des Körpers, y oben, z vorn); `null` heißt: nichts verbunden.
 - `{jsonrpc:'2.0', method:'offline', params:{fertig, gesamt}}`: So viel hat sie schon für den Betrieb ohne Netz gespeichert; `{fehler:true}`, wenn es nicht klappt.
 
 Soll die Seite nur zu bestimmten Dingen passen, nimmt das Muster eine Eigenschaft, die nur deren Quelle setzt (so macht es die Lern-App mit `{lernapp}`).
@@ -82,6 +83,11 @@ Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu 
 
 ## Gemeinsame Bedienung
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
+- **Körper in 3D** (HumanMed, Cube Swap beim Ansehen), in jeder App gleich:
+  - Ziehen dreht, das Ding bleibt aufrecht (bis ganz von oben oder unten), je Bildpunkt 0,006 im Bogenmaß. Strg (⌘) + Ziehen dreht immer, wie in Google Maps, auch wo Ziehen sonst etwas anderes tut. Pfeiltasten drehen.
+  - Gewähltes ist türkis (`vec3(.1, .85, 1)`), alles andere wird durchsichtig (Raster: jeder vierte Bildpunkt bleibt, leicht bläulich grau). So scheint es auch durch, und auf der Oberfläche fällt es sofort auf.
+  - Angetipptes rückt in die Mitte, gedreht wird darum.
+  - **Gemeinsam drehen:** Stehen zwei solche Apps zusammen, drehen sie sich miteinander (anfangs an; die Kette auf dem Balken zwischen ihnen löst es). Die Hülle reicht nur `blick` weiter.
 - **Ein Zeichen** für den Baukasten: der bunte Lego-Stein seines App-Symbols (kein Emoji, keine Mauer), auch auf tsoo.de.
 - **Ein Knopf** mit diesem Zeichen, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
 - **Immer sichtbar**, auch ohne Auswahl. Im Baukasten selbst (`parent !== window`) ist er weg; das macht `aussehen.js` vor dem ersten Bild, keine App eigens.

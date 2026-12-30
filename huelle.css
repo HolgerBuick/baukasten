@@ -45,16 +45,18 @@ header { display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-
 .teiler::before { content:''; width:56px; height:6px; border-radius:3px; background:var(--f0); } .zieht .teiler::before { background:var(--blau); } .zieht iframe { pointer-events:none; }
 /* Der Knopf zum Tauschen sitzt auf dem Balken, neben dem Griff */
 .tausch { grid-area:g; place-self:center; z-index:2; translate:58px 0; display:grid; place-content:center; width:44px; height:32px; margin:-8px; padding:0; border:1px solid var(--linie); border-radius:16px; background:var(--grund); color:var(--tinte); } .tausch[hidden], .zieht .tausch { display:none; } .tausch svg { width:20px; height:20px; rotate:90deg; }
+/* Die Kette (gemeinsam drehen) sitzt auf der anderen Seite des Griffs */
+.kette { grid-area:g; place-self:center; z-index:2; translate:-58px 0; display:grid; place-content:center; width:44px; height:32px; margin:-8px; padding:0; border:1px solid var(--linie); border-radius:16px; background:var(--grund); color:var(--leise); } .kette[hidden], .zieht .kette { display:none; } .kette svg { width:20px; height:20px; } .kette[aria-pressed=true] { background:var(--blau); border-color:var(--blau); color:var(--grund); }
 @media (min-width:860px) { .umschalter { display:none; } } @media (max-width:859.98px) { .doppelt .reiter { display:none; } }
 /* Bühne: je Platz Reiter, Ansicht, Fuß. Zwei Plätze stehen untereinander, bei genug Breite nebeneinander. */
 #sicht { container-type:size; } #buehne { flex:1; min-height:0; display:grid; grid-template:'r0' auto 'v0' minmax(0, 1fr) 'f0' auto / minmax(0, 1fr); } #buehne > [hidden] { display:none; }
 .doppelt #buehne { grid-template:'r0' auto 'v0' minmax(0, var(--a)) 'f0' auto 'g' auto 'r1' auto 'v1' minmax(0, var(--b)) 'f1' auto / minmax(0, 1fr); }
-@container (min-width:640px) { .doppelt #buehne { grid-template:'r0 g r1' auto 'v0 g v1' minmax(0, 1fr) 'f0 g f1' auto / minmax(0, var(--a)) auto minmax(0, var(--b)); } .doppelt .teiler { cursor:col-resize; border-block:0; border-inline:1px solid var(--linie); } .doppelt .teiler::before { width:6px; height:56px; } .tausch { translate:0 60px; width:32px; height:44px; } .tausch svg { rotate:none; } }
+@container (min-width:640px) { .doppelt #buehne { grid-template:'r0 g r1' auto 'v0 g v1' minmax(0, 1fr) 'f0 g f1' auto / minmax(0, var(--a)) auto minmax(0, var(--b)); } .doppelt .teiler { cursor:col-resize; border-block:0; border-inline:1px solid var(--linie); } .doppelt .teiler::before { width:6px; height:56px; } .tausch { translate:0 60px; width:32px; height:44px; } .tausch svg { rotate:none; } .kette { translate:0 -60px; width:32px; height:44px; } .kette svg { rotate:90deg; } }
 [data-platz='0'] { grid-area:v0; } [data-platz='1'] { grid-area:v1; } .reiter[data-platz='0'] { grid-area:r0; } .reiter[data-platz='1'] { grid-area:r1; } .fuss[data-platz='0'] { grid-area:f0; } .fuss[data-platz='1'] { grid-area:f1; }
 /* Handy: Eine von zweien groß. Die andere behält ihre Größe, ist nur nicht zu sehen (sonst fängt 3D von vorn an). */
 @media (max-width:859.98px) {
   [data-voll] #buehne { grid-template:'r' auto 'v' minmax(0, 1fr) 'f' auto / minmax(0, 1fr); }
-  [data-voll] #buehne > :is(iframe, .meldung) { grid-area:v; } [data-voll] #buehne > .fuss { grid-area:f; } [data-voll] #buehne > .reiter { grid-area:r; } [data-voll] :is(.teiler, .tausch) { display:none; }
+  [data-voll] #buehne > :is(iframe, .meldung) { grid-area:v; } [data-voll] #buehne > .fuss { grid-area:f; } [data-voll] #buehne > .reiter { grid-area:r; } [data-voll] :is(.teiler, .tausch, .kette) { display:none; }
   [data-voll='0'] #buehne > [data-platz='1'], [data-voll='1'] #buehne > [data-platz='0'] { visibility:hidden; }
   [data-voll='0'] #buehne > :is(.reiter, .fuss)[data-platz='1'], [data-voll='1'] #buehne > :is(.reiter, .fuss)[data-platz='0'] { display:none; }
   /* Fenster offen: alles für diese Ansicht. Tastatur offen: auch noch die Kopfzeile. */

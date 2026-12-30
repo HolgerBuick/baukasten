@@ -196,6 +196,10 @@ for p, seite, stil in SEITEN:
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
     if '<hb-menue' not in lies(p, seite): anders.append(f'{p}: kein gemeinsamer Menüblock')
 pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'aussehen.js und menue.js aus dem Baukasten übernehmen, VERTRAG.md „Gemeinsame Bedienung“')
+# Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
+KOERPER = {'HumanMed': lies('humanmed', 'src/app.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js')}
+anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'vec3\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
+pruefe('HumanMed und Cube Swap: drehen gemeinsam, gleiche Markierfarbe', anders, set(), 'in der App nachziehen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))

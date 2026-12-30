@@ -108,6 +108,7 @@ export class Huelle extends EventTarget {
     if ('quelle' in k) m.quelle = text(k.quelle);
     if ('ganz' in k) m.ganz = k.ganz === true;   // zeigt auch ohne ausgewähltes Ding etwas
     if ('stoerung' in k) m.stoerung = text(k.stoerung);
+    if ('dreht' in k) { m.dreht = k.dreht === true; if (m.dreht) this.#sag('dreht', { modul:m }); }   // kann mit anderen zusammen gedreht werden
     if ('pakete' in k) {
       m.wunsch = liste(k.pakete).filter(p => typeof p?.id === 'string' && p.id && !p.id.includes('/'))
         .map(p => ({ id:p.id, name:text(p.name) || p.id, wurzel:typeof p.wurzel === 'string' ? p.wurzel : undefined }));
@@ -131,6 +132,7 @@ export class Huelle extends EventTarget {
       karte: k => { this.#karte(m, k); this.#sag('module'); },
       platz: k => this.#sag('platz', { modul:m, ganz:k?.ganz === true }),
       voraus: k => this.#sag('voraus', { modul:m, id:text(k?.id) }),
+      gedreht: k => { if (Array.isArray(k?.blick) && k.blick.length === 3 && k.blick.every(Number.isFinite)) this.#sag('gedreht', { modul:m, blick:k.blick }); },
       pakete: () => ({ pakete:this.pakete() }),
       ding: async ({ ids }) => ({ dinge:await this.dinge(ids) }),
       teile: p => this.teile(p), verbindungen: async ({ ids }) => ({ verbindungen:await this.verbindungen(ids) }),

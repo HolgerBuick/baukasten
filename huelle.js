@@ -130,6 +130,14 @@ function starteApp() {
   };
   teiler.onkeydown = e => { const d = { ArrowUp:-.05, ArrowLeft:-.05, ArrowDown:.05, ArrowRight:.05 }[e.key]; if (d) { e.preventDefault(); setzeAnteil(anteil + d); merkeDir.schreib('teiler', anteil); } };
   const tausch = bildknopf('Ansichten tauschen', ZEICHEN.tausch, () => plaetze[1].aktiv && nimmVonHand(plaetze[0], plaetze[1].aktiv), '.tausch'); tausch.hidden = true; buehne.append(tausch);
+  // Gemeinsam drehen (VERTRAG.md): Was man in einer App dreht, drehen die anderen mit. Die Kette auf dem Balken löst und verbindet, anfangs verbunden.
+  let verbunden = merkeDir.lies('drehverbunden') !== false, blick = null;   // blick: { richtung, von } der zuletzt von Hand gedrehten App
+  const kette = bildknopf('Gemeinsam drehen', ZEICHEN.kette, () => { verbunden = !verbunden; merkeDir.schreib('drehverbunden', verbunden); maleKette(); for (const m of huelle.module) if (m !== blick?.von) drehe(m); }, '.kette'); kette.hidden = true; buehne.append(kette);
+  const maleKette = () => { kette.ariaPressed = String(verbunden); kette.title = verbunden ? 'Gemeinsam drehen: an' : 'Gemeinsam drehen: aus'; };
+  const drehe = m => { if (m.dreht && !m.fehler) m.leitung.melde('drehe', { blick:verbunden && blick ? blick.richtung : null }); };
+  huelle.addEventListener('gedreht', ev => { const { modul, blick:richtung } = ev.detail; blick = { richtung, von:modul }; if (verbunden) for (const m of huelle.module) if (m !== modul) drehe(m); });
+  huelle.addEventListener('dreht', ev => { if (ev.detail.modul !== blick?.von) drehe(ev.detail.modul); maleBuehne(); });
+  maleKette();
   // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
   const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
   const sichtbar = m => { const q = steht(m); return !!q && (voll === null || innerWidth >= 860 || q.nr === voll); };
@@ -163,7 +171,7 @@ function starteApp() {
       r.hidden ||= apps.length < 2;   // eine App allein: nichts zu wählen
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
-    maleLeiste(); const paar = !!plaetze[1].aktiv, viele = apps.length > 2; umschalter.hidden = teiler.hidden = tausch.hidden = !paar; umschalter.classList.toggle('viele', viele);
+    maleLeiste(); const paar = !!plaetze[1].aktiv, viele = apps.length > 2; umschalter.hidden = teiler.hidden = tausch.hidden = !paar; kette.hidden = !paar || !plaetze.every(p => p.aktiv?.modul.dreht); umschalter.classList.toggle('viele', viele);
     const schalter = (an, name, tu, ...inhalt) => h('button', { ariaPressed:String(an), ariaLabel:name, onclick:tu }, ...inhalt);
     const eine = m => { const p = steht(m), t = etwasVon(m);
       const b = schalter(!!p && voll === p.nr, 'Nur ' + m.name, () => zeigeNur(m), bildVon(m), h('span', null, m.name));
@@ -334,7 +342,10 @@ function starteApp() {
   let erste = true, erstesPaket = location.hash === '';
   let nochmalNach = null;   // Eine App nennt etwas, das sie eben erst angelegt hat: einmal kurz warten, bis es auch hier gelesen ist
   huelle.addEventListener('gewaehlt', async ev => {
-    frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = []; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
+    frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = [];
+    // Anderswo gewählt (Suche, Text): Jede App zeigt es wieder von ihrer besten Seite, nicht so gedreht wie zuletzt
+    if (!melder && ding?.id !== id && blick) { blick = null; for (const m of huelle.module) drehe(m); }
+    ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     holeDazu([id, ...amAnderenEnde(id)]);
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
     $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
