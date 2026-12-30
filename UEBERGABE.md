@@ -144,3 +144,8 @@ Repository `HolgerBuick/colab-knowledge-graph`, `learning-app/de.html`. Im Bauka
 Das Repository ist öffentlich. Die App läuft über GitHub Pages direkt aus den Dateien auf `main` („Deploy from a branch“, Ordner `/ (root)`): https://holgerbuick.github.io/baukasten/
 Es gibt keinen Bauschritt, und so soll es bleiben: nur relative Adressen, weil die App im Unterordner `/baukasten/` liegt; `.nojekyll` sorgt dafür, dass alle Dateien unverändert ausgeliefert werden.
 Jeder Push auf `main` ist damit nach ein bis zwei Minuten live.
+
+## Suche nach Inhalten (30.12.2026)
+Anleitung in `SUCHEN.md`, Messung mit `tests/luecken.py`. Gefüllt: Bilder zur Geschichte, zu Feldzügen und Krankheiten (weitere Medizin-Bücher folgen mit `buecher/suche_bilder.py`), 23 Ereignisse aus Südamerika, Südostasien, Mittelasien und Nahost, acht Körpermodelle in Cube Swap.
+
+Offen: In Cube Swap schlagen vier Prüfungen in `tools/test_view.js` fehl (zweimal antippen, Tipp markiert kein Teil, Zurücksetzen, Schnittmodus mittig), auch ohne die neuen Modelle. Noch nicht untersucht.
