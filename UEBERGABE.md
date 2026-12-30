@@ -41,7 +41,7 @@ Holger: „die Bausteine in der Werkstatt brauchen wir glaube ich nicht“; wer 
 
 ## Wie Kaufsoftware (30.12.2026)
 Gleiche Werkzeugleiste (`hb-werk`) in HumanMed, Chemie 3D, Cube Swap und Fernseher; Fernseher mit neuem Gehäuse, Schaltern und Programmliste; Radio am Handy mit eigener Zeile für Name und Knöpfe.
-Offen: Radio am Rechner, ChronoGlobe am Handy (Name liegt auf der Kugel), Fenster und Blätter in den Apps noch nicht einzeln durchgesehen.
+Erledigt (30.12.2026): Radio am Rechner (Senderliste neben dem Gerät), ChronoGlobe am Handy (feste Leiste oben), Fenster und Aufklapp-Listen in allen Apps gleich (Regel in `VERTRAG.md`).
 
 ## Fernseher
 Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Auch die Kino-Ansicht in ChronoGlobe selbst (⛶, „Im Kino ansehen“, `?ansicht=kino`) ist entfernt (28.12.2026): Holger will das nur im Fernseher.
