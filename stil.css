@@ -8,6 +8,9 @@ html, body { margin:0; height:100%; }
 body { background:var(--grund); color:var(--tinte); font:16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color:transparent; overflow-wrap:break-word; }
 button, input, select { font:inherit; color:inherit; }
 button { cursor:pointer; }
+button, .knopf { transition:background-color .15s, border-color .15s, filter .15s; }
+@media (hover:hover) { .knopf:not(:disabled):hover, .aussehen button:hover, .rund:hover { filter:brightness(1.12); } :root[data-theme=light] :is(.knopf:not(:disabled), .aussehen button, .rund):hover { filter:brightness(.95); } }
+* { scrollbar-width:thin; scrollbar-color:var(--linie) transparent; }
 :focus-visible { outline:3px solid var(--gelb); outline-offset:1px; }
 [hidden] { display:none !important; }
 .leer { padding:28px 20px; text-align:center; color:var(--leise); }

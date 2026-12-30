@@ -92,6 +92,20 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 .paar { display:block; height:100%; padding:16px; border-radius:10px; background:var(--flaeche); border-left:6px solid var(--s); color:inherit; text-decoration:none; }
 .paar .bilder { display:flex; align-items:center; gap:10px; margin-bottom:12px; } .paar .bilder b { font-size:24px; color:var(--leise); }
 .paar h3 { font-size:21px; line-height:1.2; margin:0; } .paar small { display:block; color:var(--leise); font-size:15px; }
+/* Rückmeldung unter der Maus und beim Drücken, feine Ränder statt nackter Flächen */
+.paar, .gruppe, .app { box-shadow:0 1px 2px #0002; transition:transform .16s, box-shadow .16s, background-color .16s, border-color .16s; }
+#start section > .paar, .gruppe { border-block:1px solid var(--linie); } .gruppe { border-right:1px solid var(--linie); } .gruppe .paar { box-shadow:none; }
+@media (hover:hover) { :is(#start > section > .paar, .gruppe, .app:not([data-lage=fremd])):hover { transform:translateY(-2px); box-shadow:0 10px 26px #0004; } .app:not([data-lage]):hover, .app[data-lage='']:hover { background:color-mix(in oklab, var(--flaeche), var(--tinte) 6%); } .gruppe .tun button:hover { background:var(--grund); color:var(--tinte); } }
+:is(.paar, .app):active { transform:translateY(0) scale(.99); }
+/* Breiter Bildschirm: die Fläche nutzen, Kacheln in Ruhe groß */
+@media (min-width:960px) {
+  #start > :not(.oben) { margin-inline:max(0px, calc(50% - 540px)); }
+  #start > p { font-size:19px; margin-top:28px; max-width:none; }
+  #start ul { grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); }
+  #start .apps { max-width:none; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  #start .app { padding:24px 10px 20px; border-width:2px; border-radius:12px; } #start .app:not([data-lage=an], [data-lage=passt]) { border-color:var(--linie); }
+  #start .app .appbild { width:76px; height:76px; border-radius:12px; } #start .app b { font-size:17px; margin-top:10px; } #start .app small { font-size:14px; }
+}
 /* Eine Gruppe: links antippen zum Öffnen, rechts Stift und Papierkorb */
 .gruppe { display:flex; border-radius:10px; background:var(--flaeche); } .gruppe .paar { flex:1; min-width:0; background:none; border-radius:10px 0 0 10px; } .gruppe .bilder { flex-wrap:wrap; gap:8px; } .gruppe .appbild { width:52px; height:52px; border-radius:12px; } .gruppe h3 { font-size:19px; }
 .gruppe .tun { flex:none; display:flex; flex-direction:column; justify-content:space-between; padding:6px; } .gruppe .tun button { display:grid; place-content:center; width:44px; height:44px; border:0; border-radius:8px; background:none; color:var(--leise); } .gruppe .tun svg { width:22px; height:22px; }

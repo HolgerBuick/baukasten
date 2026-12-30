@@ -91,6 +91,11 @@ Alle Apps und der Baukasten sehen aus wie ein Programm, nicht wie viele. Das ist
 
 ## Gemeinsame Bedienung
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
+- **Wie teure Kaufsoftware** (Holger, 30.12.2026) sehen alle Apps und der Baukasten aus und lassen sich so bedienen. Fertig ist etwas erst, wenn es diesem Maß auf Bildschirmfotos am Rechner und am Handy standhält:
+  - Der breite Bildschirm wird genutzt: keine schmale Spalte neben leerer Fläche.
+  - Alles Antippbare antwortet unter der Maus und beim Drücken; Bewegungen sind kurz und weich.
+  - Zoomen mit dem Mausrad geht zügig: eine Raste ändert Abstand oder Höhe um rund ein Viertel.
+  - Linien und Zeichen auf Karten: gedeckte Farben, dunkle Fassung, weiche Kurven, klare Richtung. Keine grellen oder gestrichelten Laufband-Linien.
 - **Angetipptes bleibt, wo es ist**, in jeder App (Körper, Molekül, Weltkugel; Holger, 30.12.2026): Wo angetippt wird, wird nicht neu zentriert, gedreht oder gezoomt. In die Mitte rückt Gewähltes nur, wo es von außen kommt: in den anderen Apps, die davon mitgehen, und nach Suche, Liste oder Link. Nur was ein aufgehendes Fenster verdecken würde, schiebt sich gerade so weit, dass man es sieht (ChronoGlobe). Das Radio dreht zum angetippten Ort, weil erst dort seine Skala entsteht.
 - **Körper in 3D** (HumanMed, Cube Swap beim Ansehen), in jeder App gleich:
   - Ziehen dreht, das Ding bleibt aufrecht (bis ganz von oben oder unten), je Bildpunkt 0,006 im Bogenmaß. Strg (⌘) + Ziehen dreht immer, wie in Google Maps, auch wo Ziehen sonst etwas anderes tut. Pfeiltasten drehen.
