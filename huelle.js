@@ -96,8 +96,10 @@ function starteApp() {
     zwilling = Object.assign(huelle.module.at(-1), { schluessel:m.schluessel + ZWEI, basis:m, geladen, ruht:true }); zwilling.rahmen.hidden = true; return zwilling;
   }
   function lassZwilling() { const z = zwilling; if (!z) return; zwilling = null; treffer = treffer.filter(t => t.modul !== z); huelle.ziehe(z); }
-  /** Stehen beide Fenster auf derselben App, sind sie unabhängig: Jedes behält, was es zeigt */
+  /** Stehen beide Fenster auf derselben App */
   const gleicheBeide = () => { const [a, b] = plaetze; return !!a.aktiv && !!b.aktiv && basis(a.aktiv.modul) === basis(b.aktiv.modul); };
+  /** Zwei gleiche Körper mit geschlossener Kette: Sie sind doch verbunden und markieren gemeinsam */
+  const gekoppelt = () => verbunden && plaetze.every(p => p.aktiv?.modul.dreht);
   /** Die zweite Ausgabe kommt nie von selbst auf einen Platz */
   const darf = (m, p, vorher) => !m.basis || vorher === m || wunsch[p.nr] === m.schluessel;
   /** Die App `m` auf beide Plätze: `ziel` bekommt die neue Ausgabe, der andere behält, was er hat */
@@ -276,8 +278,8 @@ function starteApp() {
   async function suchAnsichten(id, { melder, bleib } = {}) {
     const gilt = neueWahl(), fest = new Map(), vorher = plaetze.map(p => p.aktiv?.modul), offen = () => plaetze.slice(0, zwei ? 2 : 1);
     const nimm = jetzt => { if (!gilt()) return; const neu = [];
-      // Zweimal dieselbe App: Eine Wahl von außen geht in das zuletzt benutzte Fenster, das andere bleibt. Wer darin tippt, bewegt das andere nicht.
-      if (gleicheBeide()) for (const p of plaetze) if (!fest.has(p.nr) && (melder || bleib || p.nr !== zuletztAn)) fest.set(p.nr, p.aktiv.modul);
+      // Zweimal dieselbe App, nicht verbunden: Eine Wahl von außen geht in das zuletzt benutzte Fenster, das andere bleibt. Wer darin tippt, bewegt das andere nicht.
+      if (gleicheBeide() && !gekoppelt()) for (const p of plaetze) if (!fest.has(p.nr) && (melder || bleib || p.nr !== zuletztAn)) fest.set(p.nr, p.aktiv.modul);
       // Die gewählten Apps bleiben stehen, auch wenn eine hierzu nichts Eigenes hat: Sie zeigt dann ihr Ganzes
       if (jetzt === 'ende') for (const p of offen()) { const m = !fest.has(p.nr) && huelle.module.find(m => m.schluessel === wunsch[p.nr]);
         if (m?.ganz && !treffer.some(t => t.modul === m || !(selbst && appModule().length > 2) && m.schluessel !== frisch && !wunsch.includes(t.modul.schluessel))) treffer = [...treffer, { modul:m, ids:[], wie:'ganz' }]; }
