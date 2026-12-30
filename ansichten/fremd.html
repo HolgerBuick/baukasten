@@ -76,7 +76,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
   },
   oeffne:({ nr }) => sagSeite({ method:'oeffne', params:{ nr } }),
   drehe:p => { blick = p.blick ?? null; if (dreht) sagSeite({ method:'drehe', params:{ blick } }); },
-  mitnehmen:() => ({ seiten:[ohneRaute(l.umgebung.einstellungen.muster)] }),
+  mitnehmen:() => ({ seiten:[l.umgebung.einstellungen.mitnehmen ?? ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids, neu, stand }) => {
     if (neu || stand !== gesehen) { gesehen = stand; angetippt = false; } await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (angetippt) return; if (!a) throw Error('Dazu gibt es hier nichts');   // nur eine Wiederholung, seitdem wurde in der Seite etwas angetippt: Das gilt
     document.getElementById('auf').href = a; hinweis.textContent = (l.umgebung.einstellungen.hinweis ?? '').replaceAll('{name}', d?.name ?? ''); if (l.umgebung.einstellungen.eigen) fuss.hidden = !hinweis.textContent; if (a === zuletzt && !neu) return;

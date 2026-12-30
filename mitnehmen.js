@@ -24,7 +24,7 @@ function oeffne(adresse, voran) {
   }).finally(() => r.fertig());
 }
 /** Jeden Baustein fragen, was er für unterwegs braucht, und es holen. `voran` bekommt 0 bis 1. */
-async function nimmMit(bausteine, voran) {
+async function nimmMit(bausteine, voran, alles = true) {
   const huelle = new Huelle(), stand = new Map(), gesamt = bausteine.reduce((s, k) => s + k.offline, 0);
   const sag = (k, x) => { stand.set(k, x * k.offline); voran([...stand.values()].reduce((a, b) => a + b, 0) / gesamt); };
   try {
@@ -35,14 +35,26 @@ async function nimmMit(bausteine, voran) {
       const wie = seiten.map(() => 0).concat(0), melde = () => sag(k, (wie.at(-1) * adressen.length + wie.slice(0, -1).reduce((a, b) => a + b, 0)) / teile);
       await Promise.all([lege(adressen, x => { wie[seiten.length] = x; melde(); }), ...seiten.map((s, i) => oeffne(s, x => { wie[i] = x; melde(); }))]);
     }));
-    await (await caches.open(MIT)).put(MARKE, new Response(new Date().toISOString()));
+    if (alles) await (await caches.open(MIT)).put(MARKE, new Response(new Date().toISOString()));
   } finally { [...huelle.module].forEach(m => huelle.ziehe(m)); }
+}
+
+/** Die installierte App holt die Bücher von selbst: Sie sind klein, und ohne sie fehlt unterwegs, was die Apps verbindet. Die großen 3D-Modelle bleiben beim Knopf. */
+function holeBuecher(katalog) {
+  if (navigator.onLine && !navigator.connection?.saveData) nimmMit(katalog.filter(k => k.art === 'inhalt' && k.offline), () => {}, false).catch(f => console.warn(f));   // nächster Start versucht es wieder
+}
+let vorgemerkt = false;
+function buecherVonSelbst(katalog) {
+  if (vorgemerkt) return; vorgemerkt = true;
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) setTimeout(holeBuecher, 3000, katalog);
+  addEventListener('appinstalled', () => holeBuecher(katalog));
 }
 
 const und = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l.at(-1) : l[0] ?? '';
 /** Der Bereich unten auf der Startseite */
 export function bereich(katalog) {
   if (!geht) return null;
+  buecherVonSelbst(katalog);
   const gross = katalog.filter(k => k.offline), nurNetz = katalog.filter(k => k.netz).map(k => k.netz === true ? k.name : k.netz), mb = gross.reduce((s, k) => s + k.offline, 0);
   // Genannt werden nur Apps, auch die zweite aus demselben Programm (gleiche Seite): Inhalte gehören zu ihnen
   const seite = k => k.einstellungen?.muster?.split(/[?#]/)[0], namen = katalog.filter(k => k.app && gross.some(g => g === k || seite(g) && seite(g) === seite(k))).map(k => k.name);

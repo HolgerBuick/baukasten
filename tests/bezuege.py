@@ -97,6 +97,7 @@ bilder = hol('cube-swap', 'baukasten.json'); puzzle = set(bilder)      # je Kenn
 pruefe('Cube Swap → Inhalte', puzzle, da, 'Kennung in cube-swap/baukasten.json anpassen')
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/cubeswap.json'))['nur'].items() for k in ks}
 pruefe('inhalte/cubeswap.json auf dem Stand von Cube Swap', puzzle ^ liste, set(), BAU)
+pruefe('Cube Swap lädt für „Für unterwegs laden“ alle Bilder', {w for w in ("has('mitnehmen')", "method:'offline'", "postMessage('scans'") if w not in lies('cube-swap', 'js/pwa.js')}, set(), '?mitnehmen in cube-swap/js/pwa.js, VERTRAG.md „Fremde Seiten“')
 teile, motive = set(re.findall(r"'(\w+)'", lies('cube-swap', 'js/parts.js'))), set(re.findall(r"'(\w+)'", re.search(r'const MOTIFS = \[(.*?)\]', lies('cube-swap', 'index.html'))[1]))
 neu = lies('cube-swap', 'js/bodies.js'); motive |= set(re.findall(r'^  (\w+):\{en:', neu, re.M)); teile |= set(re.findall(r'\["(\w+)","', neu))      # die Modelle aus tools/bodies.txt
 alle = [b.split(':') for l in bilder.values() for b in l]
@@ -147,6 +148,9 @@ SUCHT = {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowle
          'chemie': ('chemie', 'js/app.js'), 'radio': ('radiotimemachine', 'ui.js'), 'cubeswap': ('cube-swap', 'js/baukasten.js')}
 stumm = {i for i, (p, code) in SUCHT.items() if i in voll and not re.search(r'hbSuche\.alles ?= ?true', lies(p, code))}
 pruefe('katalog.json: Wer `sucht: true` hat, bringt eine vollständige Suche mit', voll, set(SUCHT) - stumm, 'hbSuche.alles in der App setzen und die App hier in der Prüfung nennen')
+seite = lambda k: re.split(r'[?#]', k.get('einstellungen', {}).get('muster', k['id']))[0]
+geladen = {seite(k) for k in katalog.values() if k.get('offline') or k.get('netz') is True}
+pruefe('katalog.json: Jede App gehört zu „Für unterwegs laden“ (`offline`) oder braucht immer Internet (`netz`)', {i for i, k in katalog.items() if k.get('app') and seite(k) not in geladen}, set(), '`offline` (MB) im Katalog, VERTRAG.md `mitnehmen`')
 pruefe('katalog.json: Jede App sucht selbst (`sucht`: true, oder false ohne eigene Funde)', {i for i, k in katalog.items() if k.get('app') and 'sucht' not in k.get('einstellungen', {})}, set(), 'hbSuche in der App und `sucht` im Katalog, VERTRAG.md „Ein Suchfeld für alles“')
 # Unter allen Namen aus den Büchern ist in jeder App dasselbe zu finden: Die Abschriften in den Apps müssen auf dem Stand der Bücher sein
 deutsch = {f"{p}/{n['id']}": n for p, ns in knoten.items() for n in ns}

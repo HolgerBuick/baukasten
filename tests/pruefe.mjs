@@ -415,11 +415,18 @@ pruefe('Ohne Netz: Server aus, der Baukasten läuft weiter', async p => {
   await p.goto(HIER); await p.locator('.paar').first().waitFor(); await p.goto(HIER + '?apps=chemie#molekuele/wasser'); await heisst(p, 'Wasser'); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/(humanmed\/|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
   assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 6);
   await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
+pruefe('Installiert: Die Bücher kommen von selbst mit, die großen Modelle nicht', async p => {
+  await p.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = q => q === '(display-mode: standalone)' ? { matches:true, addEventListener() {} } : m(q); });
+  await p.goto(EIGEN);
+  const buecher = () => p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length);
+  for (const bis = Date.now() + 20000; await buecher() < 6 && Date.now() < bis;) await p.waitForTimeout(200);
+  assert.equal(await buecher(), 6);
+  await p.locator('#geraet').getByRole('button', { name:'Für unterwegs laden' }).waitFor(); }, undefined, true);
 // ---------- Ausführen ----------
 const wahl = pruefungen.filter(x => !process.argv[2] || x.name.includes(process.argv[2])); let schlecht = 0; const schlange = [...wahl];
 await Promise.all(Array.from({ length:5 }, async () => { for (let x; x = schlange.shift();) {

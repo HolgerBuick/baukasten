@@ -205,10 +205,12 @@
    "muster": "https://holgerbuick.github.io/cube-swap/#{paket}/{kennung}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/cube-swap/",
+   "mitnehmen": "https://holgerbuick.github.io/cube-swap/?mitnehmen",
    "nur": "inhalte/cubeswap.json",
    "quelle": "Cube Swap",
    "sucht": true
   },
+  "offline": 75,
   "kurz": "3D-Puzzle",
   "braucht": [
    "puzzle"
