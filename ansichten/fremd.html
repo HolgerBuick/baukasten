@@ -48,7 +48,7 @@ const frageSeite = (method, params) => new Promise(ja => { const id = ++nummer, 
 /** Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste */
 function neuerRahmen(a) {
   folgt = false; if (dreht) { dreht = false; l.melde('karte', { dreht:false }); } const e = l.umgebung.einstellungen;
-  const r = h('iframe', { title:e.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (e.eigen ? ' allow-modals' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“)
+  const r = h('iframe', { title:e.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (e.eigen ? ' allow-modals allow-popups-to-escape-sandbox' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“) und sich allein in einem Fenster öffnen (installieren)
   rahmen?.remove(); fuss.before(rahmen = r);
 }
 const l = await ansicht({ name:'Fremdes Werkzeug' }, {
