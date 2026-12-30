@@ -51,7 +51,7 @@ export class Huelle extends EventTarget {
    * `ort`: Element für Ansichten; ohne `ort` unsichtbar. Wirft nie: Was schiefging, steht in modul.fehler.
    * Was nicht von der eigenen Adresse kommt, läuft abgeschottet.
    */
-  async stecke({ adresse, inhalt, name, einstellungen }, ort, frist = 20000) {
+  async stecke({ adresse, inhalt, name, einstellungen }, ort, frist = 20000, nurAnsicht = false) {
     const rahmen = document.createElement('iframe'), url = inhalt == null ? new URL(adresse, document.baseURI) : null;
     const eigen = url?.origin === location.origin;
     // Ein Dokument ohne eigene Adresse hat die Herkunft „null“ und ist nur mit '*' erreichbar
@@ -60,7 +60,7 @@ export class Huelle extends EventTarget {
     if (!url) rahmen.setAttribute('sandbox', 'allow-scripts allow-forms');
     else if (!eigen) rahmen.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-popups');
     const m = this.steckeLeitung(n => rahmen.contentWindow?.postMessage(n, herkunft === 'null' ? '*' : herkunft), name ?? url?.pathname.split('/').pop(), einstellungen);
-    Object.assign(m, { rahmen, adresse:url?.href, herkunft, eigen, festerName:name });
+    Object.assign(m, { rahmen, adresse:url?.href, herkunft, eigen, festerName:name, nurAnsicht });
     rahmen.title = m.name; rahmen.allow = 'fullscreen; autoplay';
     let geladen = false;
     const da = new Promise((ja, nein) => {
@@ -109,7 +109,7 @@ export class Huelle extends EventTarget {
     if ('ganz' in k) m.ganz = k.ganz === true;   // zeigt auch ohne ausgewähltes Ding etwas
     if ('stoerung' in k) m.stoerung = text(k.stoerung);
     if ('dreht' in k) { m.dreht = k.dreht === true; if (m.dreht) this.#sag('dreht', { modul:m }); }   // kann mit anderen zusammen gedreht werden
-    if ('pakete' in k) {
+    if ('pakete' in k && !m.nurAnsicht) {
       m.wunsch = liste(k.pakete).filter(p => typeof p?.id === 'string' && p.id && !p.id.includes('/'))
         .map(p => ({ id:p.id, name:text(p.name) || p.id, wurzel:typeof p.wurzel === 'string' ? p.wurzel : undefined }));
       this.#verteile(m);
@@ -122,7 +122,8 @@ export class Huelle extends EventTarget {
       hallo: k => {
         if (k.vertrag !== VERTRAG) { m.fehler = `spricht Vertrag ${k.vertrag}, die Hülle ${VERTRAG}`; m.da?.(); throw Error(m.fehler); }
         if (m.stumm) { m.stumm = false; m.fehler = undefined; }   // spät ist besser als nie
-        m.kann = kennungen(k.kann); this.#karte(m, k);
+        // Eine zweite Ausgabe derselben App zeigt nur: Daten und Suche kommen von der ersten
+        m.kann = kennungen(k.kann).filter(d => !m.nurAnsicht || d === 'zeige' || d === 'kennt'); this.#karte(m, k);
         // Nach einem Neuladen des Moduls weiß es nichts mehr von den Beobachtern
         const w = [...this.#hoerer].filter(([id, s]) => s.size && this.quelleVon(id) === m).map(([id]) => id);
         if (w.length) setTimeout(() => this.#frageBeobachte(w, true));
@@ -141,7 +142,7 @@ export class Huelle extends EventTarget {
       gewaehlt: ({ id, name }) => { if (id) return this.waehle(id, m); this.#sag('unbekannt', { name:text(name), modul:m }); },
       wert: ({ werte }) => this.#werte(m, liste(werte)),
       geaendert: ({ paket }) => {
-        if (!m.pakete.some(p => p.id === paket)) return;
+        if (!(m.basis ?? m).pakete.some(p => p.id === paket)) return;
         this.#vergiss(paket);
         for (const x of this.module) if (x !== m && !x.fehler) x.leitung.melde('geaendert', { paket });
         this.#sag('geaendert', { paket });
