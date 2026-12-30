@@ -83,11 +83,11 @@ Mit `ohne` in den Einstellungen hat die Seite auch ohne passendes Ding etwas zu 
 
 ## Gemeinsame Bedienung
 Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den Baukasten geht:
+- **Angetipptes bleibt, wo es ist**, in jeder App (Körper, Molekül, Weltkugel; Holger, 30.12.2026): Wo angetippt wird, wird nicht neu zentriert, gedreht oder gezoomt. In die Mitte rückt Gewähltes nur, wo es von außen kommt: in den anderen Apps, die davon mitgehen, und nach Suche, Liste oder Link. Nur was ein aufgehendes Fenster verdecken würde, schiebt sich gerade so weit, dass man es sieht (ChronoGlobe). Das Radio dreht zum angetippten Ort, weil erst dort seine Skala entsteht.
 - **Körper in 3D** (HumanMed, Cube Swap beim Ansehen), in jeder App gleich:
   - Ziehen dreht, das Ding bleibt aufrecht (bis ganz von oben oder unten), je Bildpunkt 0,006 im Bogenmaß. Strg (⌘) + Ziehen dreht immer, wie in Google Maps, auch wo Ziehen sonst etwas anderes tut. Pfeiltasten drehen.
   - Gewähltes ist türkis (`vec3(.1, .85, 1)`), alles andere wird durchsichtig. So scheint es auch durch, und auf der Oberfläche fällt es sofort auf. HumanMed zeigt den Rest als Glas (Ränder deutlich, Flächen fast klar): So liegt ein Auge sichtbar in der Höhle, nicht davor.
   - **Die Markierung bleibt** im Baukasten, bis etwas anderes gewählt oder ausdrücklich aufgehoben wird („Schließen“, „Unselect“). Ein Tipp daneben oder ein geöffnetes Fenster nimmt sie nicht weg: Das Gewählte gilt für alle Apps.
-  - Wo angetippt wird, bleibt das Bild stehen. In die Mitte rückt Gewähltes nur, wo es von außen kommt (andere App, Suche, Link).
   - **Gemeinsam drehen:** Stehen zwei solche Apps zusammen, drehen sie sich miteinander (anfangs an; die Kette auf dem Balken zwischen ihnen löst es, bei zweimal derselben App auch das gemeinsame Markieren). Die Hülle reicht nur `blick` weiter.
 - **Ein Zeichen** für den Baukasten: der bunte Lego-Stein seines App-Symbols (kein Emoji, keine Mauer), auch auf tsoo.de.
 - **Ein Knopf** mit diesem Zeichen, oben rechts beim Menü, rund, 44 px, Klasse `bk-knopf`, beschriftet „Im Baukasten öffnen“ (für Vorlesen und als Tipp). Farben von der App, Form überall gleich. Kein zweiter Knopf an anderer Stelle.
