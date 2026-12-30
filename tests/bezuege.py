@@ -196,6 +196,8 @@ for p, seite, stil in SEITEN:
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
     if '<hb-menue' not in lies(p, seite): anders.append(f'{p}: kein gemeinsamer Menüblock')
 pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'aussehen.js und menue.js aus dem Baukasten übernehmen, VERTRAG.md „Gemeinsame Bedienung“')
+# Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
+pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
 # Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
 KOERPER = {'HumanMed': lies('humanmed', 'src/app.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js')}
 anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'vec3\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]

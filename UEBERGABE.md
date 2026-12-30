@@ -39,6 +39,10 @@ Holger: „die Bausteine in der Werkstatt brauchen wir glaube ich nicht“; wer 
 - Die Regeln stehen in `VERTRAG.md`, „Gemeinsame Bedienung“, das Rechnen in `gruppen.js` und `platten.js` (`zusammen`).
 - Entfernt sind Werkstatt, Grundplatten zum Stecken, eigene Dateien und fremde Adressen, die Beispiele (Motor, Ablauf, Zahlen, Orte, Periodensystem) und ihre Ansichten (Raum, Übersicht, Zusammenhänge, Werte). Was jemand damit gespeichert hatte, bleibt auf dem Gerät liegen, wird aber nicht mehr gelesen. Im Verlauf von Git ist alles noch da.
 
+## Wie Kaufsoftware (30.12.2026)
+Gleiche Werkzeugleiste (`hb-werk`) in HumanMed, Chemie 3D, Cube Swap und Fernseher; Fernseher mit neuem Gehäuse, Schaltern und Programmliste; Radio am Handy mit eigener Zeile für Name und Knöpfe.
+Offen: Radio am Rechner, ChronoGlobe am Handy (Name liegt auf der Kugel), Fenster und Blätter in den Apps noch nicht einzeln durchgesehen.
+
 ## Fernseher
 Eigenes Projekt `HolgerBuick/fernseher` (wie das Radio), eingebunden über `fremd.html`. Er ersetzt den früheren Baustein `kino`: Der war ChronoGlobe mit `?ansicht=kino` und zeigte allein geöffnet die Weltkugel. Auch die Kino-Ansicht in ChronoGlobe selbst (⛶, „Im Kino ansehen“, `?ansicht=kino`) ist entfernt (28.12.2026): Holger will das nur im Fernseher.
 Er zeigt, was in seinem Programm steht (`inhalte/fernseher.json`, von `inhalte/bau.py`): Geschichte und Körper. Die Inhalte sagen dafür `bringt: video`. Ohne eigenes Video sucht er bei Wikimedia Commons und im Internet Archive. Sein Programm (`programm.json`) wird dort gebaut; `tests/bezuege.py` prüft die Kennungen.
