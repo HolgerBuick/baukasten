@@ -16,12 +16,13 @@
 <div id="app" hidden>
   <header>
     <input id="suche" type="search" placeholder="Suchen" aria-label="Suchen" autocomplete="off" enterkeyhint="search">
-    <button type="button" class="rund hb-rund" id="doppelt" title="Eine App zweimal zeigen" aria-label="Eine App zweimal zeigen" hidden></button>
+    <button type="button" class="rund hb-rund" id="lupe" title="Suchen" aria-label="Suche öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path d="m14 15.4 1.4-1.4 5.6 5.6-1.4 1.4z"/></svg></button>
+    <button type="button" class="rund hb-rund" id="suchezu" title="Suche schließen" aria-label="Suche schließen">✕</button>
     <button class="rund stein-knopf hb-rund" id="bausteine" title="Bausteine" aria-label="Bausteine"><svg viewBox="0 0 512 512" aria-hidden="true" style="width:28px;height:28px;flex:none;stroke:none"><rect width="512" height="512" rx="112" fill="#1f5fbf"/><path fill="#ffc93c" d="M142 116h78v38h72v-38h78v38h36v116H106V154h36z"/><path fill="#fff" d="M106 270h150v116H106z"/><path fill="#c8302b" d="M256 270h150v116H256z"/></svg><i hidden></i></button>
     <button type="button" class="rund hb-rund hb-mehr" aria-haspopup="dialog" aria-label="Menü" title="Menü">⋯</button>
   </header>
   <div id="treffer" hidden></div>
-  <nav id="pfad" aria-label="Wo bin ich"></nav>
+  <div class="zeile"><nav id="pfad" aria-label="Wo bin ich"></nav><span id="ecke"></span></div>
   <section id="sicht">
     <p id="leiste" hidden></p>
     <div id="buehne"><p id="nichts" class="meldung" hidden></p></div>
@@ -29,7 +30,6 @@
 </div>
 <dialog id="lager" aria-label="Meine Bausteine"></dialog>
 <dialog id="abgleich" aria-label="Eigenes vergleichen"></dialog>
-<dialog id="zweimal" aria-label="Welche App zweimal zeigen?"><div class="kopf"><h2>Welche App zweimal?</h2><button type="button" class="hb-zu" aria-label="Schließen">✕</button></div><div class="wahl"></div></dialog>
 <dialog id="mehr" aria-label="Menü"><div class="kopf"><h2>Baukasten</h2><button type="button" class="hb-zu" aria-label="Schließen">✕</button></div><div><hb-menue name="Baukasten"></hb-menue></div><div class="unten"></div></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="huelle.js"></script>

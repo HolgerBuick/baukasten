@@ -31,6 +31,9 @@ Holger: „wenn ich die Bibliothek nicht mit reinnehme in den Baukasten, dann er
 - Die Lern-App steht als zwei Apps im Baukasten: „Bibliothek“ (nachschlagen) und „Lernen“ (üben und prüfen). Es bleibt ein Programm mit einem Speicher (`?part=read`, `?part=learn`); allein geöffnet ist sie ganz wie immer. **Die Bibliothek steht für sich, Lernen setzt sie voraus** (Holger, 29.12.2026: „die lernapp ist nur mit der bibliothek zu öffnen“). Bücher wählen, lesen und eigene anlegen geht nur in der Bibliothek, darum steht nichts doppelt da. Katalogfeld und Nachricht `voraus` in `VERTRAG.md`; „Text dazu“ in Lernen holt die Bibliothek nach vorn.
 - Die Bücher laufen im Hintergrund immer mit, wenn eine App sie braucht, um den anderen zu folgen. Zu sehen sind sie nicht.
 
+## Fenster und App-Bilder (30.12.2026)
+Holger fand den Knopf „Eine App zweimal zeigen“ unklar (er fragte nur, welche App doppelt soll) und wollte je eine Lösung für Handy und Rechner ohne Haken. Jetzt: Die Bilder der Apps sind die Bedienung, „Teilen“ öffnet ein leeres Fenster, das selbst fragt, „–“ klappt weg (Regeln in `VERTRAG.md`). Weg sind die Umschalter mit Namen, „Nur diese groß“/„Beide“ und der Knopf oben. Bekannte Grenze: Am Handy passen oben vier Bilder hin, ab fünf Apps wischt man die Reihe.
+
 ## Gruppen statt Werkstatt (29.12.2026)
 Holger: „die Bausteine in der Werkstatt brauchen wir glaube ich nicht“; wer Apps zusammenklickt und öffnet, dessen Auswahl „merkt sich der Baukasten fürs nächste Mal, indem er daraus eine Gruppe bildet“, mit selbst gebildetem, änderbarem Namen; „die vorgegebenen Gruppen reduzieren wir auf zwei“, alle „über ein anklickbares Symbol löschen“.
 - Die Regeln stehen in `VERTRAG.md`, „Gemeinsame Bedienung“, das Rechnen in `gruppen.js` und `platten.js` (`zusammen`).
@@ -52,8 +55,8 @@ Im Baukasten ist das Spiel aus (nur ansehen), einschaltbar im Menü ⋯ und mit 
 
 ## Platz auf dem Handy
 Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
-- Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, oben Umschalter: jede offene App, dazu „Beide“ bzw. ab drei Apps „Zwei“ (die beiden zuletzt angesehenen). Immer auch mit drei bis fünf Apps prüfen, nicht nur mit dem Paar (Holger, 27.12.2026). Holger will das in jeder App gleich (27.12.2026), darum macht es allein die Hülle.
-- Holger fand „Chemie lernen“ chaotisch (26.12.2026): Seit es die Umschalter gibt, hat ein festes Paar am Handy keine Fensterüberschriften und keine „Groß“-Knöpfe mehr. Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
+- Zwei Ansichten teilen sich den Bildschirm: Balken in der Mitte zum Ziehen, jedes Fenster mit seiner Reihe aus App-Bildern (siehe „Fenster und App-Bilder“).
+- Holger fand „Chemie lernen“ chaotisch (26.12.2026): Seit es eine gemeinsame Bedienung der Fenster gibt, hat ein festes Paar am Handy keine Fensterüberschriften und keine „Groß“-Knöpfe mehr. Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
 - Eine eingebettete Seite darf bei wenig Höhe nie das Feld ausblenden, in dem gerade getippt wird: Die Tastatur macht das Fenster niedrig, das Feld verschwindet, die Tastatur geht zu (so war es in der Lern-App).
 - Geht in einer Ansicht ein Fenster auf, das zu niedrig wäre, meldet sie `platz` (`VERTRAG.md`, „Fremde Seiten“) und ist danach wieder klein. So löst die Hülle es für alle Ansichten, nicht jede für sich.
 - tsoo.de zeigt den Baukasten und seine Teile in einem gemeinsamen Rahmen (`family` in `home/index.html`).
