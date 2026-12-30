@@ -196,6 +196,8 @@ for p, seite, stil in SEITEN:
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
     if '<hb-menue' not in lies(p, seite): anders.append(f'{p}: kein gemeinsamer Menüblock')
 pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'aussehen.js und menue.js aus dem Baukasten übernehmen, VERTRAG.md „Gemeinsame Bedienung“')
+# Aufklapp-Listen (<select>) sehen überall gleich aus: nur menue.js sagt, wie
+pruefe('Alle Apps: dieselbe Aufklapp-Liste', {p for p, seite, stil in SEITEN if re.search(r'::picker\(select\)|base-select', lies(p, stil).replace(eigen('menue.js').strip(), ''))}, set(), 'eigene Regeln für die Liste entfernen, sie stehen in menue.js, VERTRAG.md „Gemeinsame Bedienung“')
 # Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
 pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
 # Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
