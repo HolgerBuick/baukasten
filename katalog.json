@@ -2,7 +2,7 @@
  {
   "id": "humanmed",
   "name": "HumanMed",
-  "text": "Zeigt Körperteile im 3D-Modell von HumanMed.",
+  "text": "Zeigt Körperteile und den Gang bei Krankheiten im 3D-Modell von HumanMed.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {

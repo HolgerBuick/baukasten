@@ -160,6 +160,10 @@ vergleiche('Fernseher', {s['id']: [s['name'], s['en'], *s.get('auch', [])] for s
 v, w = hol('humanmed', 'modelle/verweise.json'), hol('humanmed', 'modelle/suchworte.json')['worte']
 pruefe('HumanMed: Jeder Eintrag hat Namen für die Suche', set(v) ^ set(w), set(), 'in humanmed: npm run verweise')
 vergleiche('HumanMed', {i: [v[i][0], *w[i]] for i in v if i in w}, 'in humanmed: npm run verweise', mehr=True)
+gaenge = [g for g in hol('humanmed', 'build/bewegungen.json') if 'krankheit' in g]
+pruefe('HumanMed: Jedes Gangbild zu einer Krankheit ist mit der Bibliothek verbunden',
+       {f"{g['id']}: {k}" for g in gaenge for k in g['krankheit'].get('eintraege') or ['(ohne Eintrag)'] if v.get(k, [])[3:] != [g['id']]}, set(),
+       'in humanmed: „eintraege“ in build/bewegungen.json ergänzen, npm run verweise')
 w = hol('cube-swap', 'names.json')
 pruefe('Cube Swap: Jedes Ding hat Namen für die Suche', puzzle ^ set(w), set(), 'in cube-swap: node tools/links.js')
 vergleiche('Cube Swap', w, 'in cube-swap: node tools/links.js')
