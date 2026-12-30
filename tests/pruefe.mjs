@@ -115,9 +115,9 @@ pruefe('Eine App zweimal: auf beiden Seiten, jede für sich; wird gemerkt und ge
   await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); await titel(p, 1, 'Bibliothek'); await innen(p, 0).locator('b').waitFor();
   const offen = () => p.locator('#buehne iframe:not([hidden])').evaluateAll(l => l.sort((a, b) => a.dataset.platz - b.dataset.platz).map(r => r.title));
   const sind = async (...soll) => { for (let i = 0; i < 60 && String(await offen()) !== String(soll); i++) await p.waitForTimeout(100); assert.deepEqual(await offen(), soll); };
-  // Das zweite Fenster fragt selbst, was hinein soll, auch die App, die schon zu sehen ist
-  await zu(p, 'Bibliothek'); await sind('ChronoGlobe'); await teile(p); const w = p.locator('.teilwahl'); await w.getByText('Was soll hierhin?').waitFor(); assert.match(await w.locator('div button').filter({ hasText:'ChronoGlobe' }).textContent(), /noch einmal/); assert(await frei(p));
-  await w.getByRole('button', { name:'Schließen' }).click(); await w.waitFor({ state:'hidden' }); await sind('ChronoGlobe'); await teile(p, 'ChronoGlobe'); await sind('ChronoGlobe', 'ChronoGlobe 2'); await innen(p, 1).getByText('#mondlandung', { exact:true }).waitFor();
+  // Bei zweien ist klar, was fehlt: Es geht ohne Frage auf. Dieselbe noch einmal stellt man in der Reihe um.
+  await zu(p, 'Bibliothek'); await sind('ChronoGlobe'); await teile(p); await sind('ChronoGlobe', 'Bibliothek'); assert.equal(await p.locator('.teilwahl').isVisible(), false);
+  await zu(p, 'Bibliothek'); await sind('ChronoGlobe'); await teile(p, 'ChronoGlobe'); await sind('ChronoGlobe', 'ChronoGlobe 2'); await innen(p, 1).getByText('#mondlandung', { exact:true }).waitFor();
   // Wer in einem Fenster tippt, bewegt das andere nicht
   await innen(p, 1).getByText('Karte').click(); await heisst(p, 'Die Armada'); await p.waitForTimeout(900); assert.equal(await innen(p, 0).locator('body').evaluate(() => location.hash), '#mondlandung'); await sind('ChronoGlobe', 'ChronoGlobe 2');
   // Von außen gewählt: nur das zuletzt benutzte Fenster folgt
@@ -128,6 +128,18 @@ pruefe('Eine App zweimal: auf beiden Seiten, jede für sich; wird gemerkt und ge
   for (const breit of [false, true]) { await p.setViewportSize(breit ? { width:1200, height:800 } : { width:390, height:800 }); await reiter(p, 1, 'ChronoGlobe').click(); await sind('ChronoGlobe', 'ChronoGlobe 2'); await reiter(p, 1, 'Bibliothek').click(); await sind('ChronoGlobe', 'Bibliothek'); }
   // Eine App allein geht auch zweimal, ohne Frage
   await p.setViewportSize({ width:390, height:780 }); await p.goto(EIGEN + '?apps=globus'); await heisst(p, 'ChronoGlobe'); await teile(p); await sind('ChronoGlobe', 'ChronoGlobe 2'); await zu(p, 'ChronoGlobe'); await sind('ChronoGlobe 2'); });
+pruefe('Fenster teilen: fragt nur, wenn nicht klar ist, was man will, und lernt daraus', async p => {
+  const { vorschlag } = await import('../vorschlag.js'), k = (id, mehr) => ({ id, hat:null, ...mehr }), leer = { oft:{}, weg:{} };
+  assert.equal(vorschlag('a', [k('a'), k('b')], leer), 'b'); assert.equal(vorschlag('a', [k('a'), k('b'), k('c')], leer), null);
+  assert.equal(vorschlag('a', [k('a'), k('b', { hat:'genau' }), k('c')], leer), 'b'); assert.equal(vorschlag('a', [k('a'), k('b', { hat:'genau' }), k('c', { hat:'genau' })], leer), null);
+  assert.equal(vorschlag('a', [k('a'), k('b'), k('c')], { oft:{ a:{ c:1 } }, weg:{} }), 'c'); assert.equal(vorschlag('a', [k('a'), k('b')], { oft:{ a:{ a:1 } }, weg:{} }), 'a'); assert.equal(vorschlag('a', [k('a')], leer), null);
+  await seiten(p); await p.route(/\/radiotimemachine\//, r => r.fulfill({ contentType:'text/html', body:'<b></b>' })); await p.goto(EIGEN + '?apps=globus,radio,bibliothek'); await titel(p, 1, 'Bibliothek'); await zu(p, 'Bibliothek');
+  await teile(p); await titel(p, 1, 'Bibliothek');   // eben weggeklappt: kommt wieder
+  await zu(p, 'Bibliothek'); await p.evaluate(() => localStorage.removeItem('baukasten:fenster')); await p.reload(); await aktiv(p, 'ChronoGlobe'); await p.evaluate(() => location.hash = '#alles'); await p.waitForTimeout(500);
+  await teile(p); const w = p.locator('.teilwahl'); await w.getByText('Was soll hierhin?').waitFor(); assert.match(await w.locator('div button').filter({ hasText:'ChronoGlobe' }).textContent(), /noch einmal/); assert(await frei(p));
+  await w.getByRole('button', { name:'Schließen' }).click(); await w.waitFor({ state:'hidden' }); await teile(p, 'Radio'); await titel(p, 1, 'Radio');
+  await zu(p, 'Radio'); await teile(p); await titel(p, 1, 'Radio'); });
+
 pruefe('Zweimal derselbe Körper: Die Kette verbindet auch die Markierung', async p => {
   await p.route(/\/humanmed\//, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', 'skeletal-system/tibia').replace("sag('bereit');", "parent.postMessage({ jsonrpc:'2.0', method:'bereit', params:{ dreht:true } }, '*');") }));
   await p.goto(EIGEN + '?apps=humanmed#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await teile(p);
@@ -143,7 +155,8 @@ const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([h
 // Umschalter oben (am Handy). Das × steht nur am großen Bildschirm, was danach passiert, gilt aber überall.
 // Jedes Fenster hat seine eigene Reihe: `tipp` holt eine App in das Fenster `nr`. „–“ klappt ein Fenster weg, „Fenster teilen“ macht ein zweites auf.
 const reiter = (p, nr, n) => p.locator(`.reiter[data-platz="${nr}"]`).getByRole('button', { name:n, exact:true }), zu = (p, n) => p.locator(`button.zu[aria-label="${n} wegklappen"]`).dispatchEvent('click');
-const teile = async (p, n) => { await p.getByRole('button', { name:'Fenster teilen' }).click(); if (n) await p.locator('.teilwahl > div button').filter({ hasText:n }).click(); };
+// Fragt „Fenster teilen“ nicht, weil klar ist, was gemeint ist, stellt man in der Reihe des zweiten Fensters um
+const teile = async (p, n) => { await p.getByRole('button', { name:'Fenster teilen' }).click(); if (!n) return; const w = p.locator('.teilwahl > div button').filter({ hasText:n }); if (await w.count()) await w.click(); else await reiter(p, 1, n).click(); };
 const such = async (p, t) => { const l = p.getByRole('button', { name:'Suche öffnen' }); if (await l.isVisible()) await l.click(); await p.locator('#suche').fill(t); if (!t) await p.locator('#suche').press('Escape'); };
 pruefe('Globus und Bibliothek: von der Startseite, führen sich gegenseitig, stehen fest', async p => {
   await seiten(p); await p.goto(EIGEN); await p.locator('.paar').filter({ hasText:'Geschichte entdecken' }).click(); await heisst(p, 'Mondlandung'); await titel(p, 0, 'ChronoGlobe'); await titel(p, 1, 'Bibliothek'); assert(await frei(p));
