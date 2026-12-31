@@ -83,7 +83,7 @@ Regel: Was man gerade braucht, bekommt den Platz, der Rest wartet.
 - Holger fand „Chemie lernen“ chaotisch (26.12.2026): Seit es eine gemeinsame Bedienung der Fenster gibt, hat ein festes Paar am Handy keine Fensterüberschriften und keine „Groß“-Knöpfe mehr. Nichts doppelt sagen, und beim Blättern darf kein Fenster verschwinden (eine App-Ansicht braucht dafür `ohne` im Katalog).
 - Eine eingebettete Seite darf bei wenig Höhe nie das Feld ausblenden, in dem gerade getippt wird: Die Tastatur macht das Fenster niedrig, das Feld verschwindet, die Tastatur geht zu (so war es in der Lern-App).
 - Geht in einer Ansicht ein Fenster auf, das zu niedrig wäre, meldet sie `platz` (`VERTRAG.md`, „Fremde Seiten“) und ist danach wieder klein. So löst die Hülle es für alle Ansichten, nicht jede für sich.
-- tsoo.de zeigt die Konsole und ihre Teile in einem gemeinsamen Rahmen (`family` in `home/index.html`).
+- tsoo.de (Repo `home`): Die Konsole steht oben groß (Bildschirmfotos in `img/console/`), darunter ihre Apps (`group: "console"` in `index.html`), ganz unten „Weitere Apps“. Dunkel, sachlich, Stil in `stil.css`. Neue App: Eintrag und Handybilder in `img/shots/`; `tests/bezuege.py` meldet, wenn eine fehlt.
 
 ## Apps auswählen
 Startseite und „Meine Apps“ malen dieselben Kacheln (`wahl.js`): blau mit Haken = gewählt, grau gestrichelt mit Plus = passt dazu (bewusst nicht grün, das hieß für Holger „schon gewählt“), blass = passt nicht (antippen beginnt eine neue Auswahl). Farbe nie allein, immer mit Zeichen.

@@ -227,7 +227,7 @@ const ZIELE = {
   cubeswap:[['cube-swap/icons/icon-192.png', 192], ['cube-swap/icons/icon-512.png', 512], ['cube-swap/icons/icon-maskable-512.png', 512, 'voll'], ['cube-swap/icons/apple-touch-icon.png', 180, 'voll']],
 };
 // Die Startseite tsoo.de (Repo home) hat eigene Dateinamen; WebP macht Python daraus
-const START = { 'baukasten.svg':'console', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap' };
+const START = { 'baukasten.svg':'console', 'sternwarte.webp':'sternwarte', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap' };
 const KACHEL = { humanmed:'humanmed', globus:'globus', sternwarte:'sternwarte', bibliothek:'bibliothek', lernen:'lernen', radio:'radio', fernseher:'fernseher', chemie:'chemie', cubeswap:'cubeswap' };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {

@@ -290,6 +290,11 @@ NAMEN = {'humanmed': ('humanmed', 'manifest'), 'chemie': ('chemie', 'manifest'),
          'lernen': ('colab-knowledge-graph', 'learning-app/manifest'), 'bibliothek': ('colab-knowledge-graph', 'bibliothek/manifest')}
 anders = [f'{p}: heißt nicht „{katalog[i]["name"]}“' for i, (p, m) in NAMEN.items() if hol(p, m + '.webmanifest')['name'] != katalog[i]['name']]
 pruefe('Jede App heißt wie im Katalog', anders, set(), 'Name in der App oder in katalog.json angleichen')
+
+# tsoo.de zeigt jede App der Konsole mit ihrem Namen und Bildern (so fehlte dort einmal die Sternwarte)
+start = lies('home', 'index.html')
+fehlt = [e['name'] for e in katalog.values() if e.get('app') and not re.search(r'name: "%s", [^\n]*group: "console"' % re.escape(e['name']), start)]
+pruefe('tsoo.de zeigt jede App der Konsole', fehlt, set(), 'in home/index.html bei `apps` ergänzen (group "console"), Bilder nach img/shots')
 def abdruck(datei):
     p, rest = datei.split('/', 1)
     try: return hashlib.sha256(open(os.path.join(WURZEL, rest), 'rb').read() if p == 'baukasten' else roh(p, rest)).hexdigest()[:16]
