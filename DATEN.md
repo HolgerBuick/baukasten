@@ -31,6 +31,7 @@ Wer „weiter Daten sammeln“ soll: **unten unter „Was noch fehlt“ anfangen
 | Töne | colab-knowledge-graph: `buecher/sounds/` mit `sources.txt`, je Buch `sounds.txt` | freie Aufnahmen | `bauen.py` |
 | Bewegungen | humanmed: `build/bewegungen.json`, `gangbilder.mjs`; Name und Merkmale in `buecher/moves/moves.txt`, je Buch `moves.txt` | CMU-Aufnahmen, nachgestellt | `build/filme.mjs`, `bauen.py`, `npm run verweise` |
 | Feldzüge | chronoglobe: `src/feldzuege.json` | von Hand | `build.py` |
+| Völker und Kulturen antippen | chronoglobe: `src/voelker_wiki.json` (Wikipedia-Artikel je Name; die App lädt Text und Bild) | von Hand, Titel gegen Wikipedia geprüft | `build.py` |
 | Videos Geschichte | fernseher: `tools/suche_videos.py`; einzeln von Hand `videos.json` | YouTube | `tools/baue_programm.py`, `?v=` erhöhen |
 | Videos Medizin | fernseher: `tools/suche_medizin.py` (Kanalliste `KANAELE`) | YouTube | ebenso |
 | Videos ohne Werbung | fernseher: `tools/suche_mediathek.py` (läuft dienstags selbst) | mediathekviewweb.de, nur Wissensreihen | ebenso |
