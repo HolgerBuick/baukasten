@@ -3,15 +3,16 @@
 python3 tests/bezuege.py          Stand auf GitHub (main) der Nachbarn, dieser Ordner wie er ist
 python3 tests/bezuege.py --hier   Ordner neben diesem, um eine Änderung dort vor dem Hochladen zu prüfen
 Nach jedem Umbenennen, Löschen oder neuen Zuordnen von Kennungen in einem der Projekte laufen lassen."""
-import json, os, re, sys, time, urllib.error, urllib.request
+import gzip, hashlib, json, os, re, struct, sys, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 HIER, WURZEL = '--hier' in sys.argv, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def eigen(p): return open(os.path.join(WURZEL, p), encoding='utf-8').read()
-def lies(projekt, p):
-    if HIER: return open(os.path.join(WURZEL, '..', projekt, p), encoding='utf-8').read()
+def lies(projekt, p): return roh(projekt, p).decode()
+def roh(projekt, p):
+    if HIER: return open(os.path.join(WURZEL, '..', projekt, p), 'rb').read()
     adresse = f'https://raw.githubusercontent.com/HolgerBuick/{projekt}/main/{p}'
     for warte in (5, 20, 60, None):   # GitHub ist manchmal kurz nicht erreichbar (503), das ist kein Fund
-        try: return urllib.request.urlopen(adresse, timeout=60).read().decode()
+        try: return urllib.request.urlopen(adresse, timeout=60).read()
         except OSError as e:
             if warte is None or getattr(e, 'code', 503) not in (429, 500, 502, 503, 504): raise
             time.sleep(warte)
@@ -170,10 +171,19 @@ vergleiche('Fernseher', {s['id']: [s['name'], s['en'], *s.get('auch', [])] for s
 v, w = hol('humanmed', 'modelle/verweise.json'), hol('humanmed', 'modelle/suchworte.json')['worte']
 pruefe('HumanMed: Jeder Eintrag hat Namen für die Suche', set(v) ^ set(w), set(), 'in humanmed: npm run verweise')
 vergleiche('HumanMed', {i: [v[i][0], *w[i]] for i in v if i in w}, 'in humanmed: npm run verweise', mehr=True)
-gaenge = [g for g in hol('humanmed', 'build/bewegungen.json') if 'krankheit' in g]
-pruefe('HumanMed: Jedes Gangbild zu einer Krankheit ist mit der Bibliothek verbunden',
-       {f"{g['id']}: {k}" for g in gaenge for k in g['krankheit'].get('eintraege') or ['(ohne Eintrag)'] if v.get(k, [])[3:] != [g['id']]}, set(),
-       'in humanmed: „eintraege“ in build/bewegungen.json ergänzen, npm run verweise')
+# Bewegungen: Was sie zeigen, steht im Regal (buecher/moves), wie sich der Körper bewegt, in HumanMed. Die Filme im Regal sind daraus gedreht.
+moves, gaenge = hol(REGAL[0], REGAL[1] + 'moves/index.json'), hol('humanmed', 'modelle/gaenge.json')
+soll = {i: {**m['de'], 'eintraege': m['eintraege']} for i, m in moves.items() if m['eintraege']}
+pruefe('HumanMed: Name und Merkmale der Krankheits-Bewegungen sind auf dem Stand des Regals', {i for i in soll.keys() | gaenge.keys() if soll.get(i) != gaenge.get(i)}, set(), 'in humanmed: npm run verweise')
+pruefe('HumanMed: Jeder Eintrag mit einer Bewegung im Regal zeigt sie auch in 3D', {f'{i}: {k}' for i, m in soll.items() for k in m['eintraege']}, {f'{l[3]}: {k}' for k, l in v.items() if len(l) > 3}, 'in humanmed: npm run verweise')
+def bewegungen():
+    """Prüfsumme je Bewegung, wie in humanmed/build/filme.mjs"""
+    b = gzip.decompress(roh('humanmed', 'modelle/bewegungen.bin')); n = struct.unpack('<I', b[:4])[0]; o = 4 + n
+    breit, zahl = len(hol('humanmed', 'modelle/gelenke.json')['eltern']) * 3 + 3, lambda x: str(int(x) if x == int(x) else x)
+    for l in json.loads(b[4:4 + n])['liste']:
+        ende = o + l['bilder'] * breit * 2; yield l['id'], hashlib.sha1(b[o:ende] + ','.join(map(zahl, l['blick'])).encode()).hexdigest()[:12]; o = ende
+da, stand = dict(bewegungen()), hol(REGAL[0], REGAL[1] + 'moves/stand.json')
+pruefe('Regal: Die Filme zeigen die Bewegungen von HumanMed, wie sie jetzt sind', {i for i in moves if stand.get(i) != da.get(i, '-')}, set(), 'in humanmed: npm run seite && node build/filme.mjs [Kennung], dann in colab-knowledge-graph: python3 buecher/bauen.py')
 w = hol('cube-swap', 'names.json')
 pruefe('Cube Swap: Jedes Ding hat Namen für die Suche', puzzle ^ set(w), set(), 'in cube-swap: node tools/links.js')
 vergleiche('Cube Swap', w, 'in cube-swap: node tools/links.js')

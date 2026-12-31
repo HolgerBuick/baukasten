@@ -19,6 +19,12 @@ Startseite mit „Weitermachen“, „Gruppen“ und „Selbst verbinden“; ach
 Geprüft mit `node tests/pruefe.mjs` (unter einer Minute, immer nur ein Lauf zugleich; mit Suchwort nur ein Teil). Ansehen: `node tests/server.mjs`, dann Port 8801.
 Neue eigene App: Eintrag in `katalog.json` mit `app`, `bild`, `mit`, `braucht` (`VERTRAG.md`, „Der Katalog“). Alles andere kommt von selbst.
 
+## Krankheiten am Gang erkennen, auch zum Lernen (31.12.2026)
+Holger wollte die Gangarten aus HumanMed lernen können, sauber gelöst statt angeflickt. Regel dazu: `VERTRAG.md`, „Wissen ins Regal, Können in die App“.
+- Das Regal kennt zu einem Eintrag jetzt Bild, Ton und **Bewegung**, für jedes Fach gleich. Wissen über die Gänge: `buecher/moves/moves.txt`, Zuordnung `quellen/<buch>/moves.txt`; Filme dreht `humanmed/build/filme.mjs`.
+- Bibliothek: Abschnitt „So sieht es in Bewegung aus“ mit normalem Gehen daneben, Filter, Vergleichen. Lernen: Frage in der Lernrunde und Übung „An der Bewegung“. HumanMed zeigt denselben Gang in 3D, im Baukasten nach der Antwort von selbst.
+- Neuer Gang: in HumanMed bauen, Zeile in beide `moves.txt`, Film drehen, `bauen.py`, `npm run verweise`. Neue Art Bewegung (Herzschlag, Gelenk, Zellteilung): dasselbe, ohne neues Programm in der Lern-App.
+
 ## Eine Suche, die überall dasselbe findet (29.12.2026)
 Holger wollte die Suche für drei Lagen grundsätzlich durchdacht haben: App allein, App allein im Baukasten, mehrere im Baukasten, und welche Rolle die Bibliothek dabei spielt. Ergebnis (`VERTRAG.md`, „Ein Suchfeld für alles“):
 - Gefunden wird, was die offenen Apps zeigen können. Die Bibliothek ist dabei eine App wie jede andere. Lernen hat keine eigenen Funde.
