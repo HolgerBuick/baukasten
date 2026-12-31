@@ -118,16 +118,16 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 .app[data-lage=an] { --rand:var(--blau); --form:polygon(24% 51%, 32% 43%, 44% 55%, 69% 29%, 77% 37%, 44% 71%); } .app[data-lage=passt] { --rand:var(--leise); border-style:dashed; --form:polygon(44% 24%, 56% 24%, 56% 44%, 76% 44%, 76% 56%, 56% 56%, 56% 76%, 44% 76%, 44% 56%, 24% 56%, 24% 44%, 44% 44%); } .app:is([data-lage=an], [data-lage=passt]) .zeichen { display:block; }
 .app[data-lage=fremd] { background:none; color:var(--leise); } .app[data-lage=fremd] .appbild { opacity:.35; filter:grayscale(1); }
 /* Die feste Leiste zum Bestätigen: auf der Startseite und in „Meine Apps“ dieselbe */
-.wahlleiste { position:sticky; bottom:10px; z-index:2; max-width:680px; margin-top:14px; padding:10px 10px 10px 12px; border:1px solid var(--linie); border-radius:16px; background:color-mix(in oklab, var(--flaeche) 94%, var(--tinte)); box-shadow:0 8px 28px #0006; animation:hoch .18s ease-out; }
+.wahlleiste { position:sticky; bottom:10px; z-index:2; max-width:680px; margin-top:14px; padding:10px 10px 10px 12px; border:1px solid var(--linie); border-radius:12px; background:color-mix(in oklab, var(--flaeche) 94%, var(--tinte)); box-shadow:0 8px 28px #0006; animation:hoch .18s ease-out; }
 :root[data-theme=light] .wahlleiste { background:var(--grund); box-shadow:0 8px 28px #0003; }
 @keyframes hoch { from { opacity:0; transform:translateY(12px); } }
 @media (prefers-reduced-motion:reduce) { .wahlleiste { animation:none; } }
 .wahlleiste .zeile { display:flex; align-items:center; gap:10px; }
 .wahlleiste .bilder { display:flex; flex:none; } .wahlleiste .bilder img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 0 2px var(--flaeche); } .wahlleiste .bilder img + img { margin-left:-7px; }
 .wahlleiste .wer { flex:1; min-width:0; font-size:14px; line-height:1.25; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.wahlleiste .los { flex:none; min-width:104px; min-height:46px; border-radius:23px; font-size:16px; }
+.wahlleiste .los { flex:none; min-width:104px; min-height:46px; border-radius:12px; font-size:16px; }
 .womit { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--linie); } .womit p { color:var(--leise); font-size:14px; margin-right:2px; }
-.womit .knopf { display:inline-flex; align-items:center; min-height:38px; padding:4px 16px; border:1px solid var(--linie); border-radius:19px; background:var(--grund); color:var(--tinte); font-size:14px; text-decoration:none; }
+.womit .knopf { display:inline-flex; align-items:center; min-height:38px; padding:4px 16px; border:1px solid var(--linie); border-radius:8px; background:var(--grund); color:var(--tinte); font-size:14px; text-decoration:none; }
 .womit .knopf.haupt { border-color:var(--blau); background:var(--blau); color:var(--auf-blau); }
 .hinweis { margin:0 2px 8px; font-size:14px; line-height:1.4; } .hinweis:empty { display:none; }
 .auswahl { padding-top:8px; padding-bottom:4px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--blau); }
