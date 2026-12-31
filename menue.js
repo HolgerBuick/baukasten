@@ -6,6 +6,8 @@
 // <hb-menue name="…"> zeigt immer in derselben Reihenfolge: Als App installieren · Als Datei herunterladen · App teilen ·
 // Auf allen Geräten (wenn die App stand.js lädt) · Hell oder dunkel · Impressum. Was nur eine App hat, steht daneben, nicht hier drin.
 // Der erste Platz bleibt nie leer: installieren, in der Console „Allein öffnen und installieren“, danach „Ist als App installiert“.
+// Er steht in jeder App an derselben Stelle, ganz oben im Menü, auch wenn die App eigene Knöpfe davor hat: hb-menue setzt ihn selbst
+// unter die Kopfzeile des Fensters (die Zeile mit hb-zu). Ist das Menü eine Seite, trägt sie die Klasse hb-menuseite und sagt mit hb-erster, wo.
 // Merkmale: name, adresse (zum Teilen), datei und datei-zusatz (Download), recht (eigene Impressum-Seite).
 // Fenster: Am Handy kommt jedes von unten (jeder modale <dialog>, sonst Klasse hb-blatt), zu geht es mit ✕ oben rechts (hb-zu)
 // oder durch Antippen daneben. Kopfzeile mit Titel: <div class="hb-kopf"><b class="hb-titel">…</b><button class="hb-zu">✕</button></div>
@@ -22,7 +24,7 @@
 // window.hbSuche.alles = true sagt: Hier ist alles dabei, was die App zeigen kann, allein findet sie dasselbe. Fehlt es, hilft die Console mit den Büchern aus.
 // hbRegister(dinge, namen) sucht in einer Liste nach diesen Regeln, dann braucht hbSuche nur noch die Funde zu beschriften.
 // Eine App, die das Dritte selbst macht, setzt vorher window.hbZurueckSelbst = true.
-// Eine App, die beim Teilen oder Installieren mehr kann, fängt 'hb-teilen' oder 'hb-installieren' mit preventDefault() ab.
+// Eine App, die beim Teilen mehr kann, fängt 'hb-teilen' mit preventDefault() ab. Installieren ist überall gleich.
 (() => {
   if (window.customElements.get('hb-menue')) return;
   const WORTE = {
@@ -47,7 +49,8 @@ html[data-theme=light] .hb-werk.hb-werk.hb-werk>:is(button,a,#_):hover{backgroun
 html[data-theme=light] .hb-werk.hb-werk.hb-werk>:is([aria-pressed=true],[aria-expanded=true],.on,#_){background:color-mix(in srgb,var(--hb-ton) 18%,transparent)}`;
   const STIL = `hb-menue{display:flex;flex-direction:column;gap:8px;margin:8px 0;text-align:center}
 .hb-k{display:flex!important;align-items:center;justify-content:center;gap:6px;box-sizing:border-box!important;width:100%!important;min-height:48px!important;margin:0!important;padding:8px 12px!important;border:1px solid color-mix(in srgb,currentColor 28%,transparent)!important;border-radius:8px!important;background:transparent!important;color:inherit!important;font:inherit!important;font-size:15px!important;line-height:1.25!important;text-align:center!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
-.hb-k[hidden]{display:none!important}:not(hb-menue,.hb-ton)>.hb-k{margin:8px 0 0!important}
+.hb-k[hidden]{display:none!important}:not(hb-menue,.hb-ton,.hb-oben)>.hb-k{margin:8px 0 0!important}
+.hb-oben{display:flex;flex-direction:column;gap:8px;margin:8px 0;text-align:center;grid-column:1/-1}.hb-oben .hb-melde{margin:0;font-size:14px}.hb-oben .hb-melde:empty{display:none}.hb-oben .hb-ist{margin:0;font-size:13px;opacity:.75}
 hb-menue .hb-ton{display:flex;gap:6px}hb-menue .hb-ton .hb-k{flex:1;min-width:0;padding:8px 4px!important}
 hb-menue .hb-k[aria-pressed=true]{background:color-mix(in srgb,currentColor 18%,transparent)!important;border-color:currentColor!important;font-weight:700!important}
 hb-menue .hb-wort{font-size:13px;opacity:.75;margin-top:4px}
@@ -331,16 +334,16 @@ html[data-theme=light] .hb-suchblatt{background:#fff;color:#1b2234;border-color:
 
   window.customElements.define('hb-menue', class extends HTMLElement {
     connectedCallback() { alle.add(this); this.male(); }
-    disconnectedCallback() { alle.delete(this); }
+    disconnectedCallback() { alle.delete(this); this.oben?.remove(); this.oben = null; }
     male() {
       const w = WORTE[(document.documentElement.lang || 'de').startsWith('en') ? 'en' : 'de'];
       const neues = (art, merkmale, text) => { const e = Object.assign(document.createElement(art), merkmale); if (text) e.textContent = text; return e; };
       const knopf = (klasse, text, tun) => neues('button', { type: 'button', className: 'hb-k ' + klasse, onclick: tun }, text);
       const melde = neues('p', { className: 'hb-melde' }); melde.setAttribute('role', 'status');
       const nimmtAb = art => !this.dispatchEvent(new CustomEvent(art, { bubbles: true, cancelable: true }));
+      const hinweis = neues('p', { className: 'hb-melde' }); hinweis.setAttribute('role', 'status');
       const inst = knopf('hb-inst', w.inst, async () => {
-        if (nimmtAb('hb-installieren')) return;
-        if (!angebot) { melde.textContent = apfel() ? w.ios : w.weg; return; }
+        if (!angebot) { hinweis.textContent = apfel() ? w.ios : w.weg; return; }
         const a = angebot; angebot = null; await a.prompt();
         if ((await a.userChoice).outcome === 'accepted') { fertig = true; neu(); }
       });
@@ -367,7 +370,15 @@ html[data-theme=light] .hb-suchblatt{background:#fff;color:#1b2234;border-color:
       const ton = neues('div', { className: 'hb-ton' }); ton.setAttribute('role', 'group'); ton.setAttribute('aria-label', w.ton);
       for (const t of ['dunkel', 'hell', 'auto']) { const k = knopf('', w[t]); k.dataset.aussehen = t; ton.append(k); }
       const recht = neues('a', { className: 'hb-recht', href: this.getAttribute('recht') || 'https://tsoo.de/impressum.html' }, w.recht);
-      this.replaceChildren(...[platz, laden, teilen, geraete, melde, neues('div', { className: 'hb-wort' }, w.ton), ton, recht].filter(Boolean));
+      // Installieren steht in jeder App ganz oben, der Rest dort, wo die App den Block hinsetzt
+      const fenster = this.closest('dialog, .hb-blatt, .hb-menuseite');
+      const erster = fenster?.querySelector('.hb-erster');
+      const kopf = fenster && [...fenster.children].find(k => k.querySelector(':scope > .hb-zu'));
+      this.oben?.remove();
+      this.oben = platz && (erster || kopf) ? neues('div', { className: 'hb-oben' }) : null;
+      this.oben?.append(platz, hinweis);
+      if (this.oben) { if (erster) erster.append(this.oben); else kopf.after(this.oben); }
+      this.replaceChildren(...[...this.oben ? [] : [platz, hinweis], laden, teilen, geraete, melde, neues('div', { className: 'hb-wort' }, w.ton), ton, recht].filter(Boolean));
       window.Aussehen?.male();
     }
   });
