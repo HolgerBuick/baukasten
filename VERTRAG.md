@@ -127,6 +127,13 @@ Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um den B
 
 Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
 
+## Ein Code für alle Apps
+Online gespeichert wird mit **einem** Code (16 Zeichen), ohne Konto. Er steht unter `hb:code` im Speicher der gemeinsamen Adresse; `''` heißt abgemeldet, in allen Apps. `anmeldung.js` (Quelle hier, Kopie in der App) verschlüsselt auf dem Gerät und legt je App eine eigene Datei auf den Server der Lern-App; die Lern-App selbst verwendet denselben Code mit ihrem eigenen Format.
+
+Zwischen Lernen und HumanMed, ebenfalls im gemeinsamen Speicher (beide müssen nicht zugleich offen sein):
+- `hb:kartensets` `[{id, name, ids:["buch/kennung"]}]`: die Lernlisten, die die Lern-App anbietet.
+- `hb:lernliste` `["buch/kennung"]`: was eine andere App zum Lernen vormerkt. Die Lern-App nimmt es in ihre Lernliste und leert den Eintrag.
+
 ## Der Katalog
 `katalog.json` nennt alle Apps (Ansichten) und alle Inhalte. Die Hülle rechnet daraus nur (`platten.js`): welche Apps zusammenpassen und welche Inhalte sie im Hintergrund brauchen. Inhalte sieht man nie selbst, nur die gewählten Apps.
 
