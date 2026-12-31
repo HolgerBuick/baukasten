@@ -127,6 +127,8 @@ pruefe('Jede App hat denselben Konsolen-Knopf', schlecht, set(), 'angleichen, VE
 ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+# Beim Antippen blitzt kein Rechteck auf: menue.js schaltet die Markierung von Android ab, keine App schaltet sie wieder ein
+pruefe('Antippen ohne Rechteck', {'menue.js'}, {'menue.js'} if 'html{-webkit-tap-highlight-color:transparent}' in eigen('menue.js') else set(), 'Regel in menue.js wiederherstellen, VERTRAG.md „Gemeinsame Bedienung“')
 # Installieren ist überall gleich: nur menue.js, keine App zeigt oder fängt etwas Eigenes
 pruefe('Alle Apps installieren auf dieselbe Weise', {p for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chemie', 'index.html', 'js/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'index.html', 'ui.js'),
                                              ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('cube-swap', 'index.html', 'js/baukasten.js'), ('sternwarte', 'index.html', 'js/app.js')]

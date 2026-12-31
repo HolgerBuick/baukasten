@@ -106,6 +106,7 @@ Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um die K
 - **Wie teure Kaufsoftware** (Holger, 30.12.2026) sehen alle Apps und die Konsole aus und lassen sich so bedienen. Fertig ist etwas erst, wenn es diesem Maß auf Bildschirmfotos am Rechner und am Handy standhält:
   - Der breite Bildschirm wird genutzt: keine schmale Spalte neben leerer Fläche.
   - Alles Antippbare antwortet unter der Maus und beim Drücken; Bewegungen sind kurz und weich.
+  - Beim Antippen am Handy blitzt nie ein Rechteck auf (Holger, 31.12.2026): Die Markierung von Android ist in `menue.js` für alle abgeschaltet, gedrückt wird der Knopf selbst heller und etwas kleiner. Keine App schaltet sie wieder ein.
   - Zoomen mit dem Mausrad geht zügig: eine Raste ändert Abstand oder Höhe um rund ein Viertel.
   - Linien und Zeichen auf Karten: gedeckte Farben, dunkle Fassung, weiche Kurven, klare Richtung. Keine grellen oder gestrichelten Laufband-Linien.
 - **Eine Werkzeugleiste** (Holger, 30.12.2026): Knöpfe, die zusammengehören (unten am Bild, an der Seite, unter einem Gerät, Reiter), stehen in einer schwebenden Tafel mit der Klasse `hb-werk` (`hb-senk`: untereinander), ohne eigene Ränder; Gewähltes oder Offenes ist in der Farbe der App getönt. Aussehen und Verhalten stehen in `menue.js`, die App sagt nur, wo die Leiste liegt. Keine App baut sich eigene Knopfreihen. Radio und ChronoGlobe behalten ihre Geräte- und Kartenbedienung.
