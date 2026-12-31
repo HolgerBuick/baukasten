@@ -90,6 +90,7 @@ Geschichte und Videos
 
 Medizin
 - Die meisten Einträge haben noch kein deutsches Video.
+- Bilder aus Wikipedia-Titelbildern: Skelett, Kreislauf und Harnorgane sind drin (2026-12-31). Es fehlen Fortpflanzung, Atmung, Hormone, Verdauung, Abwehr, Haut und Sinne, Zelle: `python3 buecher/suche_bilder.py suchen …`, ansehen, `eintragen`. Wikimedia sperrt dabei zeitweise für 10 Minuten; das Werkzeug wartet. Beschriftete Bilder bekommen `many`.
 - Bilder: nach Wikipedia-Titelbildern bleibt viel offen, dafür gezielt auf Commons suchen.
 - 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT bisher nur Bauch, Kopf, Körperoberfläche und Gehirn: Brustkorb, Becken, Knie, Wirbelsäule fehlen (erst freie Datensätze suchen).
 
@@ -107,7 +108,7 @@ Stand 31.12.2026, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand än
 
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
-  cardiovascular-system             445   Bild  396   Video  350   deutsch  409
+  cardiovascular-system             445   Bild  171   Video  350   deutsch  409
   cell-biology                      337   Bild  122   Video  258   deutsch  290
   biochemistry                      433   Bild  170   Video  317   deutsch  359
   common-diseases                   294   Bild   93   Video   81   deutsch  145
@@ -118,9 +119,9 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   nervous-system                    488   Bild  105   Video  390   deutsch  434
   reproductive-system               426   Bild  243   Video  351   deutsch  384
   respiratory-system                313   Bild  224   Video  245   deutsch  280
-  skeletal-system                   337   Bild  289   Video  280   deutsch  305
+  skeletal-system                   337   Bild  130   Video  280   deutsch  305
   skin-and-senses                   388   Bild  173   Video  313   deutsch  339
-  urinary-system                    335   Bild  259   Video  276   deutsch  317
+  urinary-system                    335   Bild  187   Video  276   deutsch  317
   weltgeschichte-1347-1789           76   Bild   14   Video    0   deutsch    1
   weltgeschichte-1900-1991           71   Bild   13   Video    0   deutsch    0
   weltgeschichte-kontinente          83   Bild   14   Video   26   deutsch   48
