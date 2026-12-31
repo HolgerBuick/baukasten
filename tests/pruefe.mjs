@@ -26,7 +26,7 @@ const offen = p => p.locator('#pfad button').last();
 const heisst = (p, n) => p.waitForFunction(n => document.querySelector('#pfad button:last-child')?.textContent === n, n).catch(async () => assert.fail(`Überschrift ${await offen(p).textContent().catch(() => '–')} statt ${n}`));
 const aktiv = (p, n) => p.locator('.reiter').first().locator(`[aria-pressed=true][aria-label="${n}"]`).waitFor({ state:'attached' });
 const sicht = p => p.frameLocator('#buehne iframe[data-platz="0"]:not([hidden])');
-const lager = async p => { await p.getByRole('button', { name:'Bausteine' }).click(); return p.locator('#lager'); };
+const lager = async p => { await p.getByRole('button', { name:'Meine Apps' }).click(); return p.locator('#lager'); };
 const taste = (l, n) => l.getByRole('button', { name:n, exact:true }).first();
 // Die Seite Chemie liegt draußen; hier genügt eine, die sagt, unter welcher Adresse sie geladen wurde
 const chemieStumm = p => p.route(/\/chemie\//, r => r.fulfill({ contentType:'text/html', body:'<i></i><script>const z = () => document.querySelector("i").textContent = location.hash; addEventListener("hashchange", z); z(); parent.postMessage({ jsonrpc:"2.0", method:"bereit" }, "*")</script>' }));
@@ -201,7 +201,7 @@ pruefe('Lernen setzt die Bibliothek voraus: Sie kommt immer mit, und ohne sie ge
 pruefe('Eigene Bücher: Lernen folgt der Bibliothek auch dort, ohne dass verglichen wird', async p => {
   await seiten(p); await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=lernen'); await p.waitForTimeout(500); const id = await p.evaluate(async () => (await import('./lernformat.js')).eigeneKennung('Mein Bein'));
   await p.evaluate(h => location.hash = h, '#' + id + '/k4'); await heisst(p, 'Gipsverband'); for (const n of [0, 1]) await innen(p, n).getByText('#id=' + id + '/k4').waitFor(); assert.equal(await p.locator('#leiste').isVisible(), false);
-  // Ein eben angelegtes Buch nennt die App sofort, der Baukasten hat es erst einen Moment später gelesen
+  // Ein eben angelegtes Buch nennt die App sofort, die Konsole hat es erst einen Moment später gelesen
   const neu = await p.evaluate(async () => (await import('./lernformat.js')).eigeneKennung('Mein Garten'));
   await legeAn(p, 'Mein Garten', { meta:{ title:'Mein Garten' }, nodes:[{ id:'beet', name:'Beet', parent:null }], edges:[] });
   await innen(p, 0).locator('body').evaluate((_, id) => parent.postMessage({ jsonrpc:'2.0', method:'gewaehlt', params:{ id } }, '*'), neu + '/beet'); await heisst(p, 'Beet'); assert.equal(await p.getByText('Das gibt es hier nicht').isVisible(), false); });
@@ -227,7 +227,7 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
   await radio.click(); assert.equal(await hat(), null, 'angesehen: Hinweis weg'); });
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.ariaLabel))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
-pruefe('Meine Bausteine: sehen, was passt; zu ist gilt; daraus wird eine Gruppe', async p => {
+pruefe('Meine Apps: sehen, was passt; zu ist gilt; daraus wird eine Gruppe', async p => {
   await seiten(p); await p.goto(EIGEN + '?apps=radio,globus'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd passt'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
   await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="0"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt passt an passt passt fremd fremd passt'); await taste(l, 'Schließen').click();
@@ -259,7 +259,7 @@ pruefe('Gruppen: viele werden gekürzt, Kaputtes und Verschwundenes stört nicht
 pruefe('Adressen von früher führen zu denselben Apps', async p => {
   await seiten(p); for (const [alt, neu] of [['medizin', '?apps=humanmed,bibliothek'], ['chemielernen', '?apps=chemie,bibliothek'], ['fernsehkoerper', '?apps=fernseher,bibliothek&mit=lernapp']]) { await p.goto(EIGEN + '?app=' + alt); await p.locator('#pfad button').first().waitFor(); assert.equal(decodeURIComponent(new URL(p.url()).search), neu); }
   await p.goto(EIGEN + '?app=motor'); await p.locator('#gruppen').waitFor(); });
-for (const [teil, namen] of [['mit HumanMed', ['HumanMed', 'Bibliothek', 'ChronoGlobe', 'Radio']], ['mit Radio', ['Radio', 'ChronoGlobe', 'Bibliothek', 'HumanMed']]]) pruefe(`Meine Bausteine: jede Auswahl nacheinander, immer steht genau das da (${teil})`, async p => {
+for (const [teil, namen] of [['mit HumanMed', ['HumanMed', 'Bibliothek', 'ChronoGlobe', 'Radio']], ['mit Radio', ['Radio', 'ChronoGlobe', 'Bibliothek', 'HumanMed']]]) pruefe(`Meine Apps: jede Auswahl nacheinander, immer steht genau das da (${teil})`, async p => {
   await seiten(p); await p.goto(EIGEN + '?app=' + (teil === 'mit Radio' ? 'radioglobus' : 'medizin#skeletal-system/femur')); await titel(p, 1, teil === 'mit Radio' ? 'Radio' : 'Bibliothek'); let zahl = 0;
   // Ein Tipp nach dem anderen, jedes Mal schließen und nachsehen
   for (const n of [0, 1, 2, 1, 3, 0, 2, 1, 3, 2, 0, 1, 2, 3].map(i => namen[i])) {
@@ -304,7 +304,7 @@ pruefe('Was nur eine App kennt, bleibt dort stehen, auch wenn dafür ein Baustei
   await seiten(p); await p.route(/\/chronoglobe\//, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', 'chronoglobe/q1') })); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); await innen(p, 0).getByText('mondlandung').waitFor(); await innen(p, 1).getByText('mondlandung').waitFor();
   const adresse = () => p.frames().find(f => f.url().includes('/chronoglobe/')).evaluate(() => location.hash); await innen(p, 0).getByText('Karte').click(); await p.waitForTimeout(3500); assert.equal(await adresse(), '#id=chronoglobe/q1'); await innen(p, 1).getByText('mondlandung').waitFor(); assert(!await p.locator('#toast').getByText('gibt es hier nicht').isVisible(), 'kein Fehler: Die App zeigt es ja');
   await p.locator('#pfad button').last().click(); await p.waitForTimeout(600); assert.match(await adresse(), /mondlandung/, 'neu gewählt, gilt es wieder für alle'); });
-pruefe('Kopfzeile: kein Haus, ⋯ immer ganz rechts, zur Startseite geht es über die Bausteine', async p => { await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); assert.equal(await p.locator('header > button:visible').count(), 3, 'Lupe, Bausteine, ⋯');
+pruefe('Kopfzeile: kein Haus, ⋯ immer ganz rechts, zur Startseite geht es über „Meine Apps“', async p => { await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek'); await heisst(p, 'Mondlandung'); assert.equal(await p.locator('header > button:visible').count(), 3, 'Lupe, Bausteine, ⋯');
   for (const width of [390, 800, 1280, 1900]) { await p.setViewportSize({ width, height:800 }); const b = await p.locator('header .hb-mehr').boundingBox(); assert(b.x + b.width > width - 14, width + ': ' + JSON.stringify(b)); }
   await p.setViewportSize({ width:390, height:800 }); const l = await lager(p); await l.getByRole('link', { name:'Zur Startseite' }).click(); await p.locator('#gruppen').waitFor(); });
 pruefe('Zum Ausprobieren: Ohne Auswahl stehen ein paar Dinge zum Anfangen da', async p => { await seiten(p); await p.goto(EIGEN + '?apps=globus,bibliothek#alles'); await heisst(p, 'Geschichte entdecken'); await leiste(p).getByText('Zum Ausprobieren:').waitFor(); assert(await frei(p)); await leiste(p).getByRole('button', { name:'Die Pest' }).click(); await heisst(p, 'Die Pest'); await leiste(p).waitFor({ state:'hidden' }); });
@@ -335,7 +335,7 @@ pruefe('Chemie 3D und Bibliothek: Molekül in 3D und dasselbe im Chemie-Buch', a
   assert.equal(await p.locator('#leiste').getByRole('button', { name:'Glukose' }).count(), 0);
   await p.evaluate(() => location.hash = '#biochemistry/water'); await heisst(p, 'Wasser'); await p.evaluate(() => location.hash = '#alles'); await heisst(p, 'Chemie 3D und Bibliothek'); for (const i of [0, 1]) await p.locator('#buehne iframe[data-platz="' + i + '"]:not([hidden])').waitFor(); });
 // ---------- Eigenes abgleichen ----------
-pruefe('Eigenes aus der Lern-App: Baukasten findet Gleiches über lateinische Namen, fragt und merkt es sich', async p => {
+pruefe('Eigenes aus der Lern-App: Konsole findet Gleiches über lateinische Namen, fragt und merkt es sich', async p => {
   await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=humanmed,bibliothek&mit=eigenes'); const d = p.locator('#abgleich'), vergleiche = async () => { const l = await lager(p); await l.getByRole('button', { name:'Eigenes vergleichen' }).click(); };
   // Der Hinweis steht in der Zeile über der Bühne, und das Eigene ist gleich offen
   await heisst(p, 'Mein Bein'); await p.locator('#leiste').getByText('2 deiner Einträge gibt es anscheinend schon.').waitFor(); await p.locator('#leiste').getByRole('button', { name:'Vergleichen' }).click();
@@ -346,7 +346,7 @@ pruefe('Eigenes aus der Lern-App: Baukasten findet Gleiches über lateinische Na
   assert(adressen().some(u => u.endsWith('#s=skeletal-system/femur')) && adressen().some(u => /de\.html\?part=read#id=eigen-mein-bein-\w+\/k1$/.test(u)), adressen().join(' '));
   await p.reload(); await heisst(p, 'Femur (Knochen)'); await p.waitForTimeout(1500); assert.equal(await leiste(p).getByRole('button', { name:'Vergleichen' }).count(), 0);
   await p.locator('#pfad button').first().click(); await leiste(p).getByText('Von dir:').waitFor(); assert.equal(await leiste(p).getByRole('button', { name:/backup|Mitgeliefert/ }).count(), 0); await leiste(p).getByRole('button', { name:'Mein Bein' }).click(); await heisst(p, 'Mein Bein');
-  // In „Meine Bausteine“ lässt es sich ändern
+  // In „Meine Apps“ lässt es sich ändern
   await vergleiche(); assert.equal(await d.getByLabel(/^Femur/).isChecked(), true); assert.equal(await d.getByLabel(/^Zelle/).isChecked(), false); await d.getByLabel(/^Femur/).uncheck(); await d.getByRole('button', { name:'Nichts verbinden' }).click(); await d.waitFor({ state:'hidden' });
   await vergleiche(); assert.equal(await d.getByLabel(/^Femur/).isChecked(), false); });
 pruefe('Platz am Handy: eine Ansicht groß, Fenster offen, Tastatur offen, wieder teilen', async p => {
@@ -399,14 +399,14 @@ pruefe('Vermittlung: kaputte, falsche und wirre Module schaden dem Rest nicht', 
     await s('probe'); const [v, k, w] = [await s('version'), await s('kaputt'), await s('wirr')], [b, x] = await h.dinge(['probe/b', 'wirr/a']);
     return { version:v.fehler, kaputt:k.fehler, doppelt:w.doppelt.map(p => p.id), pakete:h.pakete().map(p => p.id), b:b.name, wirr:x.name, probe:(await h.suche('Pyramide')).map(d => d.id), teile:(await h.teile({ ids:['probe/a'] })).dinge.map(d => d.name) }; });
   assert.match(r.version, /Vertrag 99/); assert.match(r.kaputt, /meldet sich nicht/); assert.deepEqual([r.doppelt, r.pakete, r.b, r.wirr, r.probe, r.teile], [['probe'], ['probe', 'wirr'], 'Pyramide', '<img src=x onerror=alert(1)>', ['probe/b'], ['Pyramide', 'Allein']]); }, /absichtlich kaputt/);
-pruefe('Bücher nicht erreichbar: Die Apps gehen trotzdem, „Meine Bausteine“ sagt warum', async p => { await seiten(p); await p.route(REGAL, r => r.abort()); await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await innen(p, 0).getByText('#s=skeletal-system/femur').waitFor(); await p.locator('#bausteine i').waitFor(); const l = await lager(p); await l.getByText(/^Körper-Bücher: /).waitFor(); }, /Failed to load|ERR_FAILED/);
+pruefe('Bücher nicht erreichbar: Die Apps gehen trotzdem, „Meine Apps“ sagt warum', async p => { await seiten(p); await p.route(REGAL, r => r.abort()); await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await innen(p, 0).getByText('#s=skeletal-system/femur').waitFor(); await p.locator('#bausteine i').waitFor(); const l = await lager(p); await l.getByText(/^Körper-Bücher: /).waitFor(); }, /Failed to load|ERR_FAILED/);
 pruefe('Vermittlung: spätes Modul, Nachrücken bei doppeltem Paket, Fähigkeit fehlt', async p => {
   await p.goto(EIGEN + 'tests/leer.html'); const r = await p.evaluate(async () => { const { Huelle } = await import('/kern.js'), h = new Huelle(), aus = {};
     const s = await h.stecke({ adresse:'module/spaet.html' }, null, 600); aus.vorher = s.fehler; await new Promise(j => setTimeout(j, 1500)); aus.nachher = [s.fehler, h.pakete().map(p => p.id)];
     const a = await h.stecke({ adresse:'module/probe.html' }), b = await h.stecke({ adresse:'module/probe.html' }); aus.doppelt = [a.pakete.length, b.pakete.length, b.doppelt.length]; h.ziehe(a); aus.danach = [b.pakete.length, (await h.dinge(['probe/b']))[0]?.name];
     aus.kannNicht = await b.leitung.frage('fliegen').catch(f => f.message); aus.wer = [await h.waehle('probe/b'), await h.waehle('nix/da')]; return aus; });
   assert.deepEqual(r, { vorher:'meldet sich nicht', nachher:[undefined, ['spaet']], doppelt:[1, 0, 1], danach:[1, 'Pyramide'], kannNicht:'„fliegen“ kann ich nicht', wer:[true, false] }); });
-pruefe('Ohne Netz: Server aus, der Baukasten läuft weiter', async p => {
+pruefe('Ohne Netz: Server aus, die Konsole läuft weiter', async p => {
   const HIER = 'http://localhost:8813/', s = await starte(8813); await p.goto(HIER); await p.getByText('Die App läuft auch ohne Internet').waitFor(); await p.evaluate(() => navigator.serviceWorker.ready);
   // Jede Datei der App ist gespeichert, auch die eines neuen Bausteins
   const da = await p.evaluate(async () => (await (await caches.open((await caches.keys()).find(k => k.startsWith('baukasten-app-')))).keys()).map(k => new URL(k.url).pathname.slice(1))), soll = ['ansichten', 'quellen', 'inhalte', 'bilder'].flatMap(o => fs.readdirSync(o).filter(d => /\.(html|js|json)$|^app-/.test(d)).map(d => o + '/' + d)).concat(fs.readdirSync('.').filter(d => /\.(html|js|json|css)$/.test(d) && d !== 'sw.js'));

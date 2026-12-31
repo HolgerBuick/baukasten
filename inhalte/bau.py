@@ -1,4 +1,4 @@
-"""Erzeugt die Listen, die der Baukasten von den anderen Projekten braucht. python3 inhalte/bau.py
+"""Erzeugt die Listen, die die Konsole von den anderen Projekten braucht. python3 inhalte/bau.py
 HumanMed, Chemie und das gemeinsame Regal (colab-knowledge-graph, buecher/) müssen auf neuestem Stand neben diesem Projekt liegen, sonst bricht es ab.
 Ob danach alles zusammenpasst, sagt python3 tests/bezuege.py."""
 import json, os, re, sys

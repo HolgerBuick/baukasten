@@ -1,5 +1,5 @@
 // Eine Suche für alles: fragt jede offene App nach dem, was sie zeigen kann, und macht daraus eine Liste, in der jede Sache einmal steht (VERTRAG.md, „Gemeinsame Bedienung“).
-// Der Baukasten sucht nicht selbst. Nur solange eine App ihre Suche noch nicht mitbringt oder noch lädt, hilft er mit den Büchern aus, und nur mit dem, was diese App zeigen kann.
+// Die Konsole sucht nicht selbst. Nur solange eine App ihre Suche noch nicht mitbringt oder noch lädt, hilft sie mit den Büchern aus, und nur mit dem, was diese App zeigen kann.
 const GEDULD = 20000, PAUSE = 350, LISTE = 40, warte = ms => new Promise(ja => setTimeout(ja, ms)), klein = s => s.trim().toLowerCase();
 
 /** antworten: Map(app → {treffer:[{nr, name, text, id, guete, auch}], alles}), buch: Dinge aus den Quellen mit `guete` und `auch`, zeigt: Map(id → [app]), gleich: id → gemeinsamer Schlüssel für Dasselbe.

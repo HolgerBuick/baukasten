@@ -1,4 +1,4 @@
-// „Meine Bausteine“: welche Apps gerade zusammen offen sind und wie ihre Gruppe heißt. Was zusammenpasst, rechnet platten.js aus.
+// „Meine Apps“: welche Apps gerade zusammen offen sind und wie ihre Gruppe heißt. Was zusammenpasst, rechnet platten.js aus.
 import { h, aussehenWahl, bildchen, ZEICHEN } from './ansicht.js';
 import { appwahl, namensfeld } from './wahl.js';
 
@@ -11,7 +11,7 @@ export function lager(dialog, { platten:P, apps, fehler, gruppe, nenne, kaputt, 
   function male() {
     const wo = dialog.scrollTop, g = gruppe();
     dialog.replaceChildren(...[
-      h('div.kopf', null, h('h2', null, 'Meine Bausteine'), h('button.rund.hb-zu', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZEICHEN.zu))),
+      h('div.kopf', null, h('h2', null, 'Meine Apps'), h('button.rund.hb-zu', { onclick:() => dialog.close(), ariaLabel:'Schließen' }, bildchen(ZEICHEN.zu))),
       h('p.unter', null, 'Tippe an, welche Apps zusammen offen sein sollen.'), h('div.auswahl', null, wahl.teile),
       kaputt().map(k => h('p.schlecht', null, `${k.name}: ${k.text}`)),
       vergleiche().map(v => h('div.tun', null, h('button.knopf', { onclick:v.tu }, v.name))),

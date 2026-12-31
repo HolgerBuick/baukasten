@@ -1,7 +1,7 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Eigene Inhalte der Lern-App</title>
 <script type="module">
 // Was jemand in der Lern-App selbst angelegt hat. Es liegt nur auf diesem Gerät, in ihrem Speicher (IndexedDB `wg_main`), und wird hier nur gelesen.
-// Lern-App und Baukasten teilen sich die Adresse, darum geht das. Einstellungen: katalog (Verzeichnis der mitgelieferten Datensätze, die nicht als eigene zählen)
+// Lern-App und Konsole teilen sich die Adresse, darum geht das. Einstellungen: katalog (Verzeichnis der mitgelieferten Datensätze, die nicht als eigene zählen)
 import { Vorrat, quelle, liesJson } from '../quelle.js';
 import { uebersetze, eigeneKennung, MERKMALE } from '../lernformat.js';
 const v = new Vorrat(); let fertig, mitgeliefert = new Set(), stand = ''; const bereit = new Promise(ja => fertig = ja);

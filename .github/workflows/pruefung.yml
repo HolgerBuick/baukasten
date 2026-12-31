@@ -1,4 +1,4 @@
-# Täglich: Passt der Baukasten noch zu den Nachbarprojekten (tests/bezuege.py)? Wenn nicht, legt GitHub eine Meldung an (Issue).
+# Täglich: Passt die Konsole noch zu den Nachbarprojekten (tests/bezuege.py)? Wenn nicht, legt GitHub eine Meldung an (Issue).
 name: Tagesprüfung
 on:
   schedule:
@@ -18,7 +18,7 @@ jobs:
       - name: Prüfen und melden
         env:
           GH_TOKEN: ${{ github.token }}
-          TITEL: 'Tagesprüfung: Im Baukasten fehlt etwas'
+          TITEL: 'Tagesprüfung: In der Konsole fehlt etwas'
         run: |
           if python3 tests/bezuege.py > ergebnis.txt 2>&1; then ok=ja; else ok=nein; fi
           cat ergebnis.txt
@@ -27,7 +27,7 @@ jobs:
             if [ -n "$nr" ]; then gh issue close "$nr" --comment 'Alles passt wieder zusammen.'; fi
             exit 0
           fi
-          { echo 'Die Nachbarprojekte und der Baukasten passen nicht mehr zusammen. Sag Claude: „Behebe die Meldung der Tagesprüfung.“'
+          { echo 'Die Nachbarprojekte und die Konsole passen nicht mehr zusammen. Sag Claude: „Behebe die Meldung der Tagesprüfung.“'
             echo; echo '```'; grep -v '^gut' ergebnis.txt | tail -c 20000; echo '```'; } > meldung.md
           if [ -n "$nr" ]; then gh issue edit "$nr" --body-file meldung.md
           else gh issue create --title "$TITEL" --body-file meldung.md; fi

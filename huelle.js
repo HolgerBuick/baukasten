@@ -31,7 +31,7 @@ if (app) starteApp(); else {
 }
 
 function starteApp() {
-  $('app').hidden = false; document.title = app.name + ' · Baukasten';
+  $('app').hidden = false; document.title = app.name + ' · Konsole';
   const huelle = new Huelle(), buehne = $('buehne'), neueWahl = letzte(), neueSuche = letzte();
   let ding = null, ahnen = [], treffer = [], beobachtet = null, sichten = '';
   const wege = id => '#' + encodeURIComponent(id).replaceAll('%2F', '/'), ausAdresse = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } };
@@ -385,7 +385,7 @@ function starteApp() {
   }
   function maleUebersicht() {
     wahlGilt(); ding = null; ahnen = []; huelle.wahl = null; if (beobachtet) huelle.beobachte([beobachtet], false); beobachtet = null;
-    zeigeGanz(); maleLeiste(); malePfad(); document.title = app.name + ' · Baukasten';
+    zeigeGanz(); maleLeiste(); malePfad(); document.title = app.name + ' · Konsole';
   }
   const wahlGilt = letzte(), bereitAlle = () => huelle.module.every(m => m.kann.length || m.fehler);
 
@@ -403,7 +403,7 @@ function starteApp() {
     ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     holeDazu([id, ...amAnderenEnde(id)]);
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
-    $('treffer').hidden = true; document.title = d.name + ' · Baukasten';
+    $('treffer').hidden = true; document.title = d.name + ' · Konsole';
     if (beobachtet !== id) { if (beobachtet) huelle.beobachte([beobachtet], false); huelle.beobachte([beobachtet = id], true); }
     const kette = [], gesehen = new Set([id]); ahnen = []; malePfad();
     sucheWeiter(d).catch(console.error); suchAnsichten(id, { melder });
@@ -460,14 +460,14 @@ function starteApp() {
   feld.onkeydown = e => { if (e.key === 'Escape') { aus.hidden = true; feld.blur(); sucheZu(); } if (e.key === 'Enter') { const b = aus.querySelector('button'); if (!aus.hidden && b) b.click(); else suche(); } };
   addEventListener('pointerdown', e => { if (!aus.contains(e.target) && e.target !== feld) { aus.hidden = true; if (!feld.parentElement.contains(e.target)) sucheZu(); } }); addEventListener('blur', () => { if (document.activeElement?.tagName === 'IFRAME') sucheZu(); });
 
-  // ---------- Meine Bausteine ----------
+  // ---------- Meine Apps ----------
   function fehlerVon(m) {
     const t = m && (m.fehler || m.stoerung); if (t) return t.charAt(0).toUpperCase() + t.slice(1);
-    return m?.doppelt.length && !imWechsel() ? `„${m.doppelt.map(p => p.name).join('“, „')}“ gibt es schon von einem anderen Baustein` : null;
+    return m?.doppelt.length && !imWechsel() ? `„${m.doppelt.map(p => p.name).join('“, „')}“ gibt es schon von einer anderen App` : null;
   }
   const bausteine = lager($('lager'), { platten:P, fehler:id => fehlerVon(modulVon(id)), kaputt:() => themen().map(t => ({ name:P.k(t).name, text:fehlerVon(modulVon(t)) })).filter(k => k.text),
     apps:{ ids:() => app.apps, themen, wechsle:wechsleApps, keine:() => location.href = './' },
-    gruppe:() => app.apps.length > 1 ? app : null, nenne:name => { gruppen.merke(app); app = { ...app, name:gruppen.nenne(app.adresse, name) }; malePfad(); if (!ding) document.title = app.name + ' · Baukasten'; },
+    gruppe:() => app.apps.length > 1 ? app : null, nenne:name => { gruppen.merke(app); app = { ...app, name:gruppen.nenne(app.adresse, name) }; malePfad(); if (!ding) document.title = app.name + ' · Konsole'; },
     vergleiche:() => themen().map(modulVon).filter(m => istEigen(m) && m.kannst('namen') && !m.stoerung).map(modul => ({ name:'Eigenes vergleichen', tu:() => { $('lager').close(); frageNach({ modul }); } })) });
   $('bausteine').onclick = bausteine.oeffne;
 

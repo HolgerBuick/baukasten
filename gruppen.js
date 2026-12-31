@@ -23,7 +23,7 @@ export class Gruppen {
     if (!u.has('apps')) { const alt = this.#frueher[u.get('app')]; if (!alt) return undefined; u = new URLSearchParams(alt.slice(1)); }
     return this.#P.zusammen(u.get('apps').split(','), u.get('mit')?.split(','));
   }
-  /** Diese Apps zusammen, mit dem Namen, den sie hier tragen. `vonSelbst` ist der Name, den der Baukasten vorgibt. */
+  /** Diese Apps zusammen, mit dem Namen, den sie hier tragen. `vonSelbst` ist der Name, den die Konsole vorgibt. */
   von(apps, mit) {
     const g = this.#P.zusammen(apps, mit); if (!g) return undefined;
     const vonSelbst = this.#vor.get(g.adresse) ?? g.name; return { ...g, vonSelbst, name:this.#lies().namen[g.adresse] ?? vonSelbst };
@@ -38,7 +38,7 @@ export class Gruppen {
     if (!(g?.apps.length > 1)) return; const d = this.#lies();
     this.#schreib({ ...d, eigene:[g.adresse, ...d.eigene.filter(a => a !== g.adresse)], weg:d.weg.filter(a => a !== g.adresse) });
   }
-  /** Ein leerer Name stellt den zurück, den der Baukasten vorgibt. Gibt den Namen, der jetzt gilt. */
+  /** Ein leerer Name stellt den zurück, den die Konsole vorgibt. Gibt den Namen, der jetzt gilt. */
   nenne(adresse, name) {
     const d = this.#lies(); name = name.trim().replace(/\s+/g, ' ').slice(0, 80); delete d.namen[adresse];
     if (name && name !== this.vonAdresse(adresse)?.vonSelbst) d.namen[adresse] = name;

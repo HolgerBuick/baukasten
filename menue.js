@@ -1,25 +1,25 @@
-// Das Gemeinsame im Menü ⋯ und in der Leiste oben jeder App (baukasten VERTRAG.md, „Gemeinsame Bedienung“). Liegt nur im Baukasten, die Apps laden sie von /baukasten/.
-// Die Leiste: links der Name (Klasse hb-name), rechts Lego-Knopf (bk-knopf) und ⋯ (hb-mehr), Knöpfe mit Klasse hb-rund.
+// Das Gemeinsame im Menü ⋯ und in der Leiste oben jeder App (baukasten VERTRAG.md, „Gemeinsame Bedienung“). Liegt nur in der Konsole, die Apps laden sie von /baukasten/.
+// Die Leiste: links der Name (Klasse hb-name), rechts Konsolen-Knopf (bk-knopf) und ⋯ (hb-mehr), Knöpfe mit Klasse hb-rund.
 // Maße und Schrift stehen hier; wo die Leiste liegt und welche Farben sie hat, sagt die App: oben 8px (plus Rand des Geräts), seitlich 10px, Abstand 8px.
 // Werkzeugleisten tragen die Klasse hb-werk (siehe WERKSTIL).
 // Eigene Knöpfe einer App im Menü ⋯ bekommen die Klasse hb-k, dann sehen sie aus wie die gemeinsamen.
 // <hb-menue name="…"> zeigt immer in derselben Reihenfolge: Als App installieren · Als Datei herunterladen · App teilen ·
 // Auf allen Geräten (wenn die App stand.js lädt) · Hell oder dunkel · Impressum. Was nur eine App hat, steht daneben, nicht hier drin.
-// Der erste Platz bleibt nie leer: installieren, im Baukasten „Allein öffnen und installieren“, danach „Ist als App installiert“.
+// Der erste Platz bleibt nie leer: installieren, in der Konsole „Allein öffnen und installieren“, danach „Ist als App installiert“.
 // Merkmale: name, adresse (zum Teilen), datei und datei-zusatz (Download), recht (eigene Impressum-Seite).
 // Fenster: Am Handy kommt jedes von unten (jeder modale <dialog>, sonst Klasse hb-blatt), zu geht es mit ✕ oben rechts (hb-zu)
 // oder durch Antippen daneben. Kopfzeile mit Titel: <div class="hb-kopf"><b class="hb-titel">…</b><button class="hb-zu">✕</button></div>
 // Aufklapp-Listen (<select>) sehen in jeder App gleich aus und kommen am Handy von unten.
 // Zurück-Taste: 1. schließt das zuletzt Geöffnete (Fenster wie oben; alles andere mit data-hb-zurueck="Wähler des Knopfs, der es schließt"),
 // 2. geht durch die Ansichten rückwärts (history.pushState, das macht die App selbst), 3. verlässt die installierte App erst beim zweiten Mal.
-// Suche: <hb-suche platz="Struktur suchen"> links vom Lego-Knopf ist in jeder App dieselbe Lupe mit demselben Fenster: Sie fragt window.hbSuche und zeigt die Funde.
+// Suche: <hb-suche platz="Struktur suchen"> links vom Konsolen-Knopf ist in jeder App dieselbe Lupe mit demselben Fenster: Sie fragt window.hbSuche und zeigt die Funde.
 // Mit dem Merkmal `breit` steht neben der Lupe, was man suchen kann. window.hbSuche.mehr = text => Element hängt unten etwas an (z. B. „im Internet suchen“).
-// Im Baukasten gibt es nur ein Suchfeld, das oben. Das der App (hb-suche als Element oder Klasse) ist dort weg. Damit nichts verloren geht, fragt der Baukasten sie mit:
+// In der Konsole gibt es nur ein Suchfeld, das oben. Das der App (hb-suche als Element oder Klasse) ist dort weg. Damit nichts verloren geht, fragt die Konsole sie mit:
 // window.hbSuche = text => [{ name, text, id, tu, guete, auch }] (auch als Promise), das Beste zuerst. `id` wie bei `gewaehlt`, `tu` öffnet den Fund und meldet ihn
 // wie nach dem Antippen. `guete` (0 = genau so heißt es, je höher, desto schlechter) rechnet hbGuete aus, `auch` ist der andere Name, unter dem es gefunden wurde.
-// Kommt noch mehr, weil gerade geladen wird, trägt die Liste `laedt = true`: Der Baukasten zeigt sie schon und fragt gleich noch einmal.
+// Kommt noch mehr, weil gerade geladen wird, trägt die Liste `laedt = true`: Die Konsole zeigt sie schon und fragt gleich noch einmal.
 // `aehnlich` an der Liste sagt: Genau das gibt es nicht, aber Ähnliches.
-// window.hbSuche.alles = true sagt: Hier ist alles dabei, was die App zeigen kann, allein findet sie dasselbe. Fehlt es, hilft der Baukasten mit den Büchern aus.
+// window.hbSuche.alles = true sagt: Hier ist alles dabei, was die App zeigen kann, allein findet sie dasselbe. Fehlt es, hilft die Konsole mit den Büchern aus.
 // hbRegister(dinge, namen) sucht in einer Liste nach diesen Regeln, dann braucht hbSuche nur noch die Funde zu beschriften.
 // Eine App, die das Dritte selbst macht, setzt vorher window.hbZurueckSelbst = true.
 // Eine App, die beim Teilen oder Installieren mehr kann, fängt 'hb-teilen' oder 'hb-installieren' mit preventDefault() ab.
@@ -261,7 +261,7 @@ ${WAHL} option{min-height:48px;font-size:16px}}}`;
       return aus.sort((a, b) => a.guete - b.guete || a.lang - b.lang || a.i - b.i).slice(0, anzahl);
     };
   };
-  // Der Baukasten sucht hier mit. Nur Seiten derselben Adresse dürfen fragen: Die Funde können Eigenes enthalten.
+  // Die Konsole sucht hier mit. Nur Seiten derselben Adresse dürfen fragen: Die Funde können Eigenes enthalten.
   const funde = new Map(); let fund = 0;
   if (drin) addEventListener('message', async e => {
     const { jsonrpc, id, method, params } = e.data ?? {}; if (jsonrpc !== '2.0' || e.source !== window.parent || e.origin !== location.origin) return;
@@ -273,7 +273,7 @@ ${WAHL} option{min-height:48px;font-size:16px}}}`;
     window.parent.postMessage({ jsonrpc: '2.0', id, result: { treffer, laedt: !!l.laedt, alles: !!window.hbSuche?.alles } }, e.origin);
   });
   const alle = new Set(), neu = () => alle.forEach(m => m.male());
-  // Die Lupe allein: dasselbe hbSuche, das auch der Baukasten fragt, also dieselben Funde
+  // Die Lupe allein: dasselbe hbSuche, das auch die Konsole fragt, also dieselben Funde
   const SUCHE = { de: { suchen: 'Suchen', zu: 'Schließen', nichts: 'Nichts gefunden.', aehnlich: 'Nichts gefunden. Ähnlich:', laedt: 'Suche …', auch: 'auch' }, en: { suchen: 'Search', zu: 'Close', nichts: 'Nothing found.', aehnlich: 'Nothing found. Similar:', laedt: 'Searching …', auch: 'also' } };
   const LUPE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
   const SUCHSTIL = `hb-suche{display:block;flex:none;pointer-events:auto}hb-suche[breit]{flex:0 1 420px;min-width:44px;margin-left:auto}
@@ -344,7 +344,7 @@ html[data-theme=light] .hb-suchblatt{background:#fff;color:#1b2234;border-color:
         const a = angebot; angebot = null; await a.prompt();
         if ((await a.userChoice).outcome === 'accepted') { fertig = true; neu(); }
       });
-      // Nie einfach weg, sonst sucht man den Knopf: Im Baukasten führt er zur App allein, ist sie installiert, steht das da.
+      // Nie einfach weg, sonst sucht man den Knopf: In der Konsole führt er zur App allein, ist sie installiert, steht das da.
       const adresse = () => this.getAttribute('adresse') || location.origin + location.pathname.replace(/index\.html$/, '');
       const platz = location.protocol === 'file:' ? null
         : drin ? neues('a', { className: 'hb-k hb-inst', href: adresse(), target: '_blank', rel: 'noopener' }, w.allein)
@@ -362,7 +362,7 @@ html[data-theme=light] .hb-suchblatt{background:#fff;color:#1b2234;border-color:
         } catch (f) { if (f.name !== 'AbortError') melde.textContent = url; }
       });
       teilen.hidden = drin;
-      // In jeder App derselbe Weg zum Abgleich (stand.js). Im Baukasten steht er einmal, in dessen Menü.
+      // In jeder App derselbe Weg zum Abgleich (stand.js). In der Konsole steht er einmal, in dessen Menü.
       const geraete = window.hbStand && !drin && location.protocol !== 'file:' && knopf('hb-geraete', w.alle, () => { this.closest('dialog')?.close(); window.hbStand.oeffne(); });
       const ton = neues('div', { className: 'hb-ton' }); ton.setAttribute('role', 'group'); ton.setAttribute('aria-label', w.ton);
       for (const t of ['dunkel', 'hell', 'auto']) { const k = knopf('', w[t]); k.dataset.aussehen = t; ton.append(k); }

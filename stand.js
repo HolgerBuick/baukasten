@@ -1,5 +1,5 @@
 // Speichern und Abgleichen für alle Apps (VERTRAG.md, „Speichern und Abgleichen“). Liegt nur hier, die Apps laden sie von /baukasten/:
-//   <script src="/baukasten/stand.js" data-app="cubeswap"></script>   vor menue.js, so steht im Menü ⋯ „Auf allen Geräten“.
+//   als <script src="/baukasten/stand.js" data-app="cubeswap"> vor menue.js, so steht im Menü ⋯ „Auf allen Geräten“.
 // Eine App speichert wie immer in localStorage. Was davon auf alle Geräte mitwandert und wie zwei Stände zusammenkommen,
 // steht unten im Verzeichnis, nirgends sonst. Ändert sich etwas von außen, meldet das Fenster `hb-stand` ({ keys }):
 // Die App liest dann neu, was sie davon im Arbeitsspeicher hält, sonst schreibt sie den alten Stand zurück.
@@ -25,8 +25,9 @@
     chemie: { mit:{ 'chemie:netz':{ liste:'id' } }, geraet:['chemie:art', 'chemie:buchstaben', 'chemie:zuletzt'] },
     globus: { mit:{}, geraet:['sprache', 'name'] },
     sternwarte: { mit:{}, geraet:[] },
-    // Die Lern-App gleicht ihre Lernstände selbst ab (live, je Karte), mit demselben Code
-    lernapp: { mit:{}, geraet:['wg_*'] },
+    // Die Lern-App speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,
+    // Live und Fenster sind dieselben. `eigen`: Name ihrer Datei beim Server, `auch`: was sie dort sonst noch ablegt
+    lernapp: { mit:{}, geraet:['wg_*'], eigen:'lernapp', auch:['lernapp-share:'] },
   };
 
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE = 'hb:code', ALT = 200 * 864e5;
@@ -118,8 +119,10 @@
   const code = () => lies(lade(CODE)), zeige = c => c.match(/.{4}/g)?.join('-') ?? '';
   const sha = async t => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
   const durch = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
-  const kennung = async (name, c) => [...await sha(`hb-stand-${name}-id:${c}`)].map(b => b.toString(16).padStart(2, '0')).join('');
-  const schluessel = async (name, c) => crypto.subtle.importKey('raw', await sha(`hb-stand-${name}-key:${c}`), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const stamm = name => APPS[name].eigen ?? 'hb-stand-' + name;
+  const hex = async t => [...await sha(t)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const kennung = (name, c) => hex(`${stamm(name)}-id:${c}`);
+  const schluessel = async (name, c) => crypto.subtle.importKey('raw', await sha(`${stamm(name)}-key:${c}`), 'AES-GCM', false, ['encrypt', 'decrypt']);
   async function hole(pfad, o = {}, frist = 20000) {
     const a = new AbortController(), t = setTimeout(() => a.abort(), frist);
     try { return await fetch(server() + '/' + pfad, { ...o, signal:a.signal, credentials:'omit', referrerPolicy:'no-referrer' }); } finally { clearTimeout(t); }
@@ -136,11 +139,34 @@
 
   // ---------- Ablauf ----------
   const laeuft = new Map(), nochmal = new Set(), uhr = new Map(), fassung = new Map(), zuletzt = new Map(), fehler = new Set(), gesehen = new Map();
+  const quellen = new Map(), zuGross = new Set();
   let abgeglichen = 0;
-  const status = () => ({ code:code(), zustand:!code() ? 'aus' : fehler.size ? 'fehler' : laeuft.size || uhr.size ? 'laeuft' : 'gleich', zeit:abgeglichen });
+  const status = () => ({ code:code(), zustand:!code() ? 'aus' : zuGross.size ? 'gross' : fehler.size ? 'fehler' : laeuft.size || uhr.size ? 'laeuft' : 'gleich', zeit:abgeglichen });
   const neuerStatus = () => dispatchEvent(new CustomEvent('hb-stand-status', { detail:status() }));
+  // Eine App mit eigenem Speicher: Sie mischt, hier laufen Holen, Entschlüsseln, Speichern und das Wiederholen bei Gleichzeitigkeit
+  async function einmalEigen(name, q, c) {
+    const id = await kennung(name, c);
+    for (let i = 0; i < 4; i++) {
+      if (q.gesperrt?.()) return false;
+      const stand = q.fassung(c), g = await hole(id, { headers:stand ? { 'x-version':stand } : {} });
+      if (!g.ok && g.status !== 404) throw Error('http ' + g.status);
+      const ver = g.status === 404 ? 'new' : g.headers.get('x-version');
+      const fern = g.status === 200 ? await auf(name, c, new Uint8Array(await g.arrayBuffer())) : g.status === 404 ? null : undefined;   // undefined: unverändert
+      if (code() !== c) return false;
+      const r = await q.mische(fern, c); if (!r) return false;
+      if (r.hoch === null) { fassung.set(name, ver); await r.fertig(ver); return true; }
+      const u = await zu(name, c, r.hoch); if (u.length > 4e6) throw Error('zu gross');
+      if (code() !== c) return false;
+      const p = await hole(id, { method:'PUT', headers:{ 'x-version':ver }, body:u });
+      zuletzt.set(name, Date.now());
+      if (p.ok) { const neu = p.headers.get('x-version'); fassung.set(name, neu); await r.fertig(neu); return true; }
+      if (p.status !== 409) throw Error('http ' + p.status);
+    }
+    throw Error('belegt');
+  }
   async function einmal(name) {
     const c = code(); if (!c) return false;
+    if (APPS[name].eigen) { const q = quellen.get(name); return q ? einmalEigen(name, q, c) : false; }
     const id = await kennung(name, c);
     for (let i = 0; i < 4; i++) {
       const g = await hole(id); if (!g.ok && g.status !== 404) throw Error('http ' + g.status);
@@ -160,13 +186,13 @@
   function gleiche(name) {
     clearTimeout(uhr.get(name)); uhr.delete(name);
     if (laeuft.has(name)) { nochmal.add(name); return laeuft.get(name); }
-    const p = einmal(name).then(ok => { fehler.delete(name); if (ok) abgeglichen = Date.now(); return ok; }, f => { console.warn('stand', name, f); fehler.add(name); return false; })
+    const p = einmal(name).then(ok => { fehler.delete(name); zuGross.delete(name); if (ok) abgeglichen = Date.now(); return ok; }, f => { console.warn('stand', name, f); fehler.add(name); if (f.message === 'zu gross') zuGross.add(name); return false; })
       .finally(() => { laeuft.delete(name); if (nochmal.delete(name)) bald(name); neuerStatus(); });
     laeuft.set(name, p); neuerStatus(); return p;
   }
   const alles = () => code() ? Promise.all(namen.map(gleiche)).then(l => l.every(Boolean)) : Promise.resolve(false);
   // Gesammelt hochladen, höchstens alle 4 Sekunden, auch wenn eine App laufend speichert
-  function bald(name) { if (code() && !uhr.has(name)) uhr.set(name, setTimeout(() => gleiche(name), Math.max(800, (zuletzt.get(name) ?? 0) + 4000 - Date.now()))); }
+  function bald(name) { if (live() && code() && !uhr.has(name)) { uhr.set(name, setTimeout(() => gleiche(name), Math.max(800, (zuletzt.get(name) ?? 0) + 4000 - Date.now()))); neuerStatus(); } }
   function pruefe() {
     for (const name of namen) {
       let anders = false;
@@ -174,14 +200,16 @@
       if (anders && sieh(name).neu) bald(name);
     }
   }
-  // Live: Die sichtbare App wartet beim Server, bis ein anderes Gerät etwas speichert. Was alle teilen, holt im Baukasten nur das äußere Fenster.
+  // Live: Die sichtbare App wartet beim Server, bis ein anderes Gerät etwas speichert. Was alle teilen, holt in der Konsole nur das äußere Fenster.
   const warte = ms => new Promise(ja => setTimeout(ja, ms)), wartet = new Set();
   const sichtbar = () => document.visibilityState === 'visible';
+  const live = () => window.HB_LIVE !== false;   // Prüfungen stellen ihn ab und gleichen von Hand ab
   async function lausche(name) {
     if (wartet.has(name) || drin && name === 'alle' && app !== 'alle') return;
     wartet.add(name);
     try {
-      while (code() && sichtbar()) {
+      while (live() && code() && sichtbar()) {
+        if (quellen.get(name)?.faellig?.()) await gleiche(name);
         const v = fassung.get(name);
         if (!v || v === 'new' || fehler.has(name) || navigator.onLine === false) { await warte(20000); if (code() && sichtbar()) await gleiche(name); continue; }
         let gehalten = false, jetzt = '';
@@ -193,6 +221,18 @@
     } finally { wartet.delete(name); }
   }
   const los = () => { if (code()) alles().then(() => namen.forEach(lausche)); };
+  const vergiss = () => { fassung.clear(); fehler.clear(); zuGross.clear(); };
+  /** Alles löschen, was unter diesem Code beim Server liegt, von allen Apps. Auf den Geräten bleibt alles. */
+  async function loesche() {
+    const c = code(); if (!c) return;
+    await Promise.all(laeuft.values());
+    const weg = async pfad => { const g = await hole(pfad, { method:'DELETE' }); if (!g.ok && g.status !== 404) throw Error('http ' + g.status); };
+    for (const [name, a] of Object.entries(APPS)) {
+      for (const vorn of a.auch ?? []) await weg('bilder/' + await hex(vorn + c));
+      if (a.eigen || Object.keys(a.mit).length) await weg(await kennung(name, c));
+    }
+    window.hbStand.abmelden();
+  }
 
   function qrBits(text){
     const by=[...new TextEncoder().encode(text)],CAP=[19,34,55,80,108],EC=[7,10,15,20,26],v=CAP.findIndex(c=>by.length+2<=c)+1;if(!v)return null;
@@ -235,37 +275,54 @@ dialog.hb-stand input::placeholder{color:inherit;opacity:.4}
 html[data-theme=light] dialog.hb-stand{background:#fff;color:#1b2234;border-color:#c6cfe2;box-shadow:0 14px 50px #1b223440}
 html[data-theme=light] dialog.hb-stand input{border-color:#c6cfe2}
 html[data-theme=light] dialog.hb-stand .hb-haupt{background:#2f5fd0!important;border-color:#2f5fd0!important;color:#fff!important}`;
-  const ZUSTAND = { gleich:['haken', 'Alles ist abgeglichen'], laeuft:['erneuern', 'Gleiche ab …'], fehler:['warnung', 'Server gerade nicht erreichbar. Wird nachgeholt.'] };
+  const ZEICHEN = { gleich:'haken', laeuft:'erneuern', fehler:'warnung', gross:'warnung' };
+  const WORTE = {
+    de: { titel:'Auf allen Geräten', zu:'Schließen', gleich:'Alles ist abgeglichen', laeuft:'Gleiche ab …', fehler:'Server gerade nicht erreichbar. Wird nachgeholt.', gross:'Zu viel, um es online zu speichern. Bitte als Datei sichern.',
+      qr:'QR-Code zum Verbinden eines weiteren Geräts', frage:'Dieses Gerät mit dem Code verbinden?', ersetzt:'Hier ist schon ein anderer Code verbunden. Er wird dadurch ersetzt.', bleibt:'Was auf diesem Gerät schon gespeichert ist, bleibt und kommt dazu.',
+      verbinden:'Verbinden', abbrechen:'Abbrechen', fremd:'Code vom anderen Gerät', falsch:'Ein Code hat 16 Zeichen (nie O, I, 0 oder 1).',
+      was:'Ein Code verbindet deine Geräte: Lernstände, Spielstände, Listen und Gemerktes sind dann überall gleich, in allen Apps. Ohne Konto, verschlüsselt.', neu:'Neuen Code erstellen', oder:'Oder den Code von einem anderen Gerät eingeben:',
+      scan:'Mit dem anderen Gerät scannen oder dort diesen Code eingeben:', kopiere:'Code kopieren', kopiert:'Code kopiert', link:'Link kopieren', linkKopiert:'Link kopiert', ging:'Kopieren ging nicht. Bitte von Hand markieren.',
+      ab:'Auf diesem Gerät abmelden', loesche:'Online-Kopie löschen', sicher:'Alles löschen, was unter diesem Code online liegt, von allen Apps? Auf diesem Gerät bleibt alles. Andere Geräte mit dem Code würden die Kopie neu anlegen.', ja:'Ja, löschen', nein:'Ging gerade nicht. Bitte später noch einmal.',
+      wer:'Wer den Code kennt, sieht deinen Stand. Abmelden gilt für alle Apps hier, deine Sachen bleiben auf dem Gerät.' },
+    en: { titel:'On all devices', zu:'Close', gleich:'Everything is up to date', laeuft:'Syncing …', fehler:'Server not reachable right now. Will be caught up.', gross:'Too much to save online. Please back up to a file.',
+      qr:'QR code to connect another device', frage:'Connect this device with the code?', ersetzt:'Another code is connected here. It will be replaced.', bleibt:'What is already saved on this device stays and is added.',
+      verbinden:'Connect', abbrechen:'Cancel', fremd:'Code from the other device', falsch:'A code has 16 characters (never O, I, 0 or 1).',
+      was:'One code connects your devices: progress, games, lists and saved things are then the same everywhere, in all apps. No account, encrypted.', neu:'Create a new code', oder:'Or enter the code from another device:',
+      scan:'Scan with the other device or enter this code there:', kopiere:'Copy code', kopiert:'Code copied', link:'Copy link', linkKopiert:'Link copied', ging:'Copying did not work. Please select it by hand.',
+      ab:'Disconnect this device', loesche:'Delete online copy', sicher:'Delete everything saved online under this code, from all apps? Everything stays on this device. Other devices with the code would create the copy again.', ja:'Yes, delete', nein:'Not possible right now. Please try again later.',
+      wer:'Whoever knows the code sees your data. Disconnecting applies to all apps here, your things stay on the device.' } };
+  const worte = () => WORTE[document.documentElement.lang.startsWith('en') ? 'en' : 'de'];
   let blatt = null;
   const link = () => location.origin + location.pathname.replace(/index\.html$/, '') + location.search + '#code=' + code();
   function el(art, merkmale = {}, ...kinder) { const x = Object.assign(document.createElement(art), merkmale); x.append(...kinder.filter(Boolean)); return x; }
   const taste = (text, tu, klasse = '') => el('button', { type:'button', className:'hb-k ' + klasse, onclick:tu }, text);
   function male(vorschlag) {
-    const c = code(), inhalt = blatt.querySelector('.hb-inhalt'), melde = el('p', { className:'hb-leise hb-melde' }); melde.setAttribute('role', 'status');
-    const kopiere = (text, was) => navigator.clipboard.writeText(text).then(() => melde.textContent = was, () => melde.textContent = 'Kopieren ging nicht. Bitte von Hand markieren.');
+    const w = worte(), c = code(), inhalt = blatt.querySelector('.hb-inhalt'), melde = el('p', { className:'hb-leise hb-melde' }); melde.setAttribute('role', 'status');
+    const kopiere = (text, was) => navigator.clipboard.writeText(text).then(() => melde.textContent = was, () => melde.textContent = w.ging);
+    blatt.querySelector('.hb-titel').textContent = w.titel; blatt.querySelector('.hb-zu').ariaLabel = w.zu; blatt.setAttribute('aria-label', w.titel);
     blatt.dataset.code = c; blatt.dataset.vorschlag = vorschlag ?? '';
     if (vorschlag && vorschlag !== c) return inhalt.replaceChildren(
-      el('p', {}, 'Dieses Gerät mit dem Code verbinden?'), el('p', { className:'hb-code', textContent:zeige(vorschlag) }),
-      el('p', { className:'hb-leise', textContent:c ? 'Hier ist schon ein anderer Code verbunden. Er wird dadurch ersetzt.' : 'Was auf diesem Gerät schon gespeichert ist, bleibt und kommt dazu.' }),
-      taste('Verbinden', () => { window.hbStand.verbinde(vorschlag); male(); }, 'hb-haupt'), taste('Abbrechen', () => blatt.close()));
+      el('p', {}, w.frage), el('p', { className:'hb-code', textContent:zeige(vorschlag) }),
+      el('p', { className:'hb-leise', textContent:c ? w.ersetzt : w.bleibt }),
+      taste(w.verbinden, () => { window.hbStand.verbinde(vorschlag); male(); }, 'hb-haupt'), taste(w.abbrechen, () => blatt.close()));
     if (!c) {
-      const feld = el('input', { placeholder:'ABCD-EFGH-JKLM-NPQR', autocomplete:'off', spellcheck:false, maxLength:23 }); feld.setAttribute('aria-label', 'Code vom anderen Gerät'); feld.setAttribute('autocapitalize', 'characters');
-      const an = () => { const n = lies(feld.value); if (!n) { melde.textContent = 'Ein Code hat 16 Zeichen (nie O, I, 0 oder 1).'; return; } window.hbStand.verbinde(n); male(); };
+      const feld = el('input', { placeholder:'ABCD-EFGH-JKLM-NPQR', autocomplete:'off', spellcheck:false, maxLength:23 }); feld.setAttribute('aria-label', w.fremd); feld.setAttribute('autocapitalize', 'characters');
+      const an = () => { const n = lies(feld.value); if (!n) { melde.textContent = w.falsch; return; } window.hbStand.verbinde(n); male(); };
       feld.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); an(); } };
-      return inhalt.replaceChildren(el('p', {}, 'Ein Code verbindet deine Geräte: Spielstände, Listen und Gemerktes sind dann überall gleich, in allen Apps. Ohne Konto, verschlüsselt.'),
-        taste('Neuen Code erstellen', () => { window.hbStand.verbinde(window.hbStand.neu()); male(); }, 'hb-haupt'),
-        el('p', { className:'hb-leise', textContent:'Oder den Code von einem anderen Gerät eingeben:' }), feld, taste('Verbinden', an), melde);
+      return inhalt.replaceChildren(el('p', {}, w.was), taste(w.neu, () => { window.hbStand.verbinde(window.hbStand.neu()); male(); }, 'hb-haupt'),
+        el('p', { className:'hb-leise', textContent:w.oder }), feld, taste(w.verbinden, an), melde);
     }
-    const qr = el('div'); qr.innerHTML = qrSvg(link(), 'QR-Code zum Verbinden eines weiteren Geräts');
-    inhalt.replaceChildren(el('p', { className:'hb-zustand' }), qr, el('p', { className:'hb-leise', textContent:'Mit dem anderen Gerät scannen oder dort diesen Code eingeben:' }), el('p', { className:'hb-code', textContent:zeige(c) }),
-      taste('Code kopieren', () => kopiere(zeige(c), 'Code kopiert')), taste('Link kopieren', () => kopiere(link(), 'Link kopiert')),
-      taste('Auf diesem Gerät abmelden', () => { window.hbStand.abmelden(); male(); }), melde,
-      el('p', { className:'hb-leise', textContent:'Wer den Code kennt, sieht deinen Stand. Abmelden gilt für alle Apps hier, deine Sachen bleiben auf dem Gerät.' }));
+    const qr = el('div'); qr.innerHTML = qrSvg(link(), w.qr);
+    const loeschen = taste(w.loesche, () => inhalt.replaceChildren(el('p', {}, w.sicher),
+      taste(w.ja, async () => { try { await loesche(); male(); } catch { inhalt.append(el('p', { className:'hb-leise', textContent:w.nein })); } }), taste(w.abbrechen, () => male(), 'hb-haupt')));
+    inhalt.replaceChildren(el('p', { className:'hb-zustand' }), qr, el('p', { className:'hb-leise', textContent:w.scan }), el('p', { className:'hb-code', textContent:zeige(c) }),
+      taste(w.kopiere, () => kopiere(zeige(c), w.kopiert)), taste(w.link, () => kopiere(link(), w.linkKopiert)),
+      taste(w.ab, () => { window.hbStand.abmelden(); male(); }), loeschen, melde, el('p', { className:'hb-leise', textContent:w.wer }));
     maleZustand();
   }
   function maleZustand() {
-    const p = blatt?.querySelector('.hb-zustand'), [z, wort] = ZUSTAND[status().zustand] ?? [];
-    if (p && z) { p.innerHTML = window.hbZ?.(z) ?? ''; p.append(wort); }
+    const p = blatt?.querySelector('.hb-zustand'), z = status().zustand;
+    if (p && ZEICHEN[z]) { p.innerHTML = window.hbZ?.(ZEICHEN[z]) ?? ''; p.append(worte()[z]); }
   }
   function oeffne(vorschlag) {
     if (!blatt) {
@@ -290,16 +347,20 @@ html[data-theme=light] dialog.hb-stand .hb-haupt{background:#2f5fd0!important;bo
 
   window.hbStand = {
     oeffne, link,
-    APPS, app, lies, code, zeige, status,
+    APPS, app, lies, code, zeige, status, loesche,
+    /** Für eine App mit eigenem Speicher (APPS `eigen`): { fassung(code), mische(fern, code) -> { hoch, fertig(version) }, gesperrt?(), faellig?() }.
+        fern: was beim Server liegt, null = noch nichts, undefined = unverändert. hoch: null = nichts hochzuladen. */
+    quelle(name, q) { if (!APPS[name]?.eigen) return; quellen.set(name, q); if (!namen.includes(name)) namen.push(name); if (code()) gleiche(name).then(() => lausche(name)); },
+    geaendert:bald,
     neu:() => [...crypto.getRandomValues(new Uint8Array(16))].map(b => ABC[b & 31]).join(''),
-    async verbinde(c) { setze(CODE, lies(c)); fassung.clear(); fehler.clear(); neuerStatus(); const ok = await alles(); namen.forEach(lausche); return ok; },
-    abmelden() { setze(CODE, ''); fassung.clear(); fehler.clear(); neuerStatus(); },
-    gleiche:alles,
+    async verbinde(c) { setze(CODE, lies(c)); vergiss(); neuerStatus(); const ok = await alles(); namen.forEach(lausche); return ok; },
+    abmelden() { setze(CODE, ''); vergiss(); neuerStatus(); },
+    gleiche:() => code() ? alles() : Promise.resolve(false),
   };
 
   if (typeof document === 'undefined') return;
   if (!drin) { ausAdresse(); addEventListener('hashchange', ausAdresse); }
-  if (!namen.length) return;
+  if (!namen.length && !APPS[app]?.eigen) return;
   pruefe();
   setInterval(() => { if (sichtbar()) pruefe(); }, 1500);
   addEventListener('online', los);

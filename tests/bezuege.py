@@ -32,7 +32,7 @@ namen = {f"{p}/{n['id']}": n['name'] for p, ns in knoten.items() for n in ns}
 da = set(namen)
 for f in ('molekuele', 'himmel', 'ereignisse'): da |= {d['id'] for d in json.loads(eigen(f'inhalte/{f}.json'))['dinge']}
 
-BAU = 'im Baukasten: python3 inhalte/bau.py'
+BAU = 'in der Konsole: python3 inhalte/bau.py'
 quer = json.loads(eigen('inhalte/querverweise.json'))
 pruefe('inhalte/querverweise.json', [x[e] for x in quer for e in ('von', 'nach')], da, 'Kennung dort anpassen')
 pruefe('Querverweise ohne Erklärtexte: Wissen steht in den Bibliotheken', [f"{x['von']} → {x['nach']}" for x in quer if 'text' in x], set(), 'Satz in die Bibliothek verschieben, VERTRAG.md „Querverweise“')
@@ -45,7 +45,7 @@ pruefe('Lernen: Die Lern-App ruft die Bibliothek, statt selbst Bücher zu zeigen
 apps, gruppen = {i for i, k in katalog.items() if k.get('app')}, json.loads(eigen('gruppen.json'))
 verlangt = lambda text: [a for l in re.findall(r'\?apps=([\w,]+)', text) for a in l.split(',')]
 pruefe('gruppen.json: Jede App gibt es', [a for g in gruppen['vorgegeben'] for a in g['apps']] + verlangt(' '.join(gruppen['frueher'].values())), apps, 'gruppen.json anpassen')
-pruefe('Links in den Baukasten nennen Apps, die es gibt', verlangt(lies('cube-swap', 'js/baukasten.js') + lies('colab-knowledge-graph', 'learning-app/index.html') + lies('colab-knowledge-graph', 'learning-app/de.html')), apps, 'Link in der App anpassen (?apps=…)')
+pruefe('Links in die Konsole nennen Apps, die es gibt', verlangt(lies('cube-swap', 'js/baukasten.js') + lies('colab-knowledge-graph', 'learning-app/index.html') + lies('colab-knowledge-graph', 'learning-app/de.html')), apps, 'Link in der App anpassen (?apps=…)')
 haelften = [re.search(r'\?part=(\w+)', k['einstellungen']['muster']) for k in katalog.values() if 'learning-app' in k.get('einstellungen', {}).get('muster', '')]
 pruefe('Bibliothek und Lernen: Die Lern-App kennt ihre beiden Hälften', {m[1] if m else 'ohne part' for m in haelften} | {'read', 'learn'}, {t for t in ('read', 'learn') if f"part==='{t}'" in lies('colab-knowledge-graph', 'learning-app/index.html') and f'.part-{t}' in lies('colab-knowledge-graph', 'learning-app/index.html')} & {m[1] for m in haelften if m}, 'learning-app/index.html, `part`, oder katalog.json anpassen')
 
@@ -110,10 +110,10 @@ alle = [b.split(':') for l in bilder.values() for b in l]
 pruefe('Cube Swap: Puzzlebilder zu den Kennungen', [b[0] for b in alle], motive, 'in cube-swap: node tools/links.js')
 pruefe('Cube Swap: antippbare Teile', [b[1] for b in alle if b[1:]], teile, 'in cube-swap: node tools/links.js')
 
-# Jede eigene App hat denselben Knopf in den Baukasten (VERTRAG.md, „Gemeinsame Bedienung“)
+# Jede eigene App hat denselben Knopf in die Konsole (VERTRAG.md, „Gemeinsame Bedienung“)
 FORM = 'display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;text-decoration:none'
 ohne_leer = lambda s: re.sub(r'\s', '', s)
-SYMBOL = re.search(r'id="bausteine"[^>]*>(<svg.*?</svg>)', eigen('index.html'))[1]   # das Lego-Zeichen, überall dasselbe
+SYMBOL = re.search(r'id="bausteine"[^>]*>(<svg.*?</svg>)', eigen('index.html'))[1]   # das Konsolen-Zeichen, überall dasselbe
 schlecht = []
 for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'chemie', 'index.html', 'stil.css'),
         ('lernen', 'colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('globus', 'chronoglobe', 'src/app.html', 'src/app.html'),
@@ -123,13 +123,13 @@ for app, projekt, seite, stil in [('humanmed', 'humanmed', 'src/seite.html', 'sr
     knopf = re.search(r'<a class="bk-knopf"[^>]*>' + re.escape(SYMBOL) + '</a>', lies(projekt, seite))
     if not knopf or f'/baukasten/?apps={app}"' not in knopf[0]: schlecht.append(f'{projekt}: Knopf fehlt oder führt woandershin')
     if ohne_leer(FORM) not in ohne_leer(lies(projekt, stil)): schlecht.append(f'{projekt}: Knopf sieht anders aus')
-pruefe('Jede App hat denselben Baukasten-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+pruefe('Jede App hat denselben Konsolen-Knopf', schlecht, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_menue = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
               if not re.search(r'>(<i aria-hidden="true">)?⋯<', lies(p, seite))}
 pruefe('Jede App hat das Menü ⋯', ohne_menue, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 ohne_leiste = {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('chronoglobe', 'src/app.html'), ('radiotimemachine', 'index.html'), ('fernseher', 'index.html'), ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html'), ('sternwarte', 'index.html')]
                if not all(re.search(r'class="[^"]*\b' + k + r'\b', lies(p, seite)) for k in ('hb-name', 'hb-mehr', 'hb-rund'))}
-pruefe('Jede App hat dieselbe Leiste oben: Name, Lego, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+pruefe('Jede App hat dieselbe Leiste oben: Name, Konsole, ⋯', ohne_leiste, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 def versteckt_menue(p, stil, code):
     """Blendet eine eingebettete App ihr ⋯ aus? Entweder direkt, oder mit der ganzen Leiste, ohne den Knopf vorher umzuhängen."""
     for wahl, regel in re.findall(r'([^{}]*\.drin[^{}]*)\{([^{}]*)\}', lies(p, stil)):
@@ -141,15 +141,15 @@ def versteckt_menue(p, stil, code):
         if re.search(r'\.drin header\s*(,|$)', wahl) and "append($('menuAuf'))" not in lies(p, code):
             return True
     return False
-pruefe('Das Menü ⋯ bleibt im Baukasten', {p for p, stil, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chemie', 'stil.css', 'js/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'style.css', 'ui.js'),
+pruefe('Das Menü ⋯ bleibt in der Konsole', {p for p, stil, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chemie', 'stil.css', 'js/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('radiotimemachine', 'style.css', 'ui.js'),
                                              ('fernseher', 'style.css', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'), ('cube-swap', 'style.css', 'js/baukasten.js'), ('sternwarte', 'stil.css', 'js/app.js')] if versteckt_menue(p, stil, code)},
        set(), 'sichtbar lassen oder umhängen, VERTRAG.md „Gemeinsame Bedienung“')
-zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind im Baukasten weg, und dessen Suche fragt die App
+zweite = []   # Suchfelder, die ohne ein geöffnetes Fenster zu sehen sind, sind in der Konsole weg, und dessen Suche fragt die App
 for p, seite, code in [('humanmed', 'src/seite.html', 'src/app.js'), ('chronoglobe', 'src/app.html', 'src/app.html'), ('fernseher', 'index.html', 'app.js'), ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html'),
                        ('chemie', 'index.html', 'js/app.js'), ('radiotimemachine', 'index.html', 'ui.js'), ('cube-swap', 'index.html', 'js/baukasten.js'),
                        ('sternwarte', 'index.html', 'js/app.js')]:
-    if not re.search(r'<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld im Baukasten')
-    if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche des Baukastens nicht')
+    if not re.search(r'<hb-suche[ >]', lies(p, seite)): zweite.append(f'{p}: zweites Suchfeld in der Konsole')
+    if not re.search(r'window\.hbSuche ?=(?!=)', re.sub(r'//.*', '', lies(p, code))): zweite.append(f'{p}: antwortet der Suche der Konsole nicht')
 voll = {k['id'] for k in katalog.values() if k.get('einstellungen', {}).get('sucht')}
 SUCHT = {'globus': ('chronoglobe', 'src/app.html'), 'bibliothek': ('colab-knowledge-graph', 'learning-app/index.html'), 'fernseher': ('fernseher', 'app.js'), 'humanmed': ('humanmed', 'src/app.js'),
          'chemie': ('chemie', 'js/app.js'), 'radio': ('radiotimemachine', 'ui.js'), 'cubeswap': ('cube-swap', 'js/baukasten.js'), 'sternwarte': ('sternwarte', 'js/app.js')}
@@ -204,8 +204,8 @@ stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite
 pruefe('Die Zurück-Taste schließt alles, was aufgeht', stur, set(), 'data-hb-zurueck setzen, VERTRAG.md „Gemeinsame Bedienung“')
 pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
-# Menü, Farben und Abgleich liegen nur im Baukasten; die Apps laden sie von /baukasten/. Nur die Lern-App, die allein
-# laufen muss, hat menue.js und aussehen.js eingesetzt. Dazu helle Farben und der Block <hb-menue>.
+# Menü, Farben und Abgleich liegen nur in der Konsole; die Apps laden sie von /baukasten/. Nur die Lern-App, die als eine
+# Datei laufen muss, hat alle drei eingesetzt. Dazu helle Farben und der Block <hb-menue>.
 SEITEN = [('humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'index.html', 'stil.css'), ('chronoglobe', 'src/app.html', 'src/app.html'),
           ('radiotimemachine', 'index.html', 'style.css'), ('fernseher', 'index.html', 'style.css'), ('cube-swap', 'index.html', 'style.css'),
           ('sternwarte', 'index.html', 'stil.css'),
@@ -218,7 +218,10 @@ anders = []
 for p, seite, stil in SEITEN:
     text = lies(p, seite)
     if p == 'colab-knowledge-graph':
-        anders += [f'{p}: {d} fehlt oder ist eine andere' for d in ('aussehen.js', 'menue.js') if eigen(d).strip() not in text]
+        anders += [f'{p}: {d} fehlt oder ist eine andere (python3 einsetzen.py)' for d in GEMEINSAM if eigen(d).strip() not in text]
+        rest = text
+        for d in GEMEINSAM: rest = rest.replace(eigen(d).strip(), '')
+        if "hbStand.quelle('lernapp'" not in rest: anders.append(f'{p}: gleicht wieder selbst ab statt über stand.js')
     else:
         orte = [re.search(rf'<script src="/baukasten/{d}"( data-app="\w+")?></script>', text) for d in GEMEINSAM]
         anders += [f'{p}: lädt /baukasten/{d} nicht' for d, m in zip(GEMEINSAM, orte) if not m]
@@ -228,6 +231,10 @@ for p, seite, stil in SEITEN:
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
     if '<hb-menue' not in text: anders.append(f'{p}: kein gemeinsamer Menüblock')
 pruefe('Alle Apps: dasselbe Menü, derselbe Abgleich, zusammen hell oder dunkel', anders, set(), 'aus /baukasten/ laden, VERTRAG.md „Gemeinsame Bedienung“')
+
+# Der Vertrag „Die Konsole und ihre Apps“: Jede App hat eine eigene Adresse (läuft allein), und jedes Projekt weiß davon
+pruefe('Jede App läuft auch allein unter ihrer Adresse', {i for i, k in katalog.items() if k.get('app') and not re.match(r'https://holgerbuick\.github\.io/(?!baukasten/)', k.get('einstellungen', {}).get('muster', ''))}, set(), 'eigene Seite, VERTRAG.md „Die Konsole und ihre Apps“')
+pruefe('Jedes Projekt kennt den Vertrag mit der Konsole', {p for p, *_ in SEITEN if '„Die Konsole und ihre Apps“' not in lies(p, 'CLAUDE.md')}, set(), 'Abschnitt „Gehört zur Konsole“ in CLAUDE.md ergänzen')
 
 # Speichern und Abgleichen: Jeder Schlüssel einer App steht in stand.js im Verzeichnis (mitnehmen oder auf dem Gerät lassen)
 verzeichnis = eigen('stand.js').split('const APPS = {')[1].split('\n  };')[0]

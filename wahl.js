@@ -1,4 +1,4 @@
-// Apps auswählen, auf der Startseite und in „Meine Bausteine“ gleich: blau mit Haken ist dabei, grau gestrichelt mit Plus passt dazu, blass passt nicht.
+// Apps auswählen, auf der Startseite und in „Meine Apps“ gleich: blau mit Haken ist dabei, grau gestrichelt mit Plus passt dazu, blass passt nicht.
 // Kennt kein Fachgebiet: Was zusammenpasst, rechnet platten.js aus dem Katalog aus.
 import { h } from './ansicht.js';
 export const appbild = k => h('img.appbild', { src:k.bild, alt:'', width:64, height:64 });
@@ -39,7 +39,7 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
   return { teile:[h('div.apps', null, kacheln.map(x => x.e)), hinweis, womit, los], male, gewaehlt:() => [...gewaehlt], setze:ids => { gewaehlt = [...ids]; satz = null; male(); } };
 }
 
-/** Der Name einer Gruppe, zum Ändern an Ort und Stelle. fertig(name) bekommt, was eingegeben wurde, null heißt: doch nicht. Leer: Der Baukasten bildet ihn wieder selbst. */
+/** Der Name einer Gruppe, zum Ändern an Ort und Stelle. fertig(name) bekommt, was eingegeben wurde, null heißt: doch nicht. Leer: Die Konsole bildet ihn wieder selbst. */
 export function namensfeld(g, fertig) {
   let zu = false; const ende = w => { if (zu) return; zu = true; fertig(w); };
   const feld = h('input', { type:'text', value:g.name, placeholder:g.vonSelbst, maxLength:80, ariaLabel:'Name der Gruppe', enterKeyHint:'done', autocomplete:'off', onkeydown:e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ende(null); } }, onblur:() => ende(feld.value) });
