@@ -29,7 +29,7 @@
 - Die Hülle kennt kein Fachgebiet. Fachwörter stehen nur in Modulen und Inhalten.
 - Prüfen: `node tests/pruefe.mjs`, danach Handy-Bilder ansehen (`node tests/server.mjs`).
 - Passen die Kennungen aller Projekte noch zusammen? `python3 tests/bezuege.py` (Stand auf GitHub) oder `--hier` (Ordner daneben, vor dem Hochladen). Nach jeder Änderung an Kennungen in Lern-App, HumanMed, ChronoGlobe oder Radio, und nach jedem `inhalte/bau.py`.
-- Neue Inhalte suchen (Bilder, Videos, Ton, Modelle): erst `SUCHEN.md`, gemessen mit `python3 tests/luecken.py`.
+- Daten sammeln oder eintragen (Texte, Bilder, Videos, Ton, Modelle, CT/MRT): erst `DATEN.md`. Dort stehen die Schritte, alle Verbindungen, die ein Neues nach sich zieht, und was noch fehlt. Am Ende `python3 tests/luecken.py --schreiben` und die offene Liste nachführen.
 - Start und offene Arbeit: `UEBERGABE.md`. Schnittstelle: `VERTRAG.md`.
 - **Am Anfang jeder Sitzung `python3 tests/bezuege.py`:** Die Nachbarprojekte wachsen auch ohne die Konsole (so fehlten am 26.12.2026 die „Großen Feldzüge“). Meldet er etwas, gleich nachziehen oder Holger sagen.
 - Dieselbe Prüfung läuft täglich auf GitHub (`.github/workflows/pruefung.yml`) und legt bei einem Fund das Issue „Tagesprüfung“ an; sie schließt es selbst, wenn wieder alles passt. Eine neue Art von Abhängigkeit gehört in `tests/bezuege.py`, sonst sieht die Prüfung sie nicht.

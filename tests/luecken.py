@@ -1,9 +1,23 @@
 """Wo fehlt am meisten? Zählt für jede App, was noch ohne Bild, Video, Ton oder Modell ist.
-python3 tests/luecken.py      (liest die Nachbarordner; vorher dort den neuesten Stand holen)
-Nur eine Übersicht, keine Prüfung: Was wie gefüllt wird, steht in SUCHEN.md."""
-import collections, glob, json, os, re
+python3 tests/luecken.py                (liest die Nachbarordner; vorher dort den neuesten Stand holen)
+python3 tests/luecken.py --schreiben    trägt den Stand zusätzlich in DATEN.md ein („Gemessener Stand“)
+Nur eine Übersicht, keine Prüfung: Was wie gefüllt wird, steht in DATEN.md."""
+import atexit, builtins, collections, datetime, glob, json, os, re, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 lies = lambda p: json.load(open(p, encoding='utf-8'))
+
+if '--schreiben' in sys.argv:
+    zeilen = []
+    def print(*a):
+        zeilen.append(' '.join(map(str, a))); builtins.print(*a)
+    def schreiben():
+        datei = 'baukasten/DATEN.md'; text = open(datei, encoding='utf-8').read()
+        anfang, ende = '<!-- stand:anfang -->', '<!-- stand:ende -->'
+        vorn, rest = text.split(anfang)
+        heute = datetime.date.today().strftime('%d.%m.%Y')
+        block = f'Stand {heute}, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand ändern.\n\n```\n' + '\n'.join(zeilen).strip() + '\n```'
+        open(datei, 'w', encoding='utf-8').write(f'{vorn}{anfang}\n{block}\n{ende}{rest.split(ende)[1]}')
+    atexit.register(schreiben)
 
 B = 'colab-knowledge-graph/buecher/'
 bilder = lies(B + 'zugaben/bilder-en.json')['pics']

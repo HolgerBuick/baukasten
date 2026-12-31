@@ -176,6 +176,6 @@ Es gibt keinen Bauschritt, und so soll es bleiben: nur relative Adressen, weil d
 Jeder Push auf `main` ist damit nach ein bis zwei Minuten live.
 
 ## Suche nach Inhalten (30.12.2026)
-Anleitung in `SUCHEN.md`, Messung mit `tests/luecken.py`. Gefüllt: Bilder zur Geschichte, zu Feldzügen und Krankheiten , Biochemie, Muskeln und Nerven (die übrigen Medizin-Bücher folgen mit `buecher/suche_bilder.py`), 23 Ereignisse aus Südamerika, Südostasien, Mittelasien und Nahost, acht Körpermodelle in Cube Swap.
+Anleitung und offene Liste in `DATEN.md`, Messung mit `tests/luecken.py`. Gefüllt: Bilder zur Geschichte, zu Feldzügen und Krankheiten , Biochemie, Muskeln und Nerven (die übrigen Medizin-Bücher folgen mit `buecher/suche_bilder.py`), 23 Ereignisse aus Südamerika, Südostasien, Mittelasien und Nahost, acht Körpermodelle in Cube Swap.
 
 Offen: In Cube Swap schlagen vier Prüfungen in `tools/test_view.js` fehl (zweimal antippen, Tipp markiert kein Teil, Zurücksetzen, Schnittmodus mittig), auch ohne die neuen Modelle. Noch nicht untersucht.
