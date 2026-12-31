@@ -1,5 +1,8 @@
 # Übergabe (31.12.2026)
 
+## Bestätigen ohne Scrollen, Zeichen erneuern
+Die Auswahl wird über eine feste Leiste unten bestätigt (`.wahlleiste` in `wahl.js`, Startseite und „Meine Apps“). Ändert sich ein App-Bild, braucht es im Manifest eine neue Adresse (`?v=…`), sonst behält Android das alte (so blieb das Lego-Zeichen).
+
 ## Neue Namen und Symbole (31.12.2026)
 Holger schickte ein Bild mit zehn Symbolen und englischen Namen: „Das wird jetzt komplett durchgezogen.“ Umgesetzt in allen Apps und auf tsoo.de, Namen genau wie im Bild. Die Symbole sind nach der Vorlage neu gezeichnet (die war zu klein zum Übernehmen), Quelle `bilder/symbole.mjs`. `VERTRAG.md`, „Gemeinsame Bedienung“.
 

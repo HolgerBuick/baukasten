@@ -75,7 +75,7 @@ header.mitreihe:not(.sucht) { gap:4px; padding-block:calc(5px + env(safe-area-in
 #ecke button { display:grid; place-content:center; width:44px; height:36px; margin-bottom:4px; padding:0; border:0; border-radius:8px; background:none; } #ecke svg { width:22px; height:22px; } :is(#ecke, .rand) .teilen[aria-pressed=true] { background:var(--flaeche); box-shadow:inset 0 -3px 0 var(--blau); }
 @container (max-width:639.98px) { .doppelt:not([data-voll]) #buehne { grid-template:'v0' minmax(0, var(--a)) 'f0' auto 'g' auto 'v1' minmax(0, var(--b)) 'f1' auto 'r1' auto / minmax(0, 1fr); } .doppelt .reiter[data-platz='1'] { padding-bottom:env(safe-area-inset-bottom); } }
 dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; background:var(--grund); display:flex; align-items:center; justify-content:space-between; padding-block:8px; } dialog h2 { font-size:22px; } dialog h3 { font-size:16px; margin:22px 0 6px; } dialog ul { list-style:none; margin:0; } dialog li { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--linie); } dialog li > div { flex:1; line-height:1.35; } dialog li small { display:block; color:var(--leise); font-size:14px; } dialog li small.schlecht { color:var(--rot); }
-.unten { padding-block:18px 28px; display:flex; flex-wrap:wrap; gap:10px; }
+.unten { padding-block:18px 28px; display:flex; flex-wrap:wrap; gap:10px; } .unten .knopf { display:flex; flex:1; align-items:center; justify-content:space-between; min-height:52px; border:1px solid var(--linie); border-radius:12px; text-decoration:none; color:var(--tinte); } .unten .knopf::after { content:'›'; content:'›' / ''; color:var(--leise); font-size:22px; line-height:1; }
 #toast { position:fixed; z-index:20; left:12px; right:12px; bottom:16px; margin:auto; width:fit-content; max-width:calc(100% - 24px); padding:11px 16px; display:flex; align-items:center; gap:16px; border-radius:6px; background:var(--tinte); color:var(--grund); } #toast button { flex:none; min-height:36px; margin:-6px -6px -6px 0; padding:0 10px; border:0; background:none; color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 
 @media (min-width:860px) {
@@ -102,7 +102,7 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
   #start > :not(.oben) { margin-inline:max(0px, calc(50% - 540px)); }
   #start > p { font-size:19px; margin-top:28px; max-width:none; }
   #start ul { grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); }
-  #start .apps { max-width:none; grid-template-columns:repeat(4, 1fr); gap:14px; }
+  #start .apps, #start .wahlleiste { max-width:none; } #start .apps { grid-template-columns:repeat(4, 1fr); gap:14px; }
   #start .app { padding:24px 10px 20px; border-width:2px; border-radius:12px; } #start .app:not([data-lage=an], [data-lage=passt]) { border-color:var(--linie); }
   #start .app .appbild { width:76px; height:76px; border-radius:12px; } #start .app b { font-size:17px; margin-top:10px; } #start .app small { font-size:14px; }
 }
@@ -117,9 +117,20 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 .zeichen { position:absolute; top:-3px; right:-3px; width:32px; height:32px; border-radius:0 12px 0 12px; background:var(--rand); display:none; } .zeichen::before { content:''; position:absolute; inset:0; background:var(--grund); clip-path:var(--form); }
 .app[data-lage=an] { --rand:var(--blau); --form:polygon(24% 51%, 32% 43%, 44% 55%, 69% 29%, 77% 37%, 44% 71%); } .app[data-lage=passt] { --rand:var(--leise); border-style:dashed; --form:polygon(44% 24%, 56% 24%, 56% 44%, 76% 44%, 76% 56%, 56% 56%, 56% 76%, 44% 76%, 44% 56%, 24% 56%, 24% 44%, 44% 44%); } .app:is([data-lage=an], [data-lage=passt]) .zeichen { display:block; }
 .app[data-lage=fremd] { background:none; color:var(--leise); } .app[data-lage=fremd] .appbild { opacity:.35; filter:grayscale(1); }
-.womit { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; } .womit p { flex-basis:100%; font-weight:600; } .womit a { text-decoration:none; }
-.hinweis { margin:14px 0; line-height:1.4; max-width:34em; min-height:1.4em; }
-.auswahl { padding-top:8px; padding-bottom:4px; } .auswahl .los { width:100%; min-height:52px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--blau); }
+/* Die feste Leiste zum Bestätigen: auf der Startseite und in „Meine Apps“ dieselbe */
+.wahlleiste { position:sticky; bottom:10px; z-index:2; max-width:680px; margin-top:14px; padding:10px 10px 10px 12px; border:1px solid var(--linie); border-radius:16px; background:color-mix(in oklab, var(--flaeche) 94%, var(--tinte)); box-shadow:0 8px 28px #0006; animation:hoch .18s ease-out; }
+:root[data-theme=light] .wahlleiste { background:var(--grund); box-shadow:0 8px 28px #0003; }
+@keyframes hoch { from { opacity:0; transform:translateY(12px); } }
+@media (prefers-reduced-motion:reduce) { .wahlleiste { animation:none; } }
+.wahlleiste .zeile { display:flex; align-items:center; gap:10px; }
+.wahlleiste .bilder { display:flex; flex:none; } .wahlleiste .bilder img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 0 2px var(--flaeche); } .wahlleiste .bilder img + img { margin-left:-7px; }
+.wahlleiste .wer { flex:1; min-width:0; font-size:14px; line-height:1.25; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.wahlleiste .los { flex:none; min-width:104px; min-height:46px; border-radius:23px; font-size:16px; }
+.womit { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--linie); } .womit p { color:var(--leise); font-size:14px; margin-right:2px; }
+.womit .knopf { display:inline-flex; align-items:center; min-height:38px; padding:4px 16px; border:1px solid var(--linie); border-radius:19px; background:var(--grund); color:var(--tinte); font-size:14px; text-decoration:none; }
+.womit .knopf.haupt { border-color:var(--blau); background:var(--blau); color:var(--auf-blau); }
+.hinweis { margin:0 2px 8px; font-size:14px; line-height:1.4; } .hinweis:empty { display:none; }
+.auswahl { padding-top:8px; padding-bottom:4px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--blau); }
 /* Die Zeile über der Bühne: Zum Ausprobieren, Eigenes abgleichen */
 #leiste { flex:none; display:flex; margin:0; padding:6px 8px 6px 14px; gap:12px; align-items:center; justify-content:space-between; font-size:15px; line-height:1.3; background:var(--grund); border-top:1px solid var(--linie); } #leiste .knopf { flex:none; }
 #leiste.an { flex-wrap:wrap; gap:6px 12px; } #leiste.an > :first-child { flex:1 1 260px; } #leiste .knoepfe { display:flex; gap:6px; flex:none; align-items:center; } #leiste.quer { justify-content:flex-start; } #leiste.quer > :first-child { flex:none; color:var(--leise); font-size:14px; } #leiste.quer .knoepfe { flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; } #leiste.quer .knopf { padding-inline:12px; } #leiste .still { width:40px; height:40px; border:0; background:none; color:var(--leise); display:grid; place-content:center; } #leiste .still svg { width:18px; height:18px; fill:currentColor; }

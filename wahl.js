@@ -16,6 +16,8 @@ function warumNicht(P, id, andere) {
 export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
   let gewaehlt = [...jetzt?.ids ?? []], satz = null;
   const hinweis = h('p.hinweis', { role:'status' }), womit = h('div.womit', { hidden:true }), los = h('button.knopf.haupt.los', { onclick:() => oeffne([...gewaehlt]) });
+  // Die Bestätigung steht fest am unteren Rand: was gewählt ist, der Knopf, darunter was man dazu wählen kann. Niemand muss dafür scrollen.
+  const bilder = h('span.bilder', { ariaHidden:'true' }), wer = h('b.wer'), leiste = h('div.wahlleiste', { hidden:true }, hinweis, h('div.zeile', null, bilder, wer, los), womit);
   const kacheln = P.apps().map(id => { const k = P.k(id), klein = h('small'), e = h('button.app', { onclick:() => tippe(id) }, h('i.zeichen', { ariaHidden:'true' }), appbild(k), h('b', null, k.name), klein); return { id, k, e, klein }; });
   /** Kommt oder geht eine App mit, die nicht angetippt wurde, sagt das der Hinweis. */
   function mitgegangen(id, vorher) {
@@ -27,16 +29,16 @@ export function appwahl({ P, oeffne, jetzt, fehler = () => null }) {
   function male() {
     for (const { id, k, e, klein } of kacheln) { const lage = gewaehlt.includes(id) ? 'an' : !gewaehlt.length ? 'frei' : warumNicht(P, id, gewaehlt) ? 'fremd' : 'passt', f = lage === 'an' && fehler(id);
       e.dataset.lage = lage; e.ariaPressed = String(lage === 'an'); e.ariaLabel = [k.name, LAGE[lage]].filter(Boolean).join(', '); klein.textContent = f || k.kurz; klein.className = f ? 'schlecht' : ''; }
-    const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? (namen.length ? '' : 'Tippe eine App an. Was gestrichelt ist, passt dazu.');
+    const namen = gewaehlt.map(id => P.k(id).name); hinweis.textContent = satz ?? ''; leiste.hidden = !namen.length && !satz; bilder.replaceChildren(...gewaehlt.map(id => appbild(P.k(id)))); wer.textContent = namen.join(' + ');
     // Steht das Thema noch nicht fest, öffnet die Wahl des Themas gleich mit. Apps mit eigenem Programm (`selbst`) brauchen keins.
     const themen = gewaehlt.every(id => P.k(id).selbst) ? [] : P.wahl(gewaehlt), eigenes = gewaehlt.map(id => P.k(id).eigenes).find(Boolean), dazu = gewaehlt.length > 1 && !!eigenes?.inhalt, frage = themen.length > 0 || !!eigenes;
     const offen = wieJetzt(), meins = dazu && offen && jetzt.themen.includes(eigenes.inhalt);
-    womit.hidden = !frage; womit.replaceChildren(...frage ? [h('p', null, themen.length ? (namen.length > 1 ? namen.join(' + ') : `Nur ${namen[0]}`) + ' öffnen mit:' : dazu ? 'Auf Wunsch dazu:' : 'Oder selbst etwas eingeben:'),
+    womit.hidden = !frage; womit.replaceChildren(...frage ? [h('p', null, themen.length ? 'Öffnen mit' : dazu ? 'Dazu' : 'Oder'),
       ...themen.map(t => h('button.knopf' + (wieJetzt() ? '' : '.haupt'), { ariaPressed:wieJetzt() ? String(jetzt.themen.includes(t.id)) : null, onclick:() => oeffne([...gewaehlt], t.id) }, t.name)), ...dazu ? [h('button.knopf', { ariaPressed:offen ? String(meins) : null, onclick:() => oeffne([...gewaehlt], meins ? null : eigenes.inhalt) }, eigenes.name)] : eigenes ? [h('a.knopf', { href:eigenes.adresse }, eigenes.name)] : []] : []);
-    los.hidden = !namen.length || themen.length > 0 && !wieJetzt(); los.textContent = wieJetzt() ? 'Fertig' : namen.length > 1 ? namen.join(' + ') + ' öffnen' : `Nur ${namen[0]} öffnen`;
+    los.hidden = !namen.length || themen.length > 0 && !wieJetzt(); los.textContent = wieJetzt() ? 'Fertig' : 'Öffnen'; los.ariaLabel = wieJetzt() ? null : namen.length > 1 ? namen.join(' + ') + ' öffnen' : `Nur ${namen[0]} öffnen`;
   }
   male();
-  return { teile:[h('div.apps', null, kacheln.map(x => x.e)), hinweis, womit, los], male, gewaehlt:() => [...gewaehlt], setze:ids => { gewaehlt = [...ids]; satz = null; male(); } };
+  return { teile:[h('div.apps', null, kacheln.map(x => x.e)), leiste], male, gewaehlt:() => [...gewaehlt], setze:ids => { gewaehlt = [...ids]; satz = null; male(); } };
 }
 
 /** Der Name einer Gruppe, zum Ändern an Ort und Stelle. fertig(name) bekommt, was eingegeben wurde, null heißt: doch nicht. Leer: Die Console bildet ihn wieder selbst. */

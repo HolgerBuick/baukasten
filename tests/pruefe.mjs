@@ -38,6 +38,9 @@ const leiste = p => p.locator('#leiste');
 const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // ---------- Startseite und einzelne Apps ----------
+pruefe('Auswahl bestätigen ohne Scrollen: am Handy steht der Knopf sofort am unteren Rand, auf der Startseite und in „Meine Apps“', async p => { await seiten(p); await p.setViewportSize({ width:384, height:700 }); await p.goto(EIGEN);
+  const imBild = async l => { await p.waitForTimeout(300); const b = await l.boundingBox(); assert(b && b.y >= 0 && b.y + b.height <= 700, 'Knopf nicht im Bild: ' + JSON.stringify(b)); };
+  await p.locator('#verbinden .app').first().click(); await imBild(p.locator('#verbinden .los')); await p.goto(EIGEN + '?apps=humanmed,bibliothek'); const l = await lager(p); await imBild(l.locator('.los')); });
 pruefe('Startseite: zwei vorgegebene Gruppen, alle Apps, Tippen öffnet', async p => { await seiten(p); await p.goto(EIGEN); await p.locator('.paar').first().waitFor(); assert(await frei(p));
   assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper entdecken: Human Anatomy + Library', 'Geschichte entdecken: Chrono-Globe + Library']);
   assert.deepEqual(await p.locator('#verbinden .app b').allTextContents(), ['Human Anatomy', 'Library', 'Flashcards', 'Chrono-Globe', 'Radio', 'Television', 'Chemistry 3D', 'Cube Swap', 'Observatory']);
@@ -174,7 +177,7 @@ pruefe('Selbst verbinden: was passt, warum etwas nicht passt, öffnen', async p 
   // Die Reihenfolge im Link ist egal, eine allein geht auch, Unbekanntes führt zur Startseite
   await p.goto(EIGEN + '?apps=bibliothek,globus'); await heisst(p, 'Mondlandung'); assert.equal(new URL(p.url()).search, '?apps=globus,bibliothek'); await p.goto(EIGEN + '?apps=globus'); await heisst(p, 'Chrono-Globe'); await aktiv(p, 'Chrono-Globe'); assert.equal(await zweite(p).isVisible(), false); await p.goto(EIGEN + '?apps=nix'); await p.locator('.paar').first().waitFor(); });
 pruefe('Library und Flashcards: zwei Apps, einzeln oder zusammen; keine kommt ungefragt mit', async p => {
-  await seiten(p); await p.goto(EIGEN); const s = p.locator('#verbinden'); await kachel(p, s, 'Library').click(); await s.getByText('Oder selbst etwas eingeben:').waitFor(); assert(await frei(p));
+  await seiten(p); await p.goto(EIGEN); const s = p.locator('#verbinden'); await kachel(p, s, 'Library').click(); await s.getByText('Oder', { exact:true }).waitFor(); assert(await frei(p));
   assert.match(await s.getByRole('link', { name:'Eigene Inhalte' }).getAttribute('href'), /learning-app\/de\.html#own$/); await s.getByRole('button', { name:'Nur Library öffnen' }).click();
   await heisst(p, 'Library'); await sicht(p).locator('iframe').waitFor(); assert.match(await sicht(p).locator('iframe').getAttribute('src'), /part=read#$/); assert.equal(await p.locator('.reiter:visible').count(), 0);
   await p.goto(EIGEN + '?apps=lernen,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await titel(p, 0, 'Library'); await titel(p, 1, 'Flashcards'); for (const n of [0, 1]) await innen(p, n).getByText('#id=skeletal-system/femur').waitFor();
