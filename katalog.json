@@ -1,8 +1,8 @@
 [
  {
   "id": "humanmed",
-  "name": "HumanMed",
-  "text": "Zeigt Körperteile und den Gang bei Krankheiten im 3D-Modell von HumanMed.",
+  "name": "Human Anatomy",
+  "text": "Zeigt Körperteile und den Gang bei Krankheiten im 3D-Modell von Human Anatomy.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
@@ -10,7 +10,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/humanmed/#",
    "nur": "inhalte/humanmed.json",
-   "quelle": "HumanMed",
+   "quelle": "Human Anatomy",
    "sucht": true
   },
   "offline": 12,
@@ -27,7 +27,7 @@
  },
  {
   "id": "bibliothek",
-  "name": "Bibliothek",
+  "name": "Library",
   "text": "Nachschlagen und lesen: Erklärungen, Bilder und Zusammenhänge aus allen Büchern, auch aus deinen eigenen.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
@@ -35,7 +35,7 @@
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#id={lernapp}/{kennung}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=read#",
-   "quelle": "Bibliothek",
+   "quelle": "Library",
    "sucht": true
   },
   "offline": 3,
@@ -61,18 +61,18 @@
  },
  {
   "id": "lernen",
-  "name": "Lernen",
-  "text": "Karten üben, geprüft werden, Fortschritt sehen. Gelernt wird aus den Büchern der Bibliothek.",
+  "name": "Flashcards",
+  "text": "Karten üben, geprüft werden, Fortschritt sehen. Gelernt wird aus den Büchern der Library.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
   "einstellungen": {
    "muster": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#id={lernapp}/{kennung}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/colab-knowledge-graph/learning-app/de.html?part=learn#",
-   "quelle": "Lernen",
+   "quelle": "Flashcards",
    "sucht": false
   },
-  "kurz": "üben, mit Bibliothek",
+  "kurz": "üben, mit Library",
   "braucht": [
    "lernapp"
   ],
@@ -91,7 +91,7 @@
  },
  {
   "id": "globus",
-  "name": "ChronoGlobe",
+  "name": "Chrono-Globe",
   "text": "Die Weltkugel mit Ereignissen aus der Geschichte.",
   "art": "ansicht",
   "app": true,
@@ -101,7 +101,7 @@
    "muster": "https://holgerbuick.github.io/chronoglobe/?lang=de#{globus}",
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/chronoglobe/?lang=de#",
-   "quelle": "ChronoGlobe",
+   "quelle": "Chrono-Globe",
    "sucht": true
   },
   "offline": 5,
@@ -116,7 +116,7 @@
  {
   "id": "radio",
   "name": "Radio",
-  "text": "Die Radio-Zeitmaschine: Dreh am Radio und hör, was in dem Jahr lief.",
+  "text": "Dreh am Radio und hör, was in dem Jahr lief.",
   "art": "ansicht",
   "app": true,
   "bild": "bilder/app-radio.png",
@@ -127,7 +127,7 @@
    "ohne": "https://holgerbuick.github.io/radiotimemachine/#1969",
    "unter": "weltgeschichte-1900-1991/weltgeschichte_1900_1991",
    "auch": "jahr",
-   "quelle": "Radio-Zeitmaschine",
+   "quelle": "Radio",
    "sucht": true
   },
   "netz": true,
@@ -141,7 +141,7 @@
  },
  {
   "id": "fernseher",
-  "name": "Fernseher",
+  "name": "Television",
   "text": "Zeigt Videos zu dem, was gerade gewählt ist, mit Infos und einem Programm zum Weiterschauen.",
   "art": "ansicht",
   "app": true,
@@ -153,10 +153,10 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/fernseher/",
    "nur": "inhalte/fernseher.json",
-   "quelle": "Fernseher",
+   "quelle": "Television",
    "sucht": true
   },
-  "netz": "Videos im Fernseher",
+  "netz": "Videos in Television",
   "offline": 2,
   "kurz": "Videos",
   "braucht": [
@@ -169,7 +169,8 @@
  },
  {
   "id": "chemie",
-  "name": "Chemie 3D",
+  "name": "Chemistry 3D",
+  "sagt": "Chemie",
   "text": "Zeigt Moleküle in 3D: drehen und Atome antippen.",
   "art": "ansicht",
   "adresse": "ansichten/fremd.html",
@@ -178,7 +179,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/chemie/#",
    "nur": "inhalte/chemie.json",
-   "quelle": "Chemie 3D",
+   "quelle": "Chemistry 3D",
    "sucht": true
   },
   "offline": 1,
@@ -221,7 +222,7 @@
  },
  {
   "id": "sternwarte",
-  "name": "Sternwarte",
+  "name": "Observatory",
   "text": "Sonnensystem, Mond und Planeten in 3D und der Flug von Apollo 11.",
   "art": "ansicht",
   "app": true,
@@ -233,7 +234,7 @@
    "eigen": true,
    "ohne": "https://holgerbuick.github.io/sternwarte/#",
    "nur": "inhalte/sternwarte.json",
-   "quelle": "Sternwarte",
+   "quelle": "Observatory",
    "sucht": true
   },
   "offline": 6,
@@ -313,7 +314,7 @@
  {
   "id": "koerper",
   "name": "Namen der Körperteile",
-  "text": "Die Namen der Körperteile, die HumanMed zeigen kann.",
+  "text": "Die Namen der Körperteile, die Human Anatomy zeigen kann.",
   "art": "inhalt",
   "adresse": "quellen/datei.html",
   "einstellungen": {
@@ -458,7 +459,7 @@
  {
   "id": "ereignisse",
   "name": "Weitere Ereignisse",
-  "text": "Ereignisse und Menschen aus ChronoGlobe, die in keinem Lernpaket stehen, zu denen es aber ein Video gibt.",
+  "text": "Ereignisse und Menschen aus Chrono-Globe, die in keinem Lernpaket stehen, zu denen es aber ein Video gibt.",
   "art": "inhalt",
   "adresse": "quellen/datei.html",
   "einstellungen": {

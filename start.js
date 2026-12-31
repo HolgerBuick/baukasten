@@ -22,7 +22,7 @@ export function startseite(ort, { P, gruppen, zuletzt, unten, sag }) {
 
   // Die letzte Sache kann aus einem anderen Thema sein als der Name der Gruppe: Darunter stehen die Apps, außer man hat die Gruppe selbst benannt
   const vorhin = zuletzt && gruppen.vonAdresse(zuletzt.adresse), raute = vorhin && String(zuletzt.adresse).split('#')[1];
-  ort.append(h('div.oben', null, h('h1.hb-name', null, 'Konsole'), h('button.rund.hb-rund.hb-mehr', { type:'button', title:'Menü', 'aria-label':'Menü', 'aria-haspopup':'dialog' }, '⋯')), h('p', null, 'Hier arbeiten deine Apps zusammen: Tippst du in der einen etwas an, zeigt die andere es auch.'),
+  ort.append(h('div.oben', null, h('h1.hb-name', null, 'Console'), h('button.rund.hb-rund.hb-mehr', { type:'button', title:'Menü', 'aria-label':'Menü', 'aria-haspopup':'dialog' }, '⋯')), h('p', null, 'Hier arbeiten deine Apps zusammen: Tippst du in der einen etwas an, zeigt die andere es auch.'),
     vorhin ? h('section', { id:'weiter' }, h('h2', null, 'Weitermachen'), kachel(vorhin, zuletzt.ding ?? vorhin.name, zuletzt.ding ? (vorhin.name === vorhin.vonSelbst ? vorhin.apps.map(id => P.k(id).name).join(' + ') : vorhin.name) : 'Zuletzt geöffnet', vorhin.adresse + (raute ? '#' + raute : ''))) : '',
     h('section', { id:'gruppen' }, h('h2', null, 'Gruppen'), liste),
     h('section', { id:'verbinden' }, h('h2', null, 'Selbst verbinden'), appwahl({ P, oeffne:(ids, mit) => { const g = gruppen.von(ids, mit ? [mit] : []); gruppen.merke(g); location.href = g.adresse; } }).teile),

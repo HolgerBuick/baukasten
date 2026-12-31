@@ -43,7 +43,7 @@ export class Vorrat {
 export async function quelle(karte, dienste) {
   let l;
   try { l = await modul(karte, dienste); } catch (f) { document.body.textContent = f.message; throw f; }
-  if (!l) document.body.textContent = 'Dieser Inhalt braucht die Konsole.';
+  if (!l) document.body.textContent = 'Dieser Inhalt braucht die Console.';
   return l;
 }
 

@@ -4,8 +4,8 @@
 @media (max-height:520px) { .folgt #fuss { display:none; } }   /* eigene Seiten: am Handy zählt jeder Streifen */</style>
 <p id="fuss" hidden></p>
 <script type="module">
-// Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie von der Konsole weiß.
-// Weiß sie von der Konsole, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
+// Bindet eine fremde Seite über ein Adressmuster ein, ohne dass sie von der Console weiß.
+// Weiß sie von der Console, darf sie mitreden (VERTRAG.md, „Fremde Seiten“): `bereit` heißt, sie folgt einem neuen #… ohne Neuladen; `gewaehlt {id}` meldet Angetipptes.
 // Kennt sie keine Dinge, meldet sie `gewaehlt {wert}`: den Wert, der im Muster an der Stelle der Klammer stünde. Der Rahmen sucht dann das Ding dazu.
 // Eigene Apps (`eigen`) brauchen keine Zeile „Quelle · In neuem Fenster öffnen“: Sie kostet nur Platz.
 // Einstellungen: muster "https://…?nr={merkmal}" (auch {merkmal+0.1}, {kennung}, {paket}, {name}), quelle, nur (Datei: Paket → erlaubte Kennungen), hinweis (Satz darunter, auch mit {name}),
@@ -65,7 +65,7 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     const weit = a => Math.abs(decodeURIComponent(a.slice(vorn.length, a.length - hinten.length)) - zahl), nah = [...v.keys()].filter(a => Number.isFinite(weit(a))).sort((a, b) => weit(a) - weit(b))[0];
     return { id:v.get(nah) ?? null };
   },
-  // Die Suche der Seite selbst: Die Konsole hat nur ein Suchfeld und fragt sie. `sucht` in den Einstellungen: true = sie bringt eine vollständige Suche mit und wird dafür
+  // Die Suche der Seite selbst: Die Console hat nur ein Suchfeld und fragt sie. `sucht` in den Einstellungen: true = sie bringt eine vollständige Suche mit und wird dafür
   // auch verdeckt geladen, false = sie hat keine eigenen Funde. Fehlt es, antwortet sie nur, wenn sie schon da ist, und wer `suche` nicht kennt, schweigt.
   stoebere:async ({ text, anzahl }) => {
     const { sucht, ohne } = l.umgebung.einstellungen; if (sucht === false) return { treffer:[], alles:true };

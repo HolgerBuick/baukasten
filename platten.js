@@ -13,7 +13,7 @@ export class Platten {
   /** Der Inhalt, der dieses Paket bringt. `drin` (Kennungen) hat Vorrang, sonst der beste, nie ein Ersatz. */
   bringer(paket, drin = []) { const l = this.katalog.filter(k => k.pakete?.includes(paket)); return l.find(k => drin.includes(k.id)) ?? l.find(k => !k.ersatz); }
 
-  /** Welche Inhalte eine Ansicht hier mitbringt. Kann sie mehrere Themen, richtet sie sich nach den anderen: neben dem Globus bringt die Bibliothek Geschichte. */
+  /** Welche Inhalte eine Ansicht hier mitbringt. Kann sie mehrere Themen, richtet sie sich nach den anderen: neben dem Globus bringt die Library Geschichte. */
   mitVon(v, teile) {
     const l = v?.mit ?? [], platte = id => this.k(id)?.platte; if (l.length < 2) return l;
     const da = new Set(teile.flatMap(t => { const k = this.k(t); if (!k || k === v) return []; if (k.art === 'inhalt') return [k.platte]; const p = this.themen(k); return p.length === 1 ? p : []; }));
@@ -46,7 +46,7 @@ export class Platten {
     const apps = [...alle.filter(id => !unten(id)), ...alle.filter(unten)]; mit = this.katalog.filter(k => k.art === 'inhalt' && mit.includes(k.id)).map(k => k.id);
     // Ein Thema hat die Gruppe nur, wenn es feststeht
     const inhalte = mit.length ? mit : einmal(apps.flatMap(id => this.mitVon(this.k(id), apps))), platten = einmal(inhalte.map(id => this.k(id).platte)).map(p => this.platten.find(q => q.id === p)).filter(Boolean), klar = mit.length > 0 || platten.length === 1;
-    const thema = klar && (apps.length > 1 || mit.length) ? platten.map(p => p.name).join(' + ') : '', n = apps.map(id => this.k(id).name), vorn = n.length > 1 && n.some(x => x.startsWith(thema)) ? '' : thema;   // nicht „Chemie mit Chemie 3D und Lernen“
+    const thema = klar && (apps.length > 1 || mit.length) ? platten.map(p => p.name).join(' + ') : '', n = apps.map(id => this.k(id).name), vorn = n.length > 1 && apps.some(id => (this.k(id).sagt ?? this.k(id).name).startsWith(thema)) ? '' : thema;   // nicht „Chemie mit Chemistry 3D und Flashcards“
     return { adresse:'?apps=' + apps.join(',') + (mit.length ? '&mit=' + mit.join(',') : ''), apps, mit, module:[...apps, ...mit], farbe:klar ? platten[0]?.farbe : undefined,
       name:n.length < 2 ? n[0] : (vorn && vorn + ' mit ') + (n.length > 3 ? `${n[0]}, ${n[1]} und ${n.length - 2} ${vorn ? 'weiteren' : 'weitere'}` : und(n)),
       // Oben ein Bild, unten der Text dazu; was eine andere App nur voraussetzt, tritt zurück. Gibt es nur eins von beiden, stehen die ersten zwei da.

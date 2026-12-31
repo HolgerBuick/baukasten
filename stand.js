@@ -25,7 +25,7 @@
     chemie: { mit:{ 'chemie:netz':{ liste:'id' } }, geraet:['chemie:art', 'chemie:buchstaben', 'chemie:zuletzt'] },
     globus: { mit:{}, geraet:['sprache', 'name'] },
     sternwarte: { mit:{}, geraet:[] },
-    // Die Lern-App speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,
+    // Die Flashcards speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,
     // Live und Fenster sind dieselben. `eigen`: Name ihrer Datei beim Server, `auch`: was sie dort sonst noch ablegt
     lernapp: { mit:{}, geraet:['wg_*'], eigen:'lernapp', auch:['lernapp-share:'] },
   };
@@ -200,7 +200,7 @@
       if (anders && sieh(name).neu) bald(name);
     }
   }
-  // Live: Die sichtbare App wartet beim Server, bis ein anderes Gerät etwas speichert. Was alle teilen, holt in der Konsole nur das äußere Fenster.
+  // Live: Die sichtbare App wartet beim Server, bis ein anderes Gerät etwas speichert. Was alle teilen, holt in der Console nur das äußere Fenster.
   const warte = ms => new Promise(ja => setTimeout(ja, ms)), wartet = new Set();
   const sichtbar = () => document.visibilityState === 'visible';
   const live = () => window.HB_LIVE !== false;   // Prüfungen stellen ihn ab und gleichen von Hand ab

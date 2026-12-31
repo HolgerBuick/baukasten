@@ -284,6 +284,19 @@ with ThreadPoolExecutor(8) as pool:
     funde = [f for liste in pool.map(oberflaeche, [(p, d) for p, dateien in OBERFLAECHE for d in dateien.split()]) for f in liste]
 pruefe('Alle Apps: ein Design, keine Emojis und keine Pillen', funde, set(), 'VERTRAG.md „Ein Design“: Zeichen aus menue.js, Ecken 8 und 12 px')
 
+# Ein Name und ein Symbol je App: der Katalog gibt den Namen vor, bilder/symbole.mjs das Bild
+NAMEN = {'humanmed': ('humanmed', 'manifest'), 'chemie': ('chemie', 'manifest'), 'globus': ('chronoglobe', 'manifest'), 'radio': ('radiotimemachine', 'manifest'),
+         'fernseher': ('fernseher', 'manifest'), 'cubeswap': ('cube-swap', 'manifest'), 'sternwarte': ('sternwarte', 'manifest'),
+         'lernen': ('colab-knowledge-graph', 'learning-app/manifest'), 'bibliothek': ('colab-knowledge-graph', 'bibliothek/manifest')}
+anders = [f'{p}: heißt nicht „{katalog[i]["name"]}“' for i, (p, m) in NAMEN.items() if hol(p, m + '.webmanifest')['name'] != katalog[i]['name']]
+pruefe('Jede App heißt wie im Katalog', anders, set(), 'Name in der App oder in katalog.json angleichen')
+def abdruck(datei):
+    p, rest = datei.split('/', 1)
+    try: return hashlib.sha256(open(os.path.join(WURZEL, rest), 'rb').read() if p == 'baukasten' else roh(p, rest)).hexdigest()[:16]
+    except (FileNotFoundError, urllib.error.HTTPError): return ''
+pruefe('Jede App trägt das Symbol der Konsole', [d for d, h in json.loads(eigen('bilder/symbole/stand.json')).items() if abdruck(d) != h],
+       set(), 'Symbole nur in bilder/symbole.mjs ändern, dann `node bilder/symbole.mjs`')
+
 # Beide rechnen die Kennung eigener Datensätze aus dem Titel; der Rechenweg muss Zeichen für Zeichen derselbe sein
 kern = lambda s, name, var: re.sub(r'\s', '', re.sub(rf'\b{var}\b', 't', re.search(name + r'.*?toString\(36\)', s, re.S)[0].split('{', 1)[1]))
 a, b = kern(eigen('lernformat.js'), 'function eigeneKennung', 'titel'), kern(lies('colab-knowledge-graph', 'learning-app/index.html'), 'const ownSlug', 't')

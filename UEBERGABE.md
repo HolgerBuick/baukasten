@@ -1,5 +1,8 @@
 # Übergabe (31.12.2026)
 
+## Neue Namen und Symbole (31.12.2026)
+Holger schickte ein Bild mit zehn Symbolen und englischen Namen: „Das wird jetzt komplett durchgezogen.“ Umgesetzt in allen Apps und auf tsoo.de, Namen genau wie im Bild. Die Symbole sind nach der Vorlage neu gezeichnet (die war zu klein zum Übernehmen), Quelle `bilder/symbole.mjs`. `VERTRAG.md`, „Gemeinsame Bedienung“.
+
 ## Aus dem Baukasten wurde die Konsole (31.12.2026)
 Holger: Sie gleicht ab und kann mehr als zusammenstecken. Sichtbar heißt alles „Konsole“, neues Zeichen (zwei Felder und eine Bedienleiste). Der Vertrag steht in `VERTRAG.md`, „Die Konsole und ihre Apps“: allein lauffähig, zu Hause in der Konsole. Repo, Adresse `/baukasten/`, Schlüssel und Dateinamen sind geblieben.
 Offen (Vorschlag): die Adresse auf `/konsole/` umziehen. Dafür muss Holger das Repo selbst umbenennen, alte Links leiten nicht weiter, installierte Apps müssten neu installiert werden.

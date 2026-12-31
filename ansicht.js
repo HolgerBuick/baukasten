@@ -37,7 +37,7 @@ export async function ansicht(karte, dienste, allein) {
   const zeige = dienste.zeige;
   const l = await modul(karte, { ...dienste,
     umgebung:u => { document.documentElement.dataset.theme = u.dunkel ? 'dark' : 'light'; dienste.umgebung?.(u); } , zeige }, { allein });
-  if (!l) document.body.append(h('p.leer', null, 'Diese Ansicht braucht die Konsole.'));
+  if (!l) document.body.append(h('p.leer', null, 'Diese Ansicht braucht die Console.'));
   return l;
 }
 
