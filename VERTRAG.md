@@ -186,7 +186,8 @@ Zwischen Lernen und HumanMed, ebenfalls im gemeinsamen Speicher (beide müssen n
 `inhalte/querverweise.json` verbindet Dinge aus verschiedenen Themen: `[{von, nach, name, art}]`, Verbindungen wie alle anderen, nur mit Kennungen, ohne Ansicht oder App.
 **Kein Wissen in der Konsole** (Holger, 28.12.2026): Er merkt sich nur, was zusammengehört, damit die Apps einander folgen können. `name` ist ein kurzes Schild, keine Erklärung, ein `text` steht hier nie. Erklärungen gehören in die Wissensbibliotheken, jede aus ihrer Sicht (Eisen in der Medizin anders als in der Chemie). Was innerhalb einer Bibliothek oder zwischen Bibliotheken an Wissen verbunden ist, regeln diese selbst; die Konsole baut darauf nicht auf und pflegt es nicht.
 Sie gelten in beide Richtungen. Die Hülle holt den Inhalt am anderen Ende erst, wenn man bei so einem Ding ist; welcher Inhalt das Paket bringt, sagt `pakete` im Katalog.
-Ein so geholter Inhalt ist leise: Verbindungen und Ansichten finden ihn, die Übersicht bleibt beim Thema der App. In der Suche steht er hinter dem eigenen Thema. Der Verweis steht in der Zeile über der Bühne („Mehr dazu“).
+Ein so geholter Inhalt ist leise: Verbindungen und Ansichten finden ihn, die Übersicht bleibt beim Thema der App. In der Suche steht er hinter dem eigenen Thema.
+Eine Zeile „Mehr dazu“ über der Bühne gibt es nicht mehr (Holger, 31.12.2026): Sie brachte wenig und nahm Platz.
 
 ## Zwei Ansichten zugleich
 Die Bühne hat zwei Plätze, anfangs mit den ersten beiden Apps des Katalogs (die mit `unten` unten); danach gilt, was von Hand gewählt wurde. Das macht allein die Hülle, für jedes Paar gleich; kein Modul baut so etwas selbst.

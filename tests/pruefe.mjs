@@ -33,7 +33,7 @@ const chemieStumm = p => p.route(/\/chemie\//, r => r.fulfill({ contentType:'tex
 // Dieselbe mit eigener, vollständiger Suche: ein Molekül und zwei gleichnamige Atome
 const chemieSucht = p => p.route(/\/chemie\//, r => r.fulfill({ contentType:'text/html', body:`<script>const FUNDE = [['Koffein', 'koffein'], ['Sauerstoffatom', 'wasser.0'], ['Sauerstoffatom', 'kohlendioxid.1']]; let da = []; const sag = x => parent.postMessage({ jsonrpc:'2.0', ...x }, '*');
   onmessage = ({ data:{ id, method, params } }) => { if (method === 'suche') { da = FUNDE.filter(f => f[0].toLowerCase().startsWith(params.text.toLowerCase())); sag({ id, result:{ alles:true, treffer:da.map(([name, k], nr) => ({ nr, name, id:'molekuele/' + k, guete:0 })) } }); } if (method === 'oeffne') sag({ method:'gewaehlt', params:{ id:'molekuele/' + da[params.nr][1] } }); }; sag({ method:'bereit' });</script>` }));
-// Die Zeile über der Bühne: Mehr dazu, Zum Ausprobieren, Hinweise
+// Die Zeile über der Bühne: Zum Ausprobieren, Hinweise
 const leiste = p => p.locator('#leiste');
 const frei = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
@@ -77,21 +77,21 @@ pruefe('Querverweise: Von der Geschichte zur Krankheit und zurück, das andere T
   const W = structuredClone(WELT); W['de/weltgeschichte-1900-1991.json'].nodes.push(E('spanische-grippe', 'Spanische Grippe', 1918, [39, -96.8])); let koerper = 0;
   const R = regal(L, W); await p.route(REGAL, r => { if (buch(r) in L && buch(r) !== 'index.json') koerper++; return r.fulfill({ json:R[buch(r)], headers:{ 'access-control-allow-origin':'*' } }); });
   const zeigt = async s => { for (let i = 0; i < 60; i++) { if (p.frames().some(f => f.url().endsWith(s))) return; await p.waitForTimeout(100); } assert.fail('nicht gezeigt: ' + s + ' statt ' + p.frames().map(f => f.url())); };
-  const chip = n => leiste(p).getByRole('button', { name:n, exact:true });
+  const treffer = n => p.locator('#treffer button').filter({ hasText:n }).filter({ hasNotText:'Spanische' }).first().click();
   await p.goto(EIGEN + '?apps=globus,bibliothek#weltgeschichte-1347-1789/armada'); await heisst(p, 'Die Armada'); await p.waitForTimeout(600); assert.equal(koerper, 0, 'Ohne Verweis wird nichts geholt');
-  await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await zeigt('?lang=de#spanische-grippe'); await chip('Grippe').click(); await heisst(p, 'Grippe');
+  await p.evaluate(() => location.hash = '#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await zeigt('?lang=de#spanische-grippe'); assert.equal(await p.getByText('Mehr dazu').count(), 0); await such(p, 'Grippe'); await treffer('Grippe'); await heisst(p, 'Grippe');
   await zeigt('#id=common-diseases/influenza'); await p.getByText('Kommt vor bei „Spanische Grippe“.').waitFor(); assert(await frei(p));
   await such(p, 'Luftröhre'); await p.locator('#treffer button').filter({ hasText:'Luftröhre' }).first().waitFor(); await such(p, '');
-  await p.goBack(); await heisst(p, 'Spanische Grippe'); await p.locator('#pfad button').first().click(); await heisst(p, 'Geschichte entdecken'); assert.equal(await chip('Abwehr').count(), 0, 'Die Übersicht bleibt beim Thema');
-  await p.goto('about:blank'); await p.goto(EIGEN + '?apps=globus,bibliothek#common-diseases/influenza'); await heisst(p, 'Grippe'); await chip('Spanische Grippe').waitFor();   // als Lesezeichen
-  await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,bibliothek#immune-system/lymph_node'); await heisst(p, 'Lymphknoten'); await chip('Die Pest').click(); await heisst(p, 'Die Pest'); await p.getByText('Betrifft „Lymphknoten“.').waitFor(); await zeigt('#id=weltgeschichte-1347-1789/pest');
+  await p.goBack(); await heisst(p, 'Spanische Grippe'); await p.locator('#pfad button').first().click(); await heisst(p, 'Geschichte entdecken');
+  await p.goto('about:blank'); await p.goto(EIGEN + '?apps=globus,bibliothek#common-diseases/influenza'); await heisst(p, 'Grippe');   // als Lesezeichen
+  await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,bibliothek#immune-system/lymph_node'); await heisst(p, 'Lymphknoten'); await such(p, 'Die Pest'); await treffer('Die Pest'); await heisst(p, 'Die Pest'); await p.getByText('Betrifft „Lymphknoten“.').waitFor(); await zeigt('#id=weltgeschichte-1347-1789/pest');
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,bibliothek,globus#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await p.getByText('Betrifft „Luftröhre“.').waitFor({ state:'attached' }).catch(() => assert.fail('Zwei Schritte: Ereignis → Krankheit → Organ')); });
 pruefe('Dauert das Finden lange, bleibt nicht der Treffer von vorhin stehen', async p => {
   const L = { 'index.json':{ datasets:[{ title:'K', pattern:{}, file:'common-diseases.json', root:'diseases', de:{ file:'de/common-diseases.json', label:'Krankheiten' } }] }, 'de/common-diseases.json':{ meta:{}, nodes:[{ id:'influenza', name:'Grippe', parent:null }], edges:[] } };
   const W = structuredClone(WELT); W['de/weltgeschichte-1900-1991.json'].nodes.push({ ...E('spanische-grippe', 'Spanische Grippe', 1918, [39, -96.8]), radio:'1918' });
   const R = regal(L, W); await p.route(REGAL, r => r.fulfill({ json:R[buch(r)], headers:{ 'access-control-allow-origin':'*' } }));
   await p.route(/\/kern\.js$/, async r => { const a = await r.fetch(), t = await a.text(), neu = t.replace("await probiere([ding], 'genau');", "$& await new Promise(ja => setTimeout(ja, 1200));"); assert.notEqual(t, neu); return r.fulfill({ response:a, body:neu }); });
-  await p.goto(EIGEN + '?apps=globus,radio#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await p.locator('#leiste').getByRole('button', { name:'Grippe', exact:true }).click(); await heisst(p, 'Grippe');
+  await p.goto(EIGEN + '?apps=globus,radio#weltgeschichte-1900-1991/spanische-grippe'); await heisst(p, 'Spanische Grippe'); await p.waitForTimeout(3000); assert.equal(await p.getByText('Mehr dazu').count(), 0); await p.evaluate(() => { history.pushState(null, '', '#common-diseases/influenza'); dispatchEvent(new PopStateEvent('popstate')); }); await heisst(p, 'Grippe');
   for (const i of [0, 1]) await p.locator('.wie').nth(i).getByText('Kommt vor bei „Spanische Grippe“.').waitFor(); });
 // ---------- Zwei Ansichten ----------
 const zweite = p => p.locator('.reiter').nth(1), SEITE = `<b></b><button onclick="sag('gewaehlt', { id:'skeletal-system/hydroxyapatite' })">Karte</button><i></i><script>let n = 0; const b = document.querySelector('b'); b.textContent = location.hash;

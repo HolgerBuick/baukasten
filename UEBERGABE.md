@@ -47,7 +47,7 @@ Holger wollte die Suche für drei Lagen grundsätzlich durchdacht haben: App all
 
 ## Nur was gewählt ist (29.12.2026)
 Holger: „wenn ich die Bibliothek nicht mit reinnehme in die Konsole, dann erwarte ich die Textkarte nicht.“ Bis dahin zeigte die Hülle zu jedem Ding eine eigene Karte mit dem Text der Bücher, mit der Lern-App stand alles doppelt da.
-- Die Textkarte ist weg. Was auf ihr stand, hat einen anderen Platz: Querverweise, Vorschläge und Hinweise in der Zeile über der Bühne, der Abgleich in „Meine Apps“.
+- Die Textkarte ist weg. Was auf ihr stand, hat einen anderen Platz: Vorschläge und Hinweise in der Zeile über der Bühne (Querverweise ohne eigene Zeile, seit 31.12.2026), der Abgleich in „Meine Apps“.
 - Die Lern-App steht als zwei Apps in der Konsole: „Bibliothek“ (nachschlagen) und „Lernen“ (üben und prüfen). Es bleibt ein Programm mit einem Speicher (`?part=read`, `?part=learn`); allein geöffnet ist sie ganz wie immer. **Die Bibliothek steht für sich, Lernen setzt sie voraus** (Holger, 29.12.2026: „die lernapp ist nur mit der bibliothek zu öffnen“). Bücher wählen, lesen und eigene anlegen geht nur in der Bibliothek, darum steht nichts doppelt da. Katalogfeld und Nachricht `voraus` in `VERTRAG.md`; „Text dazu“ in Lernen holt die Bibliothek nach vorn.
 - Die Bücher laufen im Hintergrund immer mit, wenn eine App sie braucht, um den anderen zu folgen. Zu sehen sind sie nicht.
 

@@ -357,12 +357,8 @@ function starteApp() {
     if (!kannVonHand(ding) || ruhig().includes(paketVon(ding))) return null; const d = ding;
     return { text:`„${d.name}“ ist noch mit nichts verbunden.`, knopf:[weg('Verbinden', () => vonHand(d)), h('button.still', { title:'Für dieses Thema nicht mehr fragen', ariaLabel:'Für dieses Thema nicht mehr fragen', onclick:() => { merkeDir.schreib('ohneHand', [...ruhig(), paketVon(d)]); maleLeiste(); } }, bildchen(ZEICHEN.zu))] };
   }
-  /** Querverweise: was in einem anderen Thema dazugehört */
-  let weiter = []; async function sucheWeiter(d) { const l = await huelle.dinge(amAnderenEnde(d.id)); if (ding?.id === d.id) { weiter = l; maleLeiste(); } }
-  const querLeiste = () => { // Nur Dasselbe zählt: Anderes aus einem Fenster darf man antippen, um dorthin zu gehen
-    const doppelt = d => quer.some(q => q.art === 'gleich' && [q.von, q.nach].includes(d.id) && [q.von, q.nach].includes(ding.id)) && plaetze.some(p => p.aktiv?.ids.includes(d.id));
-    const neu = ding ? weiter.filter(d => !doppelt(d)) : [];
-    return neu.length ? { quer:true, text:'Mehr dazu:', knopf:neu.slice(0, 3).map(d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name)) } : null; };
+  // Den Inhalt am anderen Ende holen: So finden ihn die Ansichten und die Suche. Eine eigene Zeile dafür gibt es nicht
+  const sucheWeiter = d => huelle.dinge(amAnderenEnde(d.id));
   /** Noch nichts gewählt: ein paar Dinge zum Anfangen, das Eigene zuerst. Bei einer App allein steht das schon in ihr. */
   function anfangsLeiste() {
     if (ding || app.apps.length < 2) return null; const knopf = d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name), inhalte = themen().map(t => P.k(t)).filter(k => k.beispiele);
@@ -370,7 +366,7 @@ function starteApp() {
     return inhalte.length ? { quer:true, text:'Zum Ausprobieren:', knopf:inhalte.flatMap(k => k.beispiele.slice(0, Math.max(1, Math.floor(3 / inhalte.length)))).slice(0, 3).map(knopf) } : null;
   }
   /** Eine Zeile über der Bühne, höchstens eine Sache zugleich, das Wichtigste zuerst */
-  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? querLeiste() ?? handLeiste() ?? anfangsLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
+  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? handLeiste() ?? anfangsLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   /** Wo man zuletzt war, für „Weitermachen“ auf der Startseite */
   function merkeZuletzt() {
     const vor = merkeDir.lies('zuletzt'), alt = vor?.adresse?.split('#')[0] === app.adresse ? vor : null;
@@ -396,7 +392,7 @@ function starteApp() {
   let erste = true, erstesPaket = location.hash === '';
   let nochmalNach = null;   // Eine App nennt etwas, das sie eben erst angelegt hat: einmal kurz warten, bis es auch hier gelesen ist
   huelle.addEventListener('gewaehlt', async ev => {
-    frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; if (ding?.id !== id) weiter = [];
+    frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; 
     // Anderswo gewählt (Suche, Text): Jede App zeigt es wieder von ihrer besten Seite, nicht so gedreht wie zuletzt
     if (melder) zuletztAn = steht(melder).nr;
     if (!melder && ding?.id !== id && blick) { blick = null; for (const m of huelle.module) drehe(m); }
