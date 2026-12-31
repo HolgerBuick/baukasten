@@ -12,6 +12,8 @@ export class Abgleich extends EventTarget {
     super(); Object.assign(this, { huelle, merke, istEigen, bringtMit }); this.stand = { ja:{}, nein:{}, ...merke.lies('gleich') };
     huelle.eigene = ids => { const da = new Set(ids); return Object.entries(this.stand.ja).filter(([a, b]) => da.has(a) || da.has(b)).map(([von, nach]) => ({ id:`gleich:${von}`, von, nach, art:'gleich', name:'dasselbe wie' })); };
   }
+  /** Von einem anderen Gerät oder Fenster kam Neues (stand.js): neu lesen, sonst schriebe das Nächste den alten Stand zurück */
+  liesNeu() { this.stand = { ja:{}, nein:{}, ...this.merke.lies('gleich') }; this.dispatchEvent(new CustomEvent('offen', { detail:{ entschieden:true } })); }
   verbunden = id => !!this.huelle.quelleVon(this.stand.ja[id]);
   /** Sucht neu, sobald sich etwas geändert hat. Der jüngste Lauf gewinnt. */
   async suche() {

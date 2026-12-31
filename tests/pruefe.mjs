@@ -427,6 +427,31 @@ pruefe('Installiert: Die Bücher kommen von selbst mit, die großen Modelle nich
   for (const bis = Date.now() + 20000; await buecher() < 6 && Date.now() < bis;) await p.waitForTimeout(200);
   assert.equal(await buecher(), 6);
   await p.locator('#geraet').getByRole('button', { name:'Für unterwegs laden' }).waitFor(); }, undefined, true);
+// ---------- Auf allen Geräten (stand.js) ----------
+// Ein Server wie der echte im Kleinen (lernstand.mjs): je Kennung eine Datei mit Version, `?wait` hält die Frage offen
+const ablage = () => { const da = new Map(); return { da, an:async k => {
+  await k.addInitScript(() => { window.HB_SERVER = 'https://abgleich.test'; });
+  await k.route(/^https:\/\/abgleich\.test\//, async r => { const q = r.request(), u = new URL(q.url()), id = u.pathname.slice(1);
+    const kopf = { 'access-control-allow-origin':'*', 'access-control-expose-headers':'x-version, x-wait' }, sag = (status, e, mehr) => r.fulfill({ status, headers:{ ...kopf, ...(e ? { 'x-version':String(e.v) } : {}), ...mehr }, body:status === 200 ? e.d : '' }).catch(() => {});
+    if (q.method() === 'PUT') { const e = da.get(id), v = Number(q.headers()['x-version'] ?? 0); if (e && v !== e.v) return sag(409, e); const n = { v:(e?.v ?? 0) + 1, d:q.postDataBuffer() }; da.set(id, n); return sag(200, { v:n.v, d:'{}' }); }
+    if (!da.has(id)) return sag(404);
+    if (u.searchParams.has('wait')) { const v = Number(q.headers()['x-version']); for (let i = 0; i < 20 && da.get(id).v === v; i++) await new Promise(ja => setTimeout(ja, 250)); if (da.get(id).v === v) return sag(204, da.get(id), { 'x-wait':'1' }); }
+    return sag(200, da.get(id)); }); } }; };
+pruefe('Auf allen Geräten: ein Code, beides bleibt, Löschen gilt überall, ohne Neuladen', async p => {
+  const srv = ablage(), zwei = await browser.newContext({ locale:'de-DE', serviceWorkers:'block' }); await srv.an(p.context()); await srv.an(zwei);
+  const q = await zwei.newPage(), liste = s => s.evaluate(() => JSON.parse(localStorage.getItem('hb:lernliste') ?? '[]').sort().join());
+  const gleich = async (s, soll) => { for (const bis = Date.now() + 25000; await liste(s) !== soll && Date.now() < bis;) await s.waitForTimeout(200); assert.equal(await liste(s), soll); };
+  const vorher = (s, x) => s.evaluate(x => { localStorage.setItem('hb:lernliste', JSON.stringify([x])); localStorage.setItem('baukasten:teiler', x); }, x);
+  const fenster = async s => { await s.getByRole('button', { name:'Menü' }).click(); await s.getByRole('button', { name:'Auf allen Geräten' }).click(); };
+  await p.goto(EIGEN); await vorher(p, 'a'); await fenster(p); await p.getByRole('button', { name:'Neuen Code erstellen' }).click(); await p.getByText('Alles ist abgeglichen').waitFor();
+  const code = await p.evaluate(() => localStorage.getItem('hb:code'));
+  await q.goto(EIGEN); await vorher(q, 'b'); await fenster(q); await q.getByLabel('Code vom anderen Gerät').fill(code); await q.getByRole('button', { name:'Verbinden', exact:true }).click();
+  await gleich(q, 'a,b'); await gleich(p, 'a,b');
+  await p.evaluate(() => localStorage.setItem('hb:lernliste', '["b"]')); await gleich(q, 'b');
+  assert.equal(await q.evaluate(() => localStorage.getItem('baukasten:teiler')), 'b', 'Was zum Gerät gehört, bleibt dort');
+  assert(![...srv.da.values()].some(e => e.d.includes('lernliste')), 'Zum Server geht nichts Lesbares');
+  await zwei.close(); }, /status of 404/);   // 404: auf dem Server liegt noch nichts
+
 // ---------- Ausführen ----------
 const wahl = pruefungen.filter(x => !process.argv[2] || x.name.includes(process.argv[2])); let schlecht = 0; const schlange = [...wahl];
 await Promise.all(Array.from({ length:5 }, async () => { for (let x; x = schlange.shift();) {

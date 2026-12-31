@@ -3,6 +3,10 @@
 ## Sternwarte (30.12.2026)
 Eigene App aus `HolgerBuick/sternwarte` (Sonnensystem, Mond, Planeten, Flug von Apollo 11), Inhalt `himmel`, Thema Astronomie. Offenes steht dort in `UEBERGABE.md`.
 
+## Speichern und Abgleichen (31.12.2026)
+Holger: In der Lern-App aktualisiert sich live, beim Puzzle nicht; „eine Ordnung reinbringen und ein System“, kein kopierter Code. Jetzt: `stand.js` für alle Apps außer der Lern-App (`VERTRAG.md`, „Speichern und Abgleichen“), live, im Menü ⋯ „Auf allen Geräten“. Die gemeinsamen Dateien werden von `/baukasten/` geladen statt kopiert.
+Offen: Lern-App auf dasselbe Fenster und dieselben Wörter bringen (sie hat noch „Online: für mehrere Geräte“ im eigenen Menü). Der Puzzle-Stand vom ersten Server-Versuch (Datei „puzzle“, nur wenige Stunden) wird nicht übernommen, der Stand auf dem Gerät bleibt.
+
 ## Was Holger will (seine Worte, gekürzt)
 - „eine Hülle, in die die Daten auf einer Seite reinkommen, das ist die eine App, und die andere Seite HumanMed“; ebenso
   „chemische Ordnung und Moleküldarstellung oder eine technische Sache wie Auto mit einer entsprechenden visuellen Darstellung reinpluggen“.

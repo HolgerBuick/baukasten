@@ -204,23 +204,50 @@ stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite
 pruefe('Die Zurück-Taste schließt alles, was aufgeht', stur, set(), 'data-hb-zurueck setzen, VERTRAG.md „Gemeinsame Bedienung“')
 pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
 
-# Das Gemeinsame im Menü (installieren, teilen, hell oder dunkel, Impressum) und die Farbwahl: überall dieselben Dateien
-# (als Datei oder, wo die Seite allein laufen muss, eingesetzt), dazu helle Farben und der Block <hb-menue>
+# Menü, Farben und Abgleich liegen nur im Baukasten; die Apps laden sie von /baukasten/. Nur die Lern-App, die allein
+# laufen muss, hat menue.js und aussehen.js eingesetzt. Dazu helle Farben und der Block <hb-menue>.
 SEITEN = [('humanmed', 'src/seite.html', 'src/seite.html'), ('chemie', 'index.html', 'stil.css'), ('chronoglobe', 'src/app.html', 'src/app.html'),
           ('radiotimemachine', 'index.html', 'style.css'), ('fernseher', 'index.html', 'style.css'), ('cube-swap', 'index.html', 'style.css'),
           ('sternwarte', 'index.html', 'stil.css'),
           ('colab-knowledge-graph', 'learning-app/index.html', 'learning-app/index.html')]
+GEMEINSAM = ('aussehen.js', 'stand.js', 'menue.js')
+def vorhanden(projekt, p):
+    try: roh(projekt, p); return True
+    except (FileNotFoundError, urllib.error.HTTPError): return False
 anders = []
-for datei in ('aussehen.js', 'menue.js'):
-    soll = eigen(datei).strip()
-    for p, seite, stil in SEITEN:
-        allein = p == 'colab-knowledge-graph'
-        if soll not in lies(p, seite if allein else datei): anders.append(f'{p}: {datei} fehlt oder ist eine andere')
-        if not allein and not re.search(rf'<script src="{datei}(\?v=\d+)?"></script>', lies(p, seite)): anders.append(f'{p}: lädt {datei} nicht')
 for p, seite, stil in SEITEN:
+    text = lies(p, seite)
+    if p == 'colab-knowledge-graph':
+        anders += [f'{p}: {d} fehlt oder ist eine andere' for d in ('aussehen.js', 'menue.js') if eigen(d).strip() not in text]
+    else:
+        orte = [re.search(rf'<script src="/baukasten/{d}"( data-app="\w+")?></script>', text) for d in GEMEINSAM]
+        anders += [f'{p}: lädt /baukasten/{d} nicht' for d, m in zip(GEMEINSAM, orte) if not m]
+        if all(orte) and not orte[0].start() < orte[1].start() < orte[2].start(): anders.append(f'{p}: falsche Reihenfolge (aussehen, stand, menue)')
+        anders += [f'{p}: eigene Kopie von {d}' for d in GEMEINSAM if vorhanden(p, d)]
+        anders += [f'{p}: sw.js hält /baukasten/{d} nicht für ohne Netz bereit' for d in GEMEINSAM if f'/baukasten/{d}' not in lies(p, 'sw.js')]
     if 'html[data-theme=light]' not in lies(p, stil): anders.append(f'{p}: keine hellen Farben')
-    if '<hb-menue' not in lies(p, seite): anders.append(f'{p}: kein gemeinsamer Menüblock')
-pruefe('Alle Apps: dasselbe Menü, zusammen hell oder dunkel', anders, set(), 'aussehen.js und menue.js aus dem Baukasten übernehmen, VERTRAG.md „Gemeinsame Bedienung“')
+    if '<hb-menue' not in text: anders.append(f'{p}: kein gemeinsamer Menüblock')
+pruefe('Alle Apps: dasselbe Menü, derselbe Abgleich, zusammen hell oder dunkel', anders, set(), 'aus /baukasten/ laden, VERTRAG.md „Gemeinsame Bedienung“')
+
+# Speichern und Abgleichen: Jeder Schlüssel einer App steht in stand.js im Verzeichnis (mitnehmen oder auf dem Gerät lassen)
+verzeichnis = eigen('stand.js').split('const APPS = {')[1].split('\n  };')[0]
+bekannt = set(re.findall(r"'([^'\n]+)'", verzeichnis))
+def eingeordnet(k):
+    if k in bekannt or any(b.endswith('*') and k.startswith(b[:-1]) for b in bekannt): return True
+    return k.endswith((':', '-', '_')) and any(b.startswith(k) for b in bekannt)   # Anfang eines zusammengesetzten Namens
+SPEICHERT = [(None, 'huelle.js start.js lager.js gruppen.js abgleich.js'),
+    ('humanmed', 'src/app.js src/puzzle.js'), ('chemie', 'js/app.js js/netz.js'), ('chronoglobe', 'src/app.html'),
+    ('radiotimemachine', 'app.js ui.js player.js globe.js dial.js'), ('fernseher', 'app.js speicher.js'), ('sternwarte', 'js/app.js'),
+    ('cube-swap', 'index.html js/i18n.js js/album.js js/sticks.js js/tour.js js/photo.js js/puzzle.js js/sound.js'),
+    ('colab-knowledge-graph', 'learning-app/index.html')]
+SCHLUESSEL = re.compile(r"""['"`]((?:hb:|baukasten:|humanmed-|cubeswap-|rtm-|fernseher:|chemie:|wg_)[\w:.-]*)['"`]|localStorage\.(?:get|set)Item\(\s*['"]([^'"]+)['"]""")
+ANDERES = {'rtm-nocors', 'rtm-audio', 'rtm-saved', 'cubeswap-resume'}   # nicht in localStorage (Zwischenspeicher, Sitzung) oder nur noch gelöscht
+neu = []
+for p, dateien in SPEICHERT:
+    for d in dateien.split():
+        text = eigen(d) if p is None else lies(p, d)
+        neu += [f'{p or "baukasten"}/{d}: {k}' for k in {a or b for a, b in SCHLUESSEL.findall(text)} - ANDERES if not eingeordnet(k)]
+pruefe('Speichern: Jeder Schlüssel ist eingeordnet (auf alle Geräte oder nur hier)', neu, set(), 'in stand.js ins Verzeichnis: mit oder geraet, VERTRAG.md „Speichern und Abgleichen“')
 # Aufklapp-Listen (<select>) sehen überall gleich aus: nur menue.js sagt, wie
 pruefe('Alle Apps: dieselbe Aufklapp-Liste', {p for p, seite, stil in SEITEN if re.search(r'::picker\(select\)|base-select', lies(p, stil).replace(eigen('menue.js').strip(), ''))}, set(), 'eigene Regeln für die Liste entfernen, sie stehen in menue.js, VERTRAG.md „Gemeinsame Bedienung“')
 # Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
@@ -233,7 +260,7 @@ pruefe('HumanMed und Cube Swap: drehen gemeinsam, gleiche Markierfarbe', anders,
 # Ein Design (VERTRAG.md): keine Emojis in der Oberfläche, keine Pillen. Nachgebaute Geräte (Radio, Fernseher) behalten ihre Formen.
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2300-\u2317\u2319-\u23FF\u25B6\u25C0\u2600-\u2712\u2714\u2716\u2718-\u27BF\u2B00-\u2BFF]')
 PILLE = re.compile(r'border-radius:\s*[^;}"]*(?<![\d.])(1[6-9]|[2-9]\d|\d{3,})px')
-OBERFLAECHE = [(None, 'index.html huelle.js start.js lager.js wahl.js suche.js ansicht.js kern.js menue.js ansichten/fremd.html stil.css huelle.css'),
+OBERFLAECHE = [(None, 'index.html huelle.js start.js lager.js wahl.js suche.js ansicht.js kern.js menue.js stand.js ansichten/fremd.html stil.css huelle.css'),
     ('humanmed', 'src/seite.html src/app.js src/deutsch.js src/orte.js'), ('chemie', 'index.html stil.css js/app.js'), ('chronoglobe', 'src/app.html'),
     ('radiotimemachine', 'index.html app.js ui.js dial.js player.js globe.js style.css'), ('fernseher', 'index.html app.js speicher.js style.css'),
     ('colab-knowledge-graph', 'learning-app/index.html'), ('cube-swap', 'index.html style.css js/app.js js/baukasten.js js/album.js js/albumui.js js/tour.js js/i18n.js js/bodies.js'),

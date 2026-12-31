@@ -23,9 +23,11 @@ if (app) history.replaceState(null, '', app.adresse + location.hash);
 
 // Menü ⋯ oben rechts, auf der Startseite und in jeder App
 addEventListener('click', e => { if (e.target.closest('.hb-mehr')) $('mehr').showModal(); else if (e.target === $('mehr') || e.target.closest('#mehr .kopf button')) $('mehr').close(); });
+const male = () => { $('start').replaceChildren(); startseite($('start'), { P, gruppen, zuletzt:merkeDir.lies('zuletzt'), unten:bereich(katalog), sag }); };
 if (app) starteApp(); else {
-  $('start').hidden = false;
-  startseite($('start'), { P, gruppen, zuletzt:merkeDir.lies('zuletzt'), unten:bereich(katalog), sag });
+  $('start').hidden = false; male();
+  // Gruppen, die von einem anderen Gerät kommen, erscheinen gleich (stand.js). Wer gerade tippt, wird nicht gestört.
+  addEventListener('hb-stand', e => { if (e.detail.keys.includes('baukasten:gruppen') && !$('start').contains(document.activeElement?.closest('input'))) male(); });
 }
 
 function starteApp() {
@@ -330,6 +332,7 @@ function starteApp() {
   // ---------- Eigenes abgleichen ----------
   const eintragVon = m => [...steckt].find(([, x]) => x === m)?.[0], istEigen = m => !!P.k(eintragVon(m))?.abgleichen && !m.leise;
   const abgleich = new Abgleich({ huelle, merke:merkeDir, istEigen, bringtMit:() => [...steckt.keys()].map(t => P.k(t)?.namen).filter(Boolean) }), frageNach = abgleichFenster($('abgleich'), { abgleich, sag, zu:() => bildchen(ZEICHEN.zu) });
+  addEventListener('hb-stand', e => { if (e.detail.keys.includes('baukasten:gleich')) abgleich.liesNeu(); if (e.detail.keys.includes('baukasten:ohneHand')) maleLeiste(); });
   const bestaetigt = huelle.eigene; huelle.eigene = ids => [...bestaetigt(ids), ...quer.filter(q => ids.includes(q.von) || ids.includes(q.nach))];
   let gleichUhr; const sucheGleiches = () => { clearTimeout(gleichUhr); gleichUhr = setTimeout(() => abgleich.suche().catch(console.error), 600); };
   abgleich.addEventListener('offen', ev => { maleLeiste(); if (!ding) return maleUebersicht(); if (!ev.detail?.entschieden && !istEigen(huelle.quelleVon(ding.id))) return; suchAnsichten(ding.id, { bleib:true }); });
