@@ -39,11 +39,11 @@ Wer „weiter Daten sammeln“ soll: **unten unter „Was noch fehlt“ anfangen
 | Moleküle | chemie: `build/molekuele.py` (dauert Minuten) | von Hand | `build/namen.py` |
 | Himmel | sternwarte: `build/himmel.py`, `apollo.py`, `bilder.py` | JPL Horizons, NASA | |
 | 3D-Körper | cube-swap: `tools/bodies.txt`, dann `from_humanmed.py`, `from_hra.py`, `from_pdb.py` | Z-Anatomy, Human Reference Atlas, Protein Data Bank | `bodies.py`, `thumbs.js`, `sprite.py`, `sw.js` (`MODELS`), `links.js` |
-| CT, MRT, Schnittbilder | cube-swap: siehe nächster Abschnitt | freie Datensätze (Medical Segmentation Decathlon, Visible Human, Wikimedia) | ebenso |
+| CT, MRT, Schnittbilder | cube-swap: siehe nächster Abschnitt | freie Datensätze (TotalSegmentator, Medical Segmentation Decathlon, Visible Human, Wikimedia) | ebenso |
 | 3D-Körper in Human Anatomy | humanmed: `build/modelle.mjs` | Z-Anatomy | `npm run verweise` |
 
 ### CT, MRT und andere Aufnahmen (Cube Swap)
-1. Freien Datensatz wählen (NIfTI oder DICOM), Lizenz notieren. Keine Aufnahmen, auf denen ein Patient erkennbar ist.
+1. Freien Datensatz wählen (NIfTI oder DICOM), Lizenz notieren. Keine Aufnahmen, auf denen ein Patient erkennbar ist. Eine Körpergegend mit fertigen Teilen: TotalSegmentator-Datensatz (Zenodo 10047263, CC BY 4.0, einzelne Personen per `remotezip` holen), dann `tools/cut_totalseg.py` und `tools/label_ct.py` mit dem Ordner der Masken. Vorher im Bild nach Krankhaftem suchen: „no_pathology“ heißt nicht gesund.
 2. `tools/volume_to_grid.py` macht daraus `models/<name>.vol` (Fensterwerte merken); auch als Ablauf `.github/workflows/scan-to-volume.yml`.
 3. Teile benennen: CT `tools/label_ct.py` (TotalSegmentator, nur freie Aufgaben), MRT `tools/make_labels.py` (BrainChop). Die Teile stehen in `js/parts.js`, jedes mit seiner Kennung aus dem Regal.
 4. Motiv und Satz in der App eintragen (auch `js/facts.js`), `sw.js` (`MODELS`; ersetzte Datei: `SCANS` erhöhen), Vorschaubild (`thumbs.js`, `sprite.py`), `node tools/links.js`.
@@ -86,17 +86,18 @@ Verbunden wird nur über Kennungen (`paket/kennung`, `VERTRAG.md`, „Gleiches e
 
 ### Offen (von Hand gepflegt)
 Geschichte und Videos
-- Weltgeschichte seit 1991: 20 Ereignisse noch nicht bei YouTube gesucht (ab der Stelle nach den Protesten in Belarus). Für 45 gesuchte gab es nichts passendes Deutsches (u. a. Rio-Gipfel, Kyoto, Asienkrise): Mediatheken probieren.
-- Die 57 neuen Videos sind nach Titel und Sender gewählt, nicht angesehen.
+- Weltgeschichte seit 1991: ohne passendes deutsches Video u. a. Rio-Gipfel, Kyoto, Asienkrise, Finnland und Schweden in der NATO, Flut in Pakistan 2022, Dammbruch in Libyen 2023: Mediatheken probieren.
+- Die von Hand gewählten Videos in `videos.json` sind nach Titel und Sender gewählt, nicht angesehen.
+- Die neuen Ereignisse (Ozeanien, Asien, Südamerika, Südasien) haben teils weder Bild noch Video.
 
 Medizin
 - Die meisten Einträge haben noch kein deutsches Video.
 - Bilder aus Wikipedia-Titelbildern: Skelett, Kreislauf und Harnorgane sind drin (2026-12-31). Es fehlen Fortpflanzung, Atmung, Hormone, Verdauung, Abwehr, Haut und Sinne, Zelle: `python3 buecher/suche_bilder.py suchen …`, ansehen, `eintragen`. Wikimedia sperrt dabei zeitweise für 10 Minuten; das Werkzeug wartet. Beschriftete Bilder bekommen `many`.
 - Bilder: nach Wikipedia-Titelbildern bleibt viel offen, dafür gezielt auf Commons suchen.
-- 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT bisher nur Bauch, Kopf, Körperoberfläche und Gehirn: Brustkorb, Becken, Knie, Wirbelsäule fehlen (erst freie Datensätze suchen).
+- 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT: Knie fehlt (TotalSegmentator reicht nicht so weit; ein freier Datensatz liegt vermutlich auf Seiten, die die Umgebung noch sperrt: huggingface.co, openneuro.org, services.cancerimagingarchive.net, data.nlm.nih.gov).
 
 Weltkarte und Radio
-- Wenig Ereignisse: Ozeanien, Mittel- und Nordasien, Latein- und Südamerika, Südasien.
+- Immer noch am wenigsten Ereignisse: Ozeanien, Mittel- und Nordasien.
 - Radio: ohne eigene Aufnahme u. a. Tsushima, Gallipoli, Somme, Spanische Grippe; die 1990er sind dünn.
 
 Himmel und Chemie
@@ -105,7 +106,7 @@ Himmel und Chemie
 
 ### Gemessener Stand
 <!-- stand:anfang -->
-Stand 31.12.2026, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand ändern.
+Stand 01.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand ändern.
 
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
@@ -125,12 +126,12 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   urinary-system                    335   Bild  187   Video  276   deutsch  317
   weltgeschichte-1347-1789           76   Bild   14   Video    0   deutsch    1
   weltgeschichte-1900-1991           71   Bild   13   Video    0   deutsch    0
-  weltgeschichte-kontinente          83   Bild   14   Video   26   deutsch   48
+  weltgeschichte-kontinente         110   Bild   41   Video   53   deutsch   75
   weltgeschichte-seit-1991          127   Bild   35   Video   65   deutsch   65
   feldzuege                          33   Bild    5   Video    3   deutsch   11
 
 WELTKARTE (wenig zuerst)
-  Ereignisse: Ozeanien 10, Mittel- und Nordasien 10, Latein- und Südamerika 19, Südasien 19, Südostasien 21, Nahost 31, Afrika 31, Ostasien 32, Nordamerika 64, Europa 185
+  Ereignisse: Ozeanien 13, Mittel- und Nordasien 13, Südostasien 22, Südasien 26, Latein- und Südamerika 27, Nahost 31, Afrika 31, Ostasien 36, Nordamerika 65, Europa 185
   Feldzüge (Beginn): Ozeanien 3, Mittel- und Nordasien 5, Südostasien 7, Südasien 10, Latein- und Südamerika 10, Nahost 11, Nordamerika 16, Ostasien 17, Afrika 21, Europa 54
 
 RADIO (deutsche Aufnahmen je Jahrzehnt): 1900er 299, 1910er 307, 1920er 313, 1930er 440, 1940er 455, 1950er 455, 1960er 499, 1970er 454, 1980er 939, 1990er 219
