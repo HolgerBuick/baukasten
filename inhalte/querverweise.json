@@ -295,5 +295,14 @@
  { "von":"astronomy/dart", "nach":"himmel/dart", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/psyche-sonde", "nach":"himmel/psyche-sonde", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/hubble", "nach":"himmel/hubble", "name":"dasselbe wie", "art":"gleich" },
- { "von":"astronomy/james-webb", "nach":"himmel/james-webb", "name":"dasselbe wie", "art":"gleich" }
+ { "von":"astronomy/james-webb", "nach":"himmel/james-webb", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/sonnensegel", "nach":"himmel/sonnensegel", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/xrism", "nach":"himmel/xrism", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/fermi", "nach":"himmel/fermi", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/sentinel-2", "nach":"himmel/sentinel-2", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/sentinel-1", "nach":"himmel/sentinel-1", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/landsat", "nach":"himmel/landsat", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/aqua", "nach":"himmel/aqua", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/terra", "nach":"himmel/terra", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/envisat", "nach":"himmel/envisat", "name":"dasselbe wie", "art":"gleich" }
 ]
