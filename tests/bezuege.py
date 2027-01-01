@@ -278,8 +278,8 @@ pruefe('Alle Apps: dieselbe Aufklapp-Liste', {p for p, seite, stil in SEITEN if 
 # Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
 pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html'), ('sternwarte', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
 # Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
-KOERPER = {'HumanMed': lies('humanmed', 'src/app.js') + lies('humanmed', 'src/marke.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js')}
-anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'vec3\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
+KOERPER = {'HumanMed': lies('humanmed', 'src/app.js') + lies('humanmed', 'src/marke.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js') + lies('cube-swap', 'js/markcolour.js')}
+anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'(vec3|Vector3)\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
 pruefe('HumanMed und Cube Swap: drehen gemeinsam, gleiche Markierfarbe', anders, set(), 'in der App nachziehen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Ein Design (VERTRAG.md): keine Emojis in der Oberfläche, keine Pillen. Nachgebaute Geräte (Radio, Fernseher) behalten ihre Formen.
