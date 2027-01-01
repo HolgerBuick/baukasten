@@ -197,6 +197,7 @@
  { "von":"astronomy/sonnenfleck", "nach":"himmel/sonnenfleck", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/raumsonde", "nach":"himmel/raumsonde", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/satellit", "nach":"himmel/satellit", "name":"dasselbe wie", "art":"gleich" },
+ { "von":"astronomy/starlink", "nach":"himmel/starlink", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/raumstation", "nach":"himmel/raumstation", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/rakete", "nach":"himmel/rakete", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/milchstrasse", "nach":"himmel/milchstrasse", "name":"dasselbe wie", "art":"gleich" },
