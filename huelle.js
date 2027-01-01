@@ -446,7 +446,8 @@ function starteApp() {
     await Promise.all(wege.filter(w => sichtbar(w.modul)).map(w => w.modul.leitung.frage('oeffne', { nr:w.nr })));
   }
   const sucheAuf = () => { const k = feld.parentElement; k.classList.add('sucht'); k.dataset.hbZurueck = '#suchezu'; feld.focus(); };
-  function sucheZu() { const k = feld.parentElement; aus.hidden = true; feld.blur(); if (!k.classList.contains('sucht')) return; k.classList.remove('sucht'); delete k.dataset.hbZurueck; feld.value = ''; }
+  // Wer schließt, bricht die laufende Suche ab: Ein spätes Ergebnis klappt die Liste nicht wieder auf
+  function sucheZu() { const k = feld.parentElement; clearTimeout(tipp); neueSuche(); aus.hidden = true; feld.blur(); if (!k.classList.contains('sucht')) return; k.classList.remove('sucht'); delete k.dataset.hbZurueck; feld.value = ''; }
   $('lupe').onclick = sucheAuf; $('suchezu').onclick = sucheZu;
   feld.oninput = () => { clearTimeout(tipp); tipp = setTimeout(suche, 180); };
   feld.onfocus = () => { if (feld.value.trim()) suche(); };
