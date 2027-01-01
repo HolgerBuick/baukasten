@@ -6,7 +6,8 @@ const browser = await chromium.launch({ args:['--use-gl=swiftshader', '--enable-
 const pruefe = (name, tu, erlaubt, speicher) => pruefungen.push({ name, tu, erlaubt, speicher });   // speicher: mit Service Worker
 // Das gemeinsame Regal, klein nachgestellt: `fach` trennt Körper und Geschichte wie im echten
 const REGAL = /colab-knowledge-graph\/buecher\//, buch = r => r.request().url().split('/buecher/')[1];
-const regal = (koerper, welt) => ({ ...koerper, ...welt, 'index.json':{ datasets:[...koerper['index.json'].datasets.map(d => ({ subject:'koerper', ...d })), ...welt['index.json'].datasets.map(d => ({ subject:'geschichte', ...d }))] } });
+const STERN = { 'de/astronomy.json':{ meta:{}, nodes:[{ id:'sonnensystem', name:'Sonnensystem', parent:null }, { id:'mars', name:'Mars', parent:'sonnensystem', function:'Der rote Planet.' }, { id:'mond', name:'Mond', parent:'sonnensystem', function:'Begleiter der Erde.' }], edges:[] } };
+const regal = (koerper, welt) => ({ ...koerper, ...welt, ...STERN, 'index.json':{ datasets:[...koerper['index.json'].datasets.map(d => ({ subject:'koerper', ...d })), ...welt['index.json'].datasets.map(d => ({ subject:'geschichte', ...d })), { subject:'astronomie', title:'Astronomy', file:'astronomy.json', root:'sonnensystem', de:{ file:'de/astronomy.json', label:'Astronomie' } }] } });
 const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', root:'cell', de:{ file:'de/cell-biology.json', label:'Zelle' } }, { file:'biochemistry.json', de:{ file:'de/biochemistry.json', label:'Biochemie' } }] },
   'de/biochemistry.json':{ meta:{}, nodes:[{ id:'biochemistry', name:'Biochemie', parent:null }, { id:'water', name:'Wasser', parent:'biochemistry' }, { id:'glucose', name:'Glukose', parent:'biochemistry', function:'Zucker im Blut.' }], edges:[{ from:'glucose', to:'water', name:'wird zu' }] },
   'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
@@ -431,14 +432,14 @@ pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter V
   let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/|sternwarte\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
-  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 6);
+  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 7);
   await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
 pruefe('Installiert: Die Bücher kommen von selbst mit, die großen Modelle nicht', async p => {
   await p.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = q => q === '(display-mode: standalone)' ? { matches:true, addEventListener() {} } : m(q); });
   await p.goto(EIGEN);
   const buecher = () => p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length);
-  for (const bis = Date.now() + 20000; await buecher() < 6 && Date.now() < bis;) await p.waitForTimeout(200);
-  assert.equal(await buecher(), 6);
+  for (const bis = Date.now() + 20000; await buecher() < 7 && Date.now() < bis;) await p.waitForTimeout(200);
+  assert.equal(await buecher(), 7);
   await p.locator('#geraet').getByRole('button', { name:'Für unterwegs laden' }).waitFor(); }, undefined, true);
 // ---------- Auf allen Geräten (stand.js) ----------
 // Ein Server wie der echte im Kleinen (lernstand.mjs): je Kennung eine Datei mit Version, `?wait` hält die Frage offen

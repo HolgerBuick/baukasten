@@ -11,7 +11,7 @@ Holger: Sie gleicht ab und kann mehr als zusammenstecken. Sichtbar heißt alles 
 Offen (Vorschlag): die Adresse auf `/konsole/` umziehen. Dafür muss Holger das Repo selbst umbenennen, alte Links leiten nicht weiter, installierte Apps müssten neu installiert werden.
 
 ## Sternwarte (30.12.2026)
-Eigene App aus `HolgerBuick/sternwarte` (Sonnensystem, Mond, Planeten, Flug von Apollo 11), Inhalt `himmel`, Thema Astronomie. Offenes steht dort in `UEBERGABE.md`.
+Eigene App aus `HolgerBuick/sternwarte` (Sonnensystem, Mond, Planeten, Mars-Landestellen, Flug von Apollo 11), Inhalt `himmel`, Thema Astronomie. Dazu das Astronomie-Buch (`astronomie`, Paket `astronomy`, Kennungen wie `himmel`, in `querverweise.json` mit `gleich` verbunden). Offenes steht dort in `UEBERGABE.md`.
 
 ## Speichern und Abgleichen (31.12.2026)
 Holger: In der Lern-App aktualisiert sich live, beim Puzzle nicht; „eine Ordnung reinbringen und ein System“, kein kopierter Code. Jetzt: `stand.js` für alle Apps (`VERTRAG.md`, „Speichern und Abgleichen“), live, im Menü ⋯ „Auf allen Geräten“. Die gemeinsamen Dateien werden von `/baukasten/` geladen statt kopiert.

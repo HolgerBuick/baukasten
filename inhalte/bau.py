@@ -26,7 +26,7 @@ schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in din
 S = json.load(open(nachbar('sternwarte', 'daten/himmel.json')))['dinge']
 def teil_von(d):
     if d['id'] == 'sonnensystem': return {}
-    return {'teilVon': 'himmel/' + ('mond' if d['art'] in ('landung', 'krater', 'flug') else 'erde' if d['id'] == 'mond' else 'sonnensystem')}
+    return {'teilVon': 'himmel/' + (d.get('auf', 'mond') if d['art'] in ('landung', 'krater', 'flug', 'gegend') else 'erde' if d['id'] == 'mond' else 'sonnensystem')}
 schreibe('himmel.json', name='Himmel', pakete=[{'id': 'himmel', 'name': 'Himmel', 'wurzel': 'himmel/sonnensystem'}],
     dinge=[{'id': 'himmel/' + d['id'], 'name': d['name'], **({'auch': d['auch']} if d.get('auch') else {}), **teil_von(d)} for d in S])
 schreibe('sternwarte.json', nur={'himmel': [d['id'] for d in S]})

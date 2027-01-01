@@ -46,7 +46,8 @@
   "mit": [
    "lernapp",
    "geschichte",
-   "biochemie"
+   "biochemie",
+   "astronomie"
   ],
   "app": true,
   "bild": "bilder/app-bibliothek.png",
@@ -79,7 +80,8 @@
   "mit": [
    "lernapp",
    "geschichte",
-   "biochemie"
+   "biochemie",
+   "astronomie"
   ],
   "app": true,
   "bild": "bilder/app-lernen.png",
@@ -244,7 +246,8 @@
   ],
   "mit": [
    "himmel",
-   "geschichte"
+   "geschichte",
+   "astronomie"
   ]
  },
  {
@@ -398,6 +401,25 @@
    "weltgeschichte-1900-1991",
    "weltgeschichte-kontinente",
    "weltgeschichte-seit-1991"
+  ]
+ },
+ {
+  "id": "astronomie",
+  "name": "Astronomie-Buch",
+  "text": "Der Himmel, von Sonne, Mond und Planeten bis zu Sternen, Galaxien und Raumfahrt.",
+  "art": "inhalt",
+  "adresse": "quellen/lernapp.html",
+  "einstellungen": {
+   "fach": "astronomie"
+  },
+  "offline": 1,
+  "platte": "astronomie",
+  "bringt": [
+   "lernapp"
+  ],
+  "anfang": "astronomy/sonnensystem",
+  "pakete": [
+   "astronomy"
   ]
  },
  {
