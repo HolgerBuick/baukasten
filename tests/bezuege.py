@@ -210,6 +210,11 @@ stur = {f'{p}: {(re.search(r'id="([^"]+)"', t) or [0, t[:60]])[1]}' for p, seite
         for t in re.findall(r'<(?:section|div|aside|form)\b[^>]*class="[^"]*\b(?:blatt|glas|infosheet|momentmenu)\b[^>]*>', lies(p, seite)) if re.search(r'\shidden\b', t) and not re.search(r'hb-blatt|data-hb-zurueck|id="treffer"', t)}   # #treffer geht mit seiner Suche zu
 pruefe('Die Zurück-Taste schließt alles, was aufgeht', stur, set(), 'data-hb-zurueck setzen, VERTRAG.md „Gemeinsame Bedienung“')
 pruefe('Jede App schließt ihre Fenster mit demselben ✕', ohne_zu, set(), 'angleichen, VERTRAG.md „Gemeinsame Bedienung“')
+# Kein Wort „Schließen“ und kein selbst gebautes ✕: Jeder solche Knopf ist das gemeinsame (hb-zu). Ausgenommen: Vollbild beenden, Meldungszeilen und Suchfeld-Leeren
+fremd_zu = {f'{p}: {t[:70]}' for p, dateien in [('humanmed', ['src/seite.html', 'src/app.js']), ('chemie', ['index.html']), ('chronoglobe', ['src/app.html']), ('radiotimemachine', ['index.html']),
+                                              ('fernseher', ['index.html']), ('cube-swap', ['index.html', 'js/organ.js']), ('sternwarte', ['index.html'])]
+            for d in dateien for t in re.findall(r'<button\b[^>]*>\s*(?:✕|×|Schließen|Close)\s*</button>', lies(p, d)) if not re.search(r'\bhb-zu\b|id="vollbildZu"', t)}
+pruefe('Kein Fenster hat einen eigenen Schließen-Knopf', fremd_zu, set(), 'class="hb-zu" mit ✕ oben rechts, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Menü, Farben und Abgleich liegen nur in der Konsole; die Apps laden sie von /baukasten/. Nur die Lern-App, die als eine
 # Datei laufen muss, hat alle drei eingesetzt. Dazu helle Farben und der Block <hb-menue>.
