@@ -49,7 +49,6 @@ header { display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-
   [data-voll='0'] #buehne > :is(.reiter, .fuss)[data-platz='1'], [data-voll='1'] #buehne > :is(.reiter, .fuss)[data-platz='0'] { display:none; }
   /* Fenster offen: alles für diese Ansicht. Tastatur offen: auch noch die Kopfzeile. */
   .eng :is(.zeile, #leiste), .tippt :is(header, .reiter, .fuss) { display:none !important; }
-  #app[data-voll='1'] header .reiter { visibility:hidden; }
 }
 #buehne iframe { width:100%; height:100%; border:0; box-sizing:border-box; min-height:0; }
 .meldung { z-index:1; margin:0; display:grid; place-content:center; padding:20px; text-align:center; color:var(--leise); background:var(--grund); } #nichts { grid-area:1 / 1 / -1 / -1; }
@@ -67,13 +66,12 @@ dialog { border:0; padding:0; background:var(--grund); color:var(--tinte); width
 .teilwahl { position:relative; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:14px; padding:44px 12px 16px; background:var(--flaeche); border-top:1px solid var(--linie); min-height:0; } .teilwahl[hidden] { display:none; }
 .teilwahl > .hb-zu { position:absolute; top:6px; right:10px; } .teilwahl > div { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:420px; }
 .teilwahl > div button { width:96px; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border:0; border-radius:12px; background:var(--grund); font-size:13px; line-height:1.2; } .teilwahl > div button:disabled { opacity:.35; } .teilwahl img { width:40px; height:40px; border-radius:9px; } .teilwahl small { color:var(--leise); }
-/* Am Handy stehen die Apps des ersten Fensters oben in der Leiste, gesucht wird dann über die Lupe */
-header .reiter { flex:1; background:none; padding:0; } header .reiter .rand { display:none; }
-header:not(.mitreihe) #lupe, header.sucht #lupe, header:not(.sucht) #suchezu, header.mitreihe:not(.sucht) #suche, header.sucht .reiter { display:none; }
-header.mitreihe:not(.sucht) { gap:4px; padding-block:calc(5px + env(safe-area-inset-top)) 5px; }
+/* Am Handy steht der Pfad in der Kopfzeile, gesucht wird dann über die Lupe */
+header:not(.schmal) #lupe, header.sucht #lupe, header:not(.sucht) #suchezu, header.schmal:not(.sucht) #suche, header.sucht .zeile { display:none; }
+header.schmal { gap:4px; padding-block:calc(5px + env(safe-area-inset-top)) 5px; }
+header .zeile { flex:1; align-items:center; } header .zeile #pfad { padding:0; } header #ecke { padding:0; } header #ecke button { margin:0; height:44px; }
 .zeile { display:flex; align-items:flex-start; min-width:0; } .zeile #pfad { flex:1; min-width:0; } #ecke { flex:none; display:flex; padding-right:10px; }
 #ecke button { display:grid; place-content:center; width:44px; height:36px; margin-bottom:4px; padding:0; border:0; border-radius:8px; background:none; } #ecke svg { width:22px; height:22px; } :is(#ecke, .rand) .teilen[aria-pressed=true] { background:var(--flaeche); box-shadow:inset 0 -3px 0 var(--blau); }
-@container (max-width:639.98px) { .doppelt:not([data-voll]) #buehne { grid-template:'v0' minmax(0, var(--a)) 'f0' auto 'g' auto 'v1' minmax(0, var(--b)) 'f1' auto 'r1' auto / minmax(0, 1fr); } .doppelt .reiter[data-platz='1'] { padding-bottom:env(safe-area-inset-bottom); } }
 dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; background:var(--grund); display:flex; align-items:center; justify-content:space-between; padding-block:8px; } dialog h2 { font-size:22px; } dialog h3 { font-size:16px; margin:22px 0 6px; } dialog ul { list-style:none; margin:0; } dialog li { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--linie); } dialog li > div { flex:1; line-height:1.35; } dialog li small { display:block; color:var(--leise); font-size:14px; } dialog li small.schlecht { color:var(--rot); }
 .unten { padding-block:18px 28px; display:flex; flex-wrap:wrap; gap:10px; } .unten .knopf { display:flex; flex:1; align-items:center; justify-content:space-between; min-height:52px; border:1px solid var(--linie); border-radius:12px; text-decoration:none; color:var(--tinte); } .unten .knopf::after { content:'›'; content:'›' / ''; color:var(--leise); font-size:22px; line-height:1; }
 #toast { position:fixed; z-index:20; left:12px; right:12px; bottom:16px; margin:auto; width:fit-content; max-width:calc(100% - 24px); padding:11px 16px; display:flex; align-items:center; gap:16px; border-radius:6px; background:var(--tinte); color:var(--grund); } #toast button { flex:none; min-height:36px; margin:-6px -6px -6px 0; padding:0 10px; border:0; background:none; color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
@@ -132,9 +130,9 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 .womit .knopf.haupt { border-color:var(--blau); background:var(--blau); color:var(--auf-blau); }
 .hinweis { margin:0 2px 8px; font-size:14px; line-height:1.4; } .hinweis:empty { display:none; }
 .auswahl { padding-top:8px; padding-bottom:4px; } .knopf[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--blau); }
-/* Die Zeile über der Bühne: Zum Ausprobieren, Eigenes abgleichen */
+/* Die Zeile über der Bühne: Eigenes abgleichen und verbinden */
 #leiste { flex:none; display:flex; margin:0; padding:6px 8px 6px 14px; gap:12px; align-items:center; justify-content:space-between; font-size:15px; line-height:1.3; background:var(--grund); border-top:1px solid var(--linie); } #leiste .knopf { flex:none; }
-#leiste.an { flex-wrap:wrap; gap:6px 12px; } #leiste.an > :first-child { flex:1 1 260px; } #leiste .knoepfe { display:flex; gap:6px; flex:none; align-items:center; } #leiste.quer { justify-content:flex-start; } #leiste.quer > :first-child { flex:none; color:var(--leise); font-size:14px; } #leiste.quer .knoepfe { flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; } #leiste.quer .knopf { padding-inline:12px; } #leiste .still { width:40px; height:40px; border:0; background:none; color:var(--leise); display:grid; place-content:center; } #leiste .still svg { width:18px; height:18px; fill:currentColor; }
+#leiste.an { flex-wrap:wrap; gap:6px 12px; } #leiste.an > :first-child { flex:1 1 260px; } #leiste .knoepfe { display:flex; gap:6px; flex:none; align-items:center; } #leiste .still { width:40px; height:40px; border:0; background:none; color:var(--leise); display:grid; place-content:center; } #leiste .still svg { width:18px; height:18px; fill:currentColor; }
 .vergleiche { display:grid; gap:10px; padding-block:12px; } .vergleich { margin:0; padding:12px 14px; border:0; border-radius:6px; background:var(--flaeche); min-width:0; } .vergleich legend { float:left; width:100%; padding:0; margin-bottom:6px; } .vergleich legend + * { clear:both; }
 .vergleich label, label.vergleich { display:flex; gap:12px; align-items:flex-start; cursor:pointer; } .vergleich label { padding-block:8px; } .vergleich input { flex:none; width:22px; height:22px; margin:0; accent-color:var(--blau, #1f5fbf); } .vergleich small { display:block; } .vergleich .zeigt { font-weight:600; }
 .abschluss { position:sticky; bottom:0; padding-block:12px 18px; background:var(--grund); } .abschluss .knopf { width:100%; }

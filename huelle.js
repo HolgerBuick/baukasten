@@ -137,9 +137,12 @@ function starteApp() {
   // Die Rahmen der Ansichten ziehen nie um (sonst laden sie neu), sie bekommen nur gesagt, auf welchem Platz sie stehen.
   const plaetze = [0, 1].map(nr => { const p = { nr, aktiv:null, reiter:h('div.reiter', { role:'group', ariaLabel:nr ? 'Zweite Ansicht wählen' : 'Ansicht wählen' }), meldung:h('p.meldung', { hidden:true }), wie:h('span.wie'), griffe:h('div.leiste') };
     p.fuss = h('div.fuss', null, p.wie, p.griffe); p.alle = [p.reiter, p.meldung, p.fuss]; p.alle.forEach(e => e.dataset.platz = nr); buehne.append(...p.alle); return p; });
-  // Zwei Ansichten: am Handy oben die Umschalter (eine oder beide), dazwischen ein Balken zum Ziehen. In jeder App gleich.
+  // Zwei Ansichten: jede mit ihren Umschaltern direkt darüber, dazwischen ein Balken zum Ziehen. In jeder App gleich.
   const frage = h('div.teilwahl', { role:'group', ariaLabel:'Was soll in das zweite Fenster?', hidden:true }); frage.dataset.platz = 1; frage.dataset.hbZurueck = '.teilwahl .hb-zu';
-  const ecke = $('ecke'), kopf = document.querySelector('#app header'), breit = matchMedia('(min-width:640px)');   // breit: die Fenster stehen nebeneinander (huelle.css)
+  const ecke = $('ecke'), kopf = document.querySelector('#app header'), zeile = ecke.parentElement, breit = matchMedia('(min-width:640px)');   // breit: die Fenster stehen nebeneinander (huelle.css)
+  // Am Handy steht der Pfad in der Kopfzeile neben Lupe und Menü, am Rechner darunter neben dem Suchfeld
+  const ordneKopf = () => { if (breit.matches) kopf.after(zeile); else kopf.prepend(zeile); kopf.classList.toggle('schmal', !breit.matches); };
+  ordneKopf();
   const teiler = h('div.teiler', { role:'separator', tabIndex:0, title:'Ziehen: größer oder kleiner', ariaLabel:'Größe der beiden Ansichten', hidden:true }); buehne.append(teiler, frage);
   const gemerkt = merkeDir.lies('ansichten:' + app.adresse), stimmt = !!gemerkt?.wunsch?.every(id => !id || app.apps.includes(id.replace('~2', ''))), wunsch = [0, 1].map(i => (stimmt ? gemerkt.wunsch : app.ansichten)[i] ?? null); let frisch = null, zwei = (stimmt ? gemerkt.zwei : null) ?? !!app.ansichten[1];
   let selbst = stimmt && !!gemerkt.selbst, benutzt = (stimmt && gemerkt.benutzt) || [];
@@ -183,7 +186,7 @@ function starteApp() {
   const drehe = m => { if (m.dreht && !m.fehler) m.leitung.melde('drehe', { blick:verbunden && blick ? blick.richtung : null }); };
   huelle.addEventListener('gedreht', ev => { const { modul, blick:richtung } = ev.detail; blick = { richtung, von:modul }; if (verbunden) for (const m of huelle.module) if (m !== modul) drehe(m); });
   huelle.addEventListener('dreht', ev => { if (ev.detail.modul !== blick?.von) drehe(ev.detail.modul); maleBuehne(); });
-  maleKette(); breit.onchange = () => maleBuehne();
+  maleKette(); breit.onchange = () => { ordneKopf(); maleBuehne(); };
   // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
   const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
   const sichtbar = m => !!steht(m);
@@ -217,13 +220,11 @@ function starteApp() {
       r.hidden ||= apps.length < 2 && !paar;   // eine App allein: nichts zu wählen
       const an = r.querySelector('[aria-pressed=true]'); if (an) r.scrollLeft = an.offsetLeft - r.offsetLeft - (r.clientWidth - rand.offsetWidth - an.offsetWidth) / 2;
     }
-    // Die Reihe des ersten Fensters steht am Handy ganz oben in der Leiste. Teilen und „–“ stehen beim Fenster: in seiner Reihe, für das erste am Handy neben dem Pfad.
-    const [eins, zweite] = plaetze, r0 = eins.reiter, oben = !breit.matches;
-    if (oben && r0.parentElement !== kopf) kopf.prepend(r0); if (!oben && r0.parentElement !== buehne) buehne.prepend(r0);
-    kopf.classList.toggle('mitreihe', oben && !r0.hidden);
+    // Beide Fenster gleich: die Reihe mit den Apps direkt darüber, Teilen oder „–“ rechts darin. Nur ohne Reihe steht Teilen beim Pfad.
+    const [eins, zweite] = plaetze, r0 = eins.reiter;
     const weg = p => bildknopf(p.aktiv.modul.name + ' wegklappen', ZEICHEN.minus, () => schliesse(p), '.zu');
     const teilen = () => { const b = bildknopf(fragt ? 'Doch nur ein Fenster' : 'Fenster teilen', ZEICHEN.zwei, teileFenster, '.teilen'); b.ariaPressed = String(fragt); return b; };
-    const beim = eins.aktiv && apps.length ? paar ? weg(eins) : teilen() : null, inEcke = oben || r0.hidden;
+    const beim = eins.aktiv && apps.length ? paar ? weg(eins) : teilen() : null, inEcke = r0.hidden;
     ecke.replaceChildren(...beim && inEcke ? [beim] : []); if (beim && !inEcke) r0.querySelector('.rand').append(beim);
     if (paar) zweite.reiter.querySelector('.rand').append(weg(zweite));
     frage.hidden = !fragt;
@@ -359,14 +360,8 @@ function starteApp() {
   }
   // Den Inhalt am anderen Ende holen: So finden ihn die Ansichten und die Suche. Eine eigene Zeile dafür gibt es nicht
   const sucheWeiter = d => huelle.dinge(amAnderenEnde(d.id));
-  /** Noch nichts gewählt: ein paar Dinge zum Anfangen, das Eigene zuerst. Bei einer App allein steht das schon in ihr. */
-  function anfangsLeiste() {
-    if (ding || app.apps.length < 2) return null; const knopf = d => h('button.knopf', { onclick:() => waehle(d.id) }, d.name), inhalte = themen().map(t => P.k(t)).filter(k => k.beispiele);
-    const meine = huelle.pakete().filter(p => p.wurzel && istEigen(huelle.quelleVon(p.id + '/'))).slice(0, 3); if (meine.length) return { quer:true, text:'Von dir:', knopf:meine.map(p => knopf({ id:p.wurzel, name:p.name })) };
-    return inhalte.length ? { quer:true, text:'Zum Ausprobieren:', knopf:inhalte.flatMap(k => k.beispiele.slice(0, Math.max(1, Math.floor(3 / inhalte.length)))).slice(0, 3).map(knopf) } : null;
-  }
   /** Eine Zeile über der Bühne, höchstens eine Sache zugleich, das Wichtigste zuerst */
-  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? handLeiste() ?? anfangsLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.classList.toggle('quer', !!w?.quer); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
+  function maleLeiste() { const w = hand ? handLeiste() : hinweisEigenes()[0] ?? handLeiste(), o = $('leiste'); o.hidden = !w; o.classList.toggle('an', !!w?.an); o.replaceChildren(...w ? [h('span', null, w.text), h('span.knoepfe', null, w.knopf)] : []); }
   /** Wo man zuletzt war, für „Weitermachen“ auf der Startseite */
   function merkeZuletzt() {
     const vor = merkeDir.lies('zuletzt'), alt = vor?.adresse?.split('#')[0] === app.adresse ? vor : null;
@@ -376,7 +371,9 @@ function starteApp() {
     merkeZuletzt();
     const glieder = [...ahnen].reverse(); if (ding) glieder.push(ding);
     // Vorn steht das Thema der Sache, die gerade gewählt ist, nicht das, womit die Gruppe einmal anfing: Man darf überallhin weitergehen
-    const thema = ding && P.themaVon(paketIn(ding.id), soll()), vorn = thema && thema !== glieder[0].name ? thema : ding && thema ? null : app.name;
+    // Die bloße Aufzählung der offenen Apps steht nirgends: Das sagen schon ihre Bilder. Nur ein vergebener Name (Gruppe) oder eine App allein
+    const name = app.apps.length > 1 && app.name === P.zusammen(app.apps, app.mit)?.name ? null : app.name;
+    const thema = ding && P.themaVon(paketIn(ding.id), soll()), vorn = thema && thema !== glieder[0].name ? thema : ding && thema ? null : name;
     $('pfad').replaceChildren(vorn ? h('button', { title:'Zur Übersicht', onclick:() => geh('#alles') }, vorn) : '', ...glieder.map(d => h('button', { onclick:() => waehle(d.id) }, d.name))); $('pfad').scrollLeft = 1e6;
   }
   function maleUebersicht() {

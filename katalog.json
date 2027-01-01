@@ -263,20 +263,6 @@
   "pakete": [
    "molekuele"
   ],
-  "beispiele": [
-   {
-    "id": "molekuele/glucose",
-    "name": "Traubenzucker"
-   },
-   {
-    "id": "molekuele/wasser",
-    "name": "Wasser"
-   },
-   {
-    "id": "molekuele/atp",
-    "name": "ATP"
-   }
-  ],
   "anfang": "molekuele/glucose"
  },
  {
@@ -294,20 +280,6 @@
   ],
   "pakete": [
    "himmel"
-  ],
-  "beispiele": [
-   {
-    "id": "himmel/mond",
-    "name": "Mond"
-   },
-   {
-    "id": "himmel/apollo-11",
-    "name": "Apollo 11"
-   },
-   {
-    "id": "himmel/saturn",
-    "name": "Saturn"
-   }
   ],
   "anfang": "himmel/sonnensystem"
  },
@@ -376,20 +348,6 @@
    "skeletal-system",
    "skin-and-senses",
    "urinary-system"
-  ],
-  "beispiele": [
-   {
-    "id": "cardiovascular-system/heart",
-    "name": "Herz"
-   },
-   {
-    "id": "nervous-system/brain",
-    "name": "Gehirn"
-   },
-   {
-    "id": "skeletal-system/skull",
-    "name": "Schädel"
-   }
   ]
  },
  {
@@ -440,20 +398,6 @@
    "weltgeschichte-1900-1991",
    "weltgeschichte-kontinente",
    "weltgeschichte-seit-1991"
-  ],
-  "beispiele": [
-   {
-    "id": "weltgeschichte-1900-1991/mondlandung",
-    "name": "Mondlandung"
-   },
-   {
-    "id": "weltgeschichte-1347-1789/pest",
-    "name": "Die Pest"
-   },
-   {
-    "id": "weltgeschichte-1347-1789/buchdruck",
-    "name": "Buchdruck"
-   }
   ]
  },
  {
