@@ -114,7 +114,7 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   cardiovascular-system             445   Bild  171   Video  350   deutsch  409
   cell-biology                      337   Bild  122   Video  258   deutsch  290
   biochemistry                      433   Bild  170   Video  317   deutsch  359
-  common-diseases                   294   Bild   93   Video   81   deutsch  145
+  common-diseases                   294   Bild   93   Video   80   deutsch  144
   digestive-system                  286   Bild  167   Video  215   deutsch  245
   endocrine-system                  309   Bild  183   Video  233   deutsch  271
   immune-system                     299   Bild  157   Video  222   deutsch  262
@@ -127,10 +127,10 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   urinary-system                    335   Bild  187   Video  276   deutsch  317
   weltgeschichte-1347-1789           76   Bild   14   Video    0   deutsch    1
   weltgeschichte-1900-1991           71   Bild   13   Video    0   deutsch    0
-  weltgeschichte-kontinente         110   Bild   41   Video   53   deutsch   75
-  weltgeschichte-seit-1991          127   Bild   35   Video   48   deutsch   48
+  weltgeschichte-kontinente         110   Bild   41   Video   52   deutsch   74
+  weltgeschichte-seit-1991          127   Bild   35   Video   44   deutsch   44
   feldzuege                          33   Bild    5   Video    3   deutsch   11
-  astronomy                         183   Bild   42   Video    0   deutsch    0
+  astronomy                         184   Bild   43   Video  115   deutsch  117
   console-guide                      19   Bild   19   Video    0   deutsch    0
 
 WELTKARTE (wenig zuerst)

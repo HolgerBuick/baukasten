@@ -168,6 +168,7 @@
 { "von":"astronomy/titan", "nach":"himmel/titan", "name":"dasselbe wie", "art":"gleich" },
 { "von":"astronomy/triton", "nach":"himmel/triton", "name":"dasselbe wie", "art":"gleich" },
 { "von":"astronomy/charon", "nach":"himmel/charon", "name":"dasselbe wie", "art":"gleich" },
+{ "von":"astronomy/tiangong", "nach":"himmel/tiangong", "name":"dasselbe wie", "art":"gleich" },
 { "von":"astronomy/polarstern", "nach":"himmel/polarstern", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/sirius", "nach":"himmel/sirius", "name":"dasselbe wie", "art":"gleich" },
  { "von":"astronomy/beteigeuze", "nach":"himmel/beteigeuze", "name":"dasselbe wie", "art":"gleich" },

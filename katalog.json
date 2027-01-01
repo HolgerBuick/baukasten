@@ -411,7 +411,8 @@
   "offline": 1,
   "platte": "astronomie",
   "bringt": [
-   "lernapp"
+   "lernapp",
+   "video"
   ],
   "pakete": [
    "astronomy"
