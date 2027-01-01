@@ -43,6 +43,7 @@ Wer „weiter Daten sammeln“ soll: **unten unter „Was noch fehlt“ anfangen
 | 3D-Körper in Human Anatomy | humanmed: `build/modelle.mjs` | Z-Anatomy | `npm run verweise` |
 
 ### CT, MRT und andere Aufnahmen (Cube Swap)
+0. The Cancer Imaging Archive (`services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?BodyPartExamined=KNEE` oder `EXTREMITY`, `getImage?SeriesInstanceUID=`) liefert DICOM; Lizenz je Serie steht dabei. Beine: Sammlung Soft-tissue-Sarcoma, Knie mit `tools/cut_knee.py`.
 1. Freien Datensatz wählen (NIfTI oder DICOM), Lizenz notieren. Keine Aufnahmen, auf denen ein Patient erkennbar ist. Eine Körpergegend mit fertigen Teilen: TotalSegmentator-Datensatz (Zenodo 10047263, CC BY 4.0, einzelne Personen per `remotezip` holen), dann `tools/cut_totalseg.py` und `tools/label_ct.py` mit dem Ordner der Masken. Vorher im Bild nach Krankhaftem suchen: „no_pathology“ heißt nicht gesund.
 2. `tools/volume_to_grid.py` macht daraus `models/<name>.vol` (Fensterwerte merken); auch als Ablauf `.github/workflows/scan-to-volume.yml`.
 3. Teile benennen: CT `tools/label_ct.py` (TotalSegmentator, nur freie Aufgaben), MRT `tools/make_labels.py` (BrainChop). Die Teile stehen in `js/parts.js`, jedes mit seiner Kennung aus dem Regal.
@@ -94,7 +95,7 @@ Medizin
 - Die meisten Einträge haben noch kein deutsches Video.
 - Bilder aus Wikipedia-Titelbildern: Skelett, Kreislauf und Harnorgane sind drin (2026-12-31). Es fehlen Fortpflanzung, Atmung, Hormone, Verdauung, Abwehr, Haut und Sinne, Zelle: `python3 buecher/suche_bilder.py suchen …`, ansehen, `eintragen`. Wikimedia sperrt dabei zeitweise für 10 Minuten; das Werkzeug wartet. Beschriftete Bilder bekommen `many`.
 - Bilder: nach Wikipedia-Titelbildern bleibt viel offen, dafür gezielt auf Commons suchen.
-- 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT: Knie fehlt (TotalSegmentator reicht nicht so weit; ein freier Datensatz liegt vermutlich auf Seiten, die die Umgebung noch sperrt: huggingface.co, openneuro.org, services.cancerimagingarchive.net, data.nlm.nih.gov).
+- 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT: das Knie ist drin (CT, nur die vier Knochen benannt, 2027-01-01). Bänder und Menisken sieht nur ein MRT: TCIA, Sammlung CMB-MML (CC BY 4.0) hat Knie-MRT, zum Benennen gibt es noch kein freies Werkzeug.
 
 Weltkarte und Radio
 - Immer noch am wenigsten Ereignisse: Ozeanien, Mittel- und Nordasien.
@@ -127,7 +128,7 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   weltgeschichte-1347-1789           76   Bild   14   Video    0   deutsch    1
   weltgeschichte-1900-1991           71   Bild   13   Video    0   deutsch    0
   weltgeschichte-kontinente         110   Bild   41   Video   53   deutsch   75
-  weltgeschichte-seit-1991          127   Bild   35   Video   65   deutsch   65
+  weltgeschichte-seit-1991          127   Bild   35   Video   48   deutsch   48
   feldzuege                          33   Bild    5   Video    3   deutsch   11
 
 WELTKARTE (wenig zuerst)
