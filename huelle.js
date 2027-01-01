@@ -42,7 +42,7 @@ function starteApp() {
   const steckt = new Map();   // Kennung im Katalog → Modul
   function stecke(t) {
     const k = P.k(t), inhalt = k.art === 'inhalt', p = inhalt ? huelle.stecke(k) : huelle.stecke(k, buehne), m = huelle.module.at(-1);
-    m.schluessel = t; m.ruht = true; m.rahmen.hidden = !inhalt; steckt.set(t, m); return p;
+    m.schluessel = t; m.fertig = p; m.ruht = true; m.rahmen.hidden = !inhalt; steckt.set(t, m); return p;
   }
   const modulVon = t => steckt.get(t), bereit = m => m?.wunsch.length || m?.fehler || m?.stoerung;
   const kaputt = t => { const m = modulVon(t); return !!m && !!(m.fehler || m.stoerung) && !m.wunsch.length; };
@@ -252,9 +252,12 @@ function starteApp() {
   }
   /** Eine von zwei Ansichten weg, die andere bekommt den ganzen Platz */
   function schliesse(p) { const [a, b] = plaetze; gewohnt.zugeklappt(kennung(plaetze[1 - p.nr].aktiv.modul), kennung(p.aktiv.modul)); if (!p.nr) { a.aktiv = b.aktiv; wunsch.reverse(); wunsch[0] = a.aktiv.modul.schluessel; } if (wunsch[1]?.endsWith(ZWEI)) wunsch[1] = null; teile2(false); if (!p.nr) zeigePlatz(a); }
-  // Eine App braucht die, die sie voraussetzt (`voraus` im Katalog): Die kommt nach vorn, wenn möglich neben die fragende. Mit `id` zeigt sie dieses Ding.
+  // Eine App braucht die, die sie voraussetzt (`voraus` im Katalog) oder nur auf Wunsch ruft (`ruft`): Die kommt nach vorn, wenn möglich neben die fragende. Mit `id` zeigt sie dieses Ding.
   huelle.addEventListener('voraus', async ev => {
-    const { modul, id } = ev.detail, m = P.k(basis(modul).schluessel)?.voraus?.map(modulVon).find(m => m?.kannst('zeige')); if (!m) return;
+    const { modul, id } = ev.detail, k = P.k(basis(modul).schluessel), ziele = [...k?.voraus ?? [], ...k?.ruft ?? []]; let m = ziele.map(modulVon).find(m => m?.kannst('zeige'));
+    // Eine nur gerufene App ist vielleicht noch nicht dabei: Sie kommt jetzt dazu
+    if (!m && k?.ruft) { const neu = k.ruft[0]; if (!modulVon(neu)) wechsleApps([...app.apps, neu]); await modulVon(neu)?.fertig; m = modulVon(neu); if (!m?.kannst('zeige')) return; }
+    if (!m) return;
     if (id && ding?.id !== id) await huelle.waehle(id, modul);
     const t = id ? { modul:m, ids:[id], wie:'genau' } : treffer.find(t => t.modul === m) ?? { modul:m, ids:[], wie:'ganz' }; treffer = [...treffer.filter(x => x.modul !== m), t];
     const q = steht(m), p = q ?? plaetze.find(p => p.aktiv?.modul !== modul); if (q) q.aktiv = t; else { zwei = true; nimmVonHand(p, t); }

@@ -130,7 +130,7 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   weltgeschichte-kontinente         110   Bild   41   Video   53   deutsch   75
   weltgeschichte-seit-1991          127   Bild   35   Video   48   deutsch   48
   feldzuege                          33   Bild    5   Video    3   deutsch   11
-  astronomy                         139   Bild  139   Video    0   deutsch    0
+  astronomy                         139   Bild  126   Video    0   deutsch    0
 
 WELTKARTE (wenig zuerst)
   Ereignisse: Ozeanien 13, Mittel- und Nordasien 13, Südostasien 22, Südasien 26, Latein- und Südamerika 27, Nahost 31, Afrika 31, Ostasien 36, Nordamerika 65, Europa 185

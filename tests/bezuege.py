@@ -40,7 +40,7 @@ katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
 im_katalog = [p for k in katalog.values() if k['adresse'] == 'quellen/lernapp.html' for p in k['pakete']]
 pruefe('katalog.json: Jedes Buch des Regals gehört zu genau einem Inhalt', set(im_katalog) ^ set(buecher) | {p for p in im_katalog if im_katalog.count(p) > 1}, set(), BAU + '; neues Fach: dafür einen Inhalt im Katalog anlegen (einstellungen: fach)')
 pruefe('katalog.json: Anfang der Inhalte', [k['anfang'] for k in katalog.values() if k.get('anfang')], da, 'Kennung in katalog.json anpassen')
-pruefe('katalog.json: Was eine App voraussetzt, ist auch eine App', [v for k in katalog.values() for v in k.get('voraus', [])], {i for i, k in katalog.items() if k.get('app')}, 'voraus in katalog.json anpassen')
+pruefe('katalog.json: Was eine App voraussetzt, ist auch eine App', [v for k in katalog.values() for v in k.get('voraus', []) + k.get('ruft', [])], {i for i, k in katalog.items() if k.get('app')}, 'voraus in katalog.json anpassen')
 pruefe('Lernen: Die Lern-App ruft die Bibliothek, statt selbst Bücher zu zeigen', {'voraus'}, {'voraus'} if "hostSay('voraus'" in lies('colab-knowledge-graph', 'learning-app/index.html') else set(), 'Nachricht voraus fehlt in learning-app/index.html (VERTRAG.md)')
 apps, gruppen = {i for i, k in katalog.items() if k.get('app')}, json.loads(eigen('gruppen.json'))
 verlangt = lambda text: [a for l in re.findall(r'\?apps=([\w,]+)', text) for a in l.split(',')]
