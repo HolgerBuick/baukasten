@@ -424,6 +424,12 @@ pruefe('Vermittlung: spätes Modul, Nachrücken bei doppeltem Paket, Fähigkeit 
     const a = await h.stecke({ adresse:'module/probe.html' }), b = await h.stecke({ adresse:'module/probe.html' }); aus.doppelt = [a.pakete.length, b.pakete.length, b.doppelt.length]; h.ziehe(a); aus.danach = [b.pakete.length, (await h.dinge(['probe/b']))[0]?.name];
     aus.kannNicht = await b.leitung.frage('fliegen').catch(f => f.message); aus.wer = [await h.waehle('probe/b'), await h.waehle('nix/da')]; return aus; });
   assert.deepEqual(r, { vorher:'meldet sich nicht', nachher:[undefined, ['spaet']], doppelt:[1, 0, 1], danach:[1, 'Pyramide'], kannNicht:'„fliegen“ kann ich nicht', wer:[true, false] }); });
+pruefe('Ansicht finden: Ein Detail lädt nicht das ganze Fachgebiet', async p => {
+  await p.goto(EIGEN + 'tests/leer.html'); const r = await p.evaluate(async () => { const { Huelle } = await import('/kern.js'), baum = { system:null, physiologie:'system', zellen:'physiologie', detail:'zellen', klappe:'herz', herz:'system' }, aus = {};
+    const m = { kannst:() => true, leitung:{ frage:async (_, { dinge }) => ({ ids:dinge.map(d => d.id).filter(i => ['system', 'herz'].includes(i)) }) } };
+    const h = { module:[m], dinge:async ids => ids.map(id => ({ id, teilVon:baum[id] })), verbindungen:async () => [], teile:async () => ({ dinge:[] }) };
+    for (const id of ['detail', 'klappe', 'physiologie']) aus[id] = (await Huelle.prototype.ansichtenFuer.call(h, id)).flatMap(t => t.ids); return aus; });
+  assert.deepEqual(r, { detail:[], klappe:['herz'], physiologie:['system'] }); });
 pruefe('Ohne Netz: Server aus, die Console läuft weiter', async p => {
   const HIER = 'http://localhost:8813/', s = await starte(8813); await p.goto(HIER); await p.getByText('Die App läuft auch ohne Internet').waitFor(); await p.evaluate(() => navigator.serviceWorker.ready);
   // Jede Datei der App ist gespeichert, auch die eines neuen Bausteins

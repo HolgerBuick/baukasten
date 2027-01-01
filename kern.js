@@ -314,10 +314,11 @@ export class Huelle extends EventTarget {
     await probiere([...unten.values()], 'teile');
     const gesehen = new Set([id]);
     // Stufe für Stufe und für alle zugleich: So gewinnt das Nächstliegende, nicht die Spitze des Ersten
+    // Das ganze Fachgebiet (ohne eigenen Oberbegriff) gilt nur unmittelbar darunter: Für ein Detail tief darin wäre es keine Antwort
     const hinauf = async (stufe, wie) => {
-      while (offen.length && gilt()) {
+      for (let nah = true; offen.length && gilt(); nah = false) {
         const ober = [...new Set(stufe.map(d => d.teilVon))].filter(i => i && !gesehen.has(i)); if (!ober.length) return;
-        ober.forEach(i => gesehen.add(i)); stufe = await this.dinge(ober); await probiere(stufe, wie);
+        ober.forEach(i => gesehen.add(i)); stufe = await this.dinge(ober); await probiere(stufe.filter(d => nah || d.teilVon), wie);
       }
     };
     await hinauf([ding], 'oberbegriff');

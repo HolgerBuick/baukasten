@@ -226,6 +226,6 @@ Für die Module ändert sich dadurch nichts: `zeige` kommt wie bisher, nur eben 
 - **Wissen ins Regal, Können in die App** (31.12.2026). Was etwas ist (Name, Merkmale, wozu es gehört, Herkunft), steht einmal im gemeinsamen Regal; eine App bringt nur mit, was sie allein kann, etwa einen Körper in 3D bewegen. Soll mehr als eine App es zeigen, legt die App, die es kann, eine Fassung ins Regal, die jede zeigen kann (Bild, Ton, kurzer Film). So lässt sich alles lernen und nachschlagen, ohne dass eine App eine andere kennt. Prüfen: `tests/bezuege.py`.
 - **Eine Frage verrät sich nicht:** Lernen meldet ein Ding erst nach der Antwort; dann zeigen es auch die Apps daneben.
 - Die Hülle öffnet nur Bausteine aus dem Katalog, nichts aus einem Link oder einer Datei.
-- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, (höchstens drei Schritte, etwa Ereignis → Krankheit → Organ), seine Teile (höchstens etwa 600), sein Oberbegriff, der Oberbegriff des Betroffenen, zuletzt andersherum das, was dieses Ding betrifft.
+- Ansicht finden, der Reihe nach: das Ding selbst, was „gleich“ ist, was es „betrifft“, (höchstens drei Schritte, etwa Ereignis → Krankheit → Organ), seine Teile (höchstens etwa 600), sein Oberbegriff (das ganze Fachgebiet nur, wenn das Ding unmittelbar darunter liegt: Ein Zellteilchen lädt nicht den ganzen Kreislauf), der Oberbegriff des Betroffenen, zuletzt andersherum das, was dieses Ding betrifft.
 - Ein kaputtes oder stummes Modul darf die anderen nicht stören.
 - Fremder Text wird nie als HTML eingesetzt.
