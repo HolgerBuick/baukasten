@@ -13,7 +13,7 @@
   //   { liste:'id' }  Liste von Dingen mit Kennung        { feld:…, … }         nur diese Felder eines Gegenstands
   // `geraet`: bleibt auf diesem Gerät (mit * am Ende: alle, die so anfangen). Jeder Schlüssel einer App steht in einem von beiden.
   const APPS = {
-    alle: { mit:{ 'hb:kartensets':'wert', 'hb:lernliste':'menge' }, geraet:['hb:code', 'hb:aussehen', 'hb:stand:*'] },
+    alle: { mit:{ 'hb:kartensets':'wert', 'hb:lernliste':'menge' }, geraet:['hb:code', 'hb:aussehen', 'hb:start', 'hb:stand:*', 'hb:zuletzt:*'] },
     baukasten: { mit:{ 'baukasten:gruppen':{ eigene:'menge', weg:'menge', namen:'je' }, 'baukasten:gleich':{ ja:'je', nein:'je' }, 'baukasten:ohneHand':'menge' },
       geraet:['baukasten:zuletzt', 'baukasten:fenster', 'baukasten:ansichten:*', 'baukasten:teiler', 'baukasten:drehverbunden'] },
     humanmed: { mit:{ 'humanmed-puzzle':{ wahl:'wert', 'stände':'je', weiter:'wert' } }, geraet:['humanmed-deckkraft'] },

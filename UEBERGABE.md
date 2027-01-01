@@ -1,5 +1,9 @@
 # Übergabe (31.12.2026)
 
+## Der Start (1.1.2027)
+Holgers Wunsch: nur „weitermachen“ oder „frei anfangen“, überall gleich. Regeln: VERTRAG.md „Der Start“; Code: `menue.js` (`hbStart`). Feste Anfänge (`anfang`) sind gestrichen, Gruppen öffnen leer. Anleitung als Buch `console-guide` im Regal.
+Offen: Chemistry 3D und Observatory zeigen ohne Wahl ein Grundbild (Koffein, Sonnensystem); Chrono-Globe merkt sich das gewählte Ereignis, nicht das bloß eingestellte Jahr.
+
 ## Bestätigen ohne Scrollen, Zeichen erneuern
 Die Auswahl wird über eine feste Leiste unten bestätigt (`.wahlleiste` in `wahl.js`, Startseite und „Meine Apps“). Ändert sich ein App-Bild, braucht es im Manifest eine neue Adresse (`?v=…`), sonst behält Android das alte (so blieb das Lego-Zeichen).
 

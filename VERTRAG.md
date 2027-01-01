@@ -142,6 +142,18 @@ Jede App auf der Startseite ist auch allein gleich zu bedienen, wenn es um die K
 
 Eine neue App bekommt ihn auch; `tests/bezuege.py` prüft es.
 
+### Der Start
+
+Es gibt genau zwei Arten anzufangen: **weitermachen, wo man war, oder frei**. Nichts wird ungefragt geladen oder wiederhergestellt; Auskünfte kommen erst, wenn man arbeitet.
+
+- **Jede App allein** zeigt zuerst dasselbe Startbild (`menue.js`, `window.hbStart`): Bild, Name, ein Satz, „Weitermachen“ (nur wenn es etwas gibt), „Neu anfangen“ bzw. „Los geht’s“, „So funktioniert es“.
+- Es kommt nicht, wenn die Adresse ein Ziel nennt (Link, Suche, Geteiltes), beim Neuladen, und in der Konsole.
+- „Weitermachen“ führt von selbst zur zuletzt gewählten Stelle in der Adresse (`hb:zuletzt:<app>`, nur dieses Gerät; gemerkt erst, wenn man selbst etwas getan hat). Steht der Stand nicht in der Adresse (ein laufendes Spiel), sagt die App es mit `hbStart.mehr({ weiter, neu })`.
+- Eine App stellt darum beim Öffnen ohne Ziel nichts selbst wieder her.
+- **Die Konsole** selbst beginnt auf der Startseite; „Weitermachen“ steht dort als Kachel. Eine Gruppe öffnet leer: Kein Inhalt bringt eine Vorauswahl mit.
+- Die **Anleitung** ist ein Buch im Regal (`console-guide`, Inhalt „Anleitung“): je App ein Eintrag mit ihrer Kennung. Eine neue App braucht ihren Satz in `menue.js` und ihren Eintrag dort (`tests/bezuege.py` prüft beides).
+- Ferngesteuerte Browser (Prüfungen) sehen das Startbild nur mit `localStorage['hb:start'] = 'an'`.
+
 ## Speichern und Abgleichen
 Eine Ordnung für alle Apps, in `stand.js`:
 
@@ -175,7 +187,6 @@ Zwischen Lernen und HumanMed, ebenfalls im gemeinsamen Speicher (beide müssen n
 | `pakete` | Inhalt | die Pakete, die er bringt. Nur nötig, wenn Querverweise in sie führen oder aus ihnen heraus |
 | `platte` | Inhalt | Kennung in `platten.json`. Mehrere Inhalte dürfen auf einer Platte liegen |
 | `ersatz` | Inhalt | springt nur ein, solange kein anderer Inhalt der Platte dasselbe bringt |
-| `anfang` | Inhalt | das Ding, mit dem es losgeht |
 | `eigenes` | Ansicht | `{name, adresse, inhalt}`: `inhalt` ist der Baustein, der dieses Eigene auch den anderen Ansichten gibt. Unter `adresse` gibt man in der App selbst eigene Inhalte ein; steht auf der Startseite, wenn sie allein gewählt ist. Ist die App offen, läuft `inhalt` still mit, damit die anderen auch Eigenem folgen; verglichen wird nur, wenn „Eigene Inhalte“ gewählt ist |
 | `abgleichen` | Inhalt | Eigenes: wird mit dem verglichen, was schon da ist, und kommt nur auf Wunsch dazu |
 | `namen` | beide | Datei mit weiteren Namen, siehe „Gleiches erkennen“ |

@@ -86,7 +86,7 @@ function starteApp() {
     geholt.clear(); allesDa = null; teile = ziel.module; const bleibtDa = P.soll(teile, kaputt); if (ding && bleibtDa.includes(P.bringer(paketIn(ding.id), bleibtDa)?.id)) merkeVor(amAnderenEnde(ding.id));
     history.replaceState(null, '', app.adresse + location.hash); for (const p of gleicheAb()) p.then(m => m.fehler && m.fehler !== 'entfernt' && sag(`${m.name}: ${m.fehler}`)); malePfad();
     if (vomEigenen && !eigener(ding)) geh('#alles');   // Eigenes herausgenommen: Es bleibt nur nebenbei da, zu sehen ist wieder das Thema der Apps
-    if (!ding) { maleUebersicht(); if (app.start) waehle(app.start, 15000); }
+    if (!ding) maleUebersicht();
   }
 
   // ---------- Dieselbe App zweimal ----------
@@ -414,8 +414,8 @@ function starteApp() {
   function nachModul() {
     $('bausteine').querySelector('i').hidden = !huelle.module.some(m => !m.leise && !m.basis && (m.fehler || m.stoerung) || m.doppelt.length && !imWechsel()); maleGriffe(); maleLeiste(); bausteine.male();
     clearTimeout(warte); warte = setTimeout(async () => { const s = lage(); if (s === sichten) return; sichten = s; sucheGleiches();
-      if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) { geh('#alles'); if (app.start) waehle(app.start, 15000); return; } ding = neu; sucheWeiter(ding).catch(console.error); suchAnsichten(ding.id, { bleib:true }); }
-      else { const eigen = erstesPaket && !app.start && app.mit.some(t => P.k(t).abgleichen) && huelle.pakete().find(p => p.wurzel && istEigen(huelle.quelleVon(p.id + '/'))); if (eigen) { erste = true; waehle(eigen.wurzel); } else if (!erste || !startId) maleUebersicht(); } }, 250);   // mit Eigenem geöffnet: Das Neueste steht gleich da
+      if (ding) { const alt = ding, [neu] = await huelle.dinge([ding.id]); if (ding !== alt) return; if (!neu) { geh('#alles'); return; } ding = neu; sucheWeiter(ding).catch(console.error); suchAnsichten(ding.id, { bleib:true }); }
+      else { const eigen = erstesPaket && app.mit.some(t => P.k(t).abgleichen) && huelle.pakete().find(p => p.wurzel && istEigen(huelle.quelleVon(p.id + '/'))); if (eigen) { erste = true; waehle(eigen.wurzel); } else if (!erste || !startId) maleUebersicht(); } }, 250);   // mit Eigenem geöffnet: Das Neueste steht gleich da
   }
   // Zurück führt zu dem, was man vorher ansah, in der App, die jetzt läuft
   addEventListener('popstate', () => { if (location.search !== app.adresse) history.replaceState(null, '', app.adresse + location.hash); folge(); });
@@ -470,15 +470,15 @@ function starteApp() {
   const von = adresse.get('von'), werte = adresse.getAll('wert'); 
   async function findeStart() {
     for (const ende = Date.now() + 15000; Date.now() < ende; await new Promise(ja => setTimeout(ja, 200))) { const m = huelle.module.find(m => m.schluessel === von && m.kannst('finde')); if (ding) return null;
-      if (m) try { return (await m.leitung.frage('finde', { werte }, 8000)).id ?? app.start; } catch {} }
-    return app.start;
+      if (m) try { return (await m.leitung.frage('finde', { werte }, 8000)).id ?? null; } catch {} }
+    return null;
   }
   const alle = gleicheAb(); malePfad();
   // Stand beim letzten Mal eine App zweimal da, kommt die zweite Ausgabe wieder und nimmt ihren Platz, sobald sie geladen ist
   for (const id of wunsch) if (id?.endsWith(ZWEI) && steckt.has(id.slice(0, -2))) holeZwilling(steckt.get(id.slice(0, -2))).geladen.then(z => {
     if (z !== zwilling || !wunsch.includes(z.schluessel) || steht(z)) return; if (ding) suchAnsichten(ding.id); else if (!erste || !startId) maleUebersicht(); });
   maleBuehne();
-  const startId = ausAdresse().includes('/') ? ausAdresse() : location.hash === '#alles' ? null : app.start;
+  const startId = ausAdresse().includes('/') ? ausAdresse() : null;
   const sucht = von && werte.length > 0;   // auch eine App allein, ohne festen Anfang, kann ihren Wert mitgeben
   if (!startId && !sucht) { erste = false; maleUebersicht(); }
   else Promise.race([Promise.allSettled(alle), new Promise(ja => setTimeout(ja, 1500))]).then(async () => { const id = sucht ? await findeStart() : startId; if (id && erste) waehle(id, 15000); else if (!id && !ding) { erste = false; maleUebersicht(); } });

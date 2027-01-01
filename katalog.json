@@ -47,7 +47,8 @@
    "lernapp",
    "geschichte",
    "biochemie",
-   "astronomie"
+   "astronomie",
+   "anleitung"
   ],
   "app": true,
   "bild": "bilder/app-bibliothek.png",
@@ -265,8 +266,7 @@
   ],
   "pakete": [
    "molekuele"
-  ],
-  "anfang": "molekuele/glucose"
+  ]
  },
  {
   "id": "himmel",
@@ -283,8 +283,7 @@
   ],
   "pakete": [
    "himmel"
-  ],
-  "anfang": "himmel/sonnensystem"
+  ]
  },
  {
   "id": "koerper",
@@ -336,7 +335,6 @@
    "lernapp",
    "puzzle"
   ],
-  "anfang": "cardiovascular-system/heart",
   "pakete": [
    "cardiovascular-system",
    "cell-biology",
@@ -371,7 +369,6 @@
    "lernapp",
    "puzzle"
   ],
-  "anfang": "biochemistry/biochemistry",
   "pakete": [
    "biochemistry"
   ]
@@ -394,7 +391,6 @@
    "radio",
    "lernapp"
   ],
-  "anfang": "weltgeschichte-1900-1991/mondlandung",
   "pakete": [
    "feldzuege",
    "weltgeschichte-1347-1789",
@@ -417,7 +413,6 @@
   "bringt": [
    "lernapp"
   ],
-  "anfang": "astronomy/sonnensystem",
   "pakete": [
    "astronomy"
   ]
@@ -453,6 +448,24 @@
   "abgleichen": true,
   "bringt": [
    "lernapp"
+  ]
+ },
+ {
+  "id": "anleitung",
+  "name": "Anleitung",
+  "text": "Alle Apps und wie sie zusammenarbeiten.",
+  "art": "inhalt",
+  "adresse": "quellen/lernapp.html",
+  "einstellungen": {
+   "fach": "konsole"
+  },
+  "offline": 1,
+  "platte": "konsole",
+  "bringt": [
+   "lernapp"
+  ],
+  "pakete": [
+   "console-guide"
   ]
  }
 ]

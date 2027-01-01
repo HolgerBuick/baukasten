@@ -39,7 +39,13 @@ pruefe('Querverweise ohne Erklärtexte: Wissen steht in den Bibliotheken', [f"{x
 katalog = {k['id']: k for k in json.loads(eigen('katalog.json'))}
 im_katalog = [p for k in katalog.values() if k['adresse'] == 'quellen/lernapp.html' for p in k['pakete']]
 pruefe('katalog.json: Jedes Buch des Regals gehört zu genau einem Inhalt', set(im_katalog) ^ set(buecher) | {p for p in im_katalog if im_katalog.count(p) > 1}, set(), BAU + '; neues Fach: dafür einen Inhalt im Katalog anlegen (einstellungen: fach)')
-pruefe('katalog.json: Anfang der Inhalte', [k['anfang'] for k in katalog.values() if k.get('anfang')], da, 'Kennung in katalog.json anpassen')
+# Der Start (VERTRAG.md): jede App hat ihr Startbild unter demselben Namen wie im Katalog und ein Kapitel in der Anleitung; nichts ist vorausgewählt
+als = {'lernen': 'lernapp'}
+start = dict(re.findall(r"^    (\w+): \['([^']+)'", eigen('menue.js'), re.M))
+soll = {als.get(i, i): k['name'] for i, k in katalog.items() if k.get('app')}
+pruefe('Startbild: jede App hat eins, mit ihrem Namen', {f'{i}: {n}' for i, n in soll.items() if start.get(i) != n}, set(), 'START in menue.js anpassen')
+pruefe('Anleitung: jede App hat ihr Kapitel', set(soll) - {i.split('/')[1] for i in da if i.startswith('console-guide/')}, set(), 'colab-knowledge-graph/buecher/quellen/console-guide ergänzen, dann bauen.py')
+pruefe('katalog.json: Kein Inhalt bringt eine Vorauswahl mit', [i for i, k in katalog.items() if 'anfang' in k], set(), 'anfang streichen, VERTRAG.md „Der Start“')
 pruefe('katalog.json: Was eine App voraussetzt, ist auch eine App', [v for k in katalog.values() for v in k.get('voraus', [])], {i for i, k in katalog.items() if k.get('app')}, 'voraus in katalog.json anpassen')
 pruefe('Lernen: Die Lern-App ruft die Bibliothek, statt selbst Bücher zu zeigen', {'voraus'}, {'voraus'} if "hostSay('voraus'" in lies('colab-knowledge-graph', 'learning-app/index.html') else set(), 'Nachricht voraus fehlt in learning-app/index.html (VERTRAG.md)')
 apps, gruppen = {i for i, k in katalog.items() if k.get('app')}, json.loads(eigen('gruppen.json'))

@@ -111,6 +111,7 @@ Stand 01.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand än
 
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
+  console-guide                      19   Bild   19   Video    0   deutsch    0
   cardiovascular-system             445   Bild  171   Video  350   deutsch  409
   cell-biology                      337   Bild  122   Video  258   deutsch  290
   biochemistry                      433   Bild  170   Video  317   deutsch  359

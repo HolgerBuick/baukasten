@@ -50,7 +50,7 @@ export class Platten {
     return { adresse:'?apps=' + apps.join(',') + (mit.length ? '&mit=' + mit.join(',') : ''), apps, mit, module:[...apps, ...mit], farbe:klar ? platten[0]?.farbe : undefined,
       name:n.length < 2 ? n[0] : (vorn && vorn + ' mit ') + (n.length > 3 ? `${n[0]}, ${n[1]} und ${n.length - 2} ${vorn ? 'weiteren' : 'weitere'}` : und(n)),
       // Oben ein Bild, unten der Text dazu; was eine andere App nur voraussetzt, tritt zurück. Gibt es nur eins von beiden, stehen die ersten zwei da.
-      ansichten:[apps[0], apps.slice(1).findLast(unten) ?? apps[1]].filter(Boolean), start:thema ? inhalte.map(id => this.k(id).anfang).find(Boolean) : undefined };
+      ansichten:[apps[0], apps.slice(1).findLast(unten) ?? apps[1]].filter(Boolean) };
   }
 
   /** Alles, was stecken soll: die Auswahl und was sie mitbringt. kaputt(id): dieser Inhalt bringt gerade nichts. */

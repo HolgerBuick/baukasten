@@ -23,5 +23,10 @@
   "id": "astronomie",
   "name": "Astronomie",
   "farbe": "#3d46a8"
+ },
+ {
+  "id": "konsole",
+  "name": "Anleitung",
+  "farbe": "#1f6a9c"
  }
 ]
