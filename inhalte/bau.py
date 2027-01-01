@@ -28,6 +28,7 @@ def teil_von(d):
     # Sonnensystem und Sternenhimmel stehen für sich; was man am Himmel sieht, gehört zum Sternenhimmel
     if d['id'] in ('sonnensystem', 'sternbild'): return {}
     if d['art'] in ('sternbild', 'fixstern', 'nebel', 'ereignis'): return {'teilVon': 'himmel/sternbild'}
+    if d.get('zeigt'): return {'teilVon': 'himmel/' + (d['zeigt'] if any(x['id'] == d['zeigt'] for x in S) else 'sternbild')}
     if d.get('bei'): return {'teilVon': 'himmel/' + d['bei']}
     if d['art'] == 'mission': return {'teilVon': 'himmel/' + d.get('ziel', 'sonnensystem')}
     return {'teilVon': 'himmel/' + (d.get('auf', 'mond') if d['art'] in ('landung', 'krater', 'flug', 'gegend') else 'erde' if d['id'] == 'mond' else 'sonnensystem')}
