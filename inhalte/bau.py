@@ -25,7 +25,9 @@ schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in din
 # ---- Himmelskörper, Landeplätze und Flüge: aus dem Modul Sternwarte (Kennungen sind dort dieselben). Nur Namen, Erklärungen stehen im Astronomiebuch des Regals.
 S = json.load(open(nachbar('sternwarte', 'daten/himmel.json')))['dinge']
 def teil_von(d):
-    if d['id'] == 'sonnensystem': return {}
+    # Sonnensystem und Sternenhimmel stehen für sich; was man am Himmel sieht, gehört zum Sternenhimmel
+    if d['id'] in ('sonnensystem', 'sternbild'): return {}
+    if d['art'] in ('sternbild', 'fixstern', 'nebel', 'ereignis'): return {'teilVon': 'himmel/sternbild'}
     if d['art'] == 'mission': return {'teilVon': 'himmel/' + d.get('ziel', 'sonnensystem')}
     return {'teilVon': 'himmel/' + (d.get('auf', 'mond') if d['art'] in ('landung', 'krater', 'flug', 'gegend') else 'erde' if d['id'] == 'mond' else 'sonnensystem')}
 schreibe('himmel.json', name='Himmel', pakete=[{'id': 'himmel', 'name': 'Himmel', 'wurzel': 'himmel/sonnensystem'}],

@@ -37,7 +37,7 @@ Wer „weiter Daten sammeln“ soll: **unten unter „Was noch fehlt“ anfangen
 | Videos ohne Werbung | fernseher: `tools/suche_mediathek.py` (läuft dienstags selbst) | mediathekviewweb.de, nur Wissensreihen | ebenso |
 | Radio | radiotimemachine: `tools/update_catalog.py` (montags selbst), `add_german.py`, `add_records.py`; zum Ereignis `add_events.py` | Internet Archive, Library of Congress, Commons | `split_catalog.py` |
 | Moleküle | chemie: `build/molekuele.py` (dauert Minuten) | von Hand | `build/namen.py` |
-| Himmel und Missionen | sternwarte: `build/himmel.py`, `bahnen.py`, `apollo.py`, `bilder.py`; Modelle `js/schiffe.js`; Text und Bild immer im Astronomie-Buch des Regals | JPL Horizons, NASA | |
+| Himmel und Missionen | sternwarte: `build/himmel.py`, `bahnen.py`, `apollo.py`, `bilder.py`, `sterne.py`; Modelle `js/schiffe.js`; Text und Bild immer im Astronomie-Buch des Regals | JPL Horizons, NASA, d3-celestial, CelesTrak (live) | |
 | 3D-Körper | cube-swap: `tools/bodies.txt`, dann `from_humanmed.py`, `from_hra.py`, `from_pdb.py` | Z-Anatomy, Human Reference Atlas, Protein Data Bank | `bodies.py`, `thumbs.js`, `sprite.py`, `sw.js` (`MODELS`), `links.js` |
 | CT, MRT, Schnittbilder | cube-swap: siehe nächster Abschnitt | freie Datensätze (TotalSegmentator, Medical Segmentation Decathlon, Visible Human, Wikimedia) | ebenso |
 | 3D-Körper in Human Anatomy | humanmed: `build/modelle.mjs` | Z-Anatomy | `npm run verweise` |
@@ -111,7 +111,6 @@ Stand 01.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand än
 
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
-  console-guide                      19   Bild   19   Video    0   deutsch    0
   cardiovascular-system             445   Bild  171   Video  350   deutsch  409
   cell-biology                      337   Bild  122   Video  258   deutsch  290
   biochemistry                      433   Bild  170   Video  317   deutsch  359
@@ -132,6 +131,7 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   weltgeschichte-seit-1991          127   Bild   35   Video   48   deutsch   48
   feldzuege                          33   Bild    5   Video    3   deutsch   11
   astronomy                         183   Bild   42   Video    0   deutsch    0
+  console-guide                      19   Bild   19   Video    0   deutsch    0
 
 WELTKARTE (wenig zuerst)
   Ereignisse: Ozeanien 13, Mittel- und Nordasien 13, Südostasien 22, Südasien 26, Latein- und Südamerika 27, Nahost 31, Afrika 31, Ostasien 36, Nordamerika 65, Europa 185
