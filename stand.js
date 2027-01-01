@@ -24,7 +24,7 @@
     fernseher: { mit:{ 'fernseher:eigen':'je', 'fernseher:design':'wert', 'fernseher:youtube':'wert' }, geraet:['fernseher:nurvideo', 'fernseher:filme', 'fernseher:behalten'] },
     chemie: { mit:{ 'chemie:netz':{ liste:'id' } }, geraet:['chemie:art', 'chemie:buchstaben', 'chemie:zuletzt'] },
     globus: { mit:{}, geraet:['sprache', 'name'] },
-    sternwarte: { mit:{}, geraet:['sternwarte-ort', 'sternwarte-iss'] },
+    sternwarte: { mit:{}, geraet:['sternwarte-ort', 'sternwarte-iss', 'sternwarte-wecker'] },
     // Die Flashcards speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,
     // Live und Fenster sind dieselben. `eigen`: Name ihrer Datei beim Server, `auch`: was sie dort sonst noch ablegt
     lernapp: { mit:{}, geraet:['wg_*'], eigen:'lernapp', auch:['lernapp-share:'] },
