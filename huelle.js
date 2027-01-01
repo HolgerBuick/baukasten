@@ -273,7 +273,7 @@ function starteApp() {
     maleLeiste(); const eins = huelle.wahl !== t.ids[0] ? name : null;
     p.wie.textContent = t.wie === 'gleich' ? (t.ids.length === 1 ? '' : `Zeigt ${t.ids.length} Stellen, an denen das vorkommt.`) : t.wie === 'betrifft' ? (eins ? `Betrifft „${eins}“.` : `Zeigt ${t.ids.length} betroffene Stellen.`) : t.wie === 'vorkommen' ? (eins ? `Kommt vor bei „${eins}“.` : `Zeigt ${t.ids.length} Stellen, bei denen das vorkommt.`) : t.wie === 'teile' && eins ? `Zeigt „${eins}“ daraus.` : t.wie === 'ganz' && ding ? `Zu „${ding.name}“ gibt es hier nichts Eigenes.` : t.wie === 'oberbegriff' && eins ? `Zeigt den Oberbegriff „${eins}“.` : '';
     const langsam = setTimeout(() => p.aktiv === t && melde(p, 'Wird geladen …'), 600);
-    try { await t.modul.zeige(t.ids, huelle.wahl, undefined, huelle.stand); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
+    try { await t.modul.zeige(t.ids, huelle.wahl, wieder.delete(t.modul) || undefined, huelle.stand); if (p.aktiv === t) melde(p); } catch (f) { if (p.aktiv === t) melde(p, f.message); } finally { clearTimeout(langsam); }
   }
   /** Übersicht einer App: Ansichten, die auch ohne ausgewähltes Ding etwas Ganzes zeigen, dürfen das */
   function zeigeGanz() {
@@ -388,12 +388,16 @@ function starteApp() {
   function folge() { const id = ausAdresse(); erste = erstesPaket = false; if (id.includes('/')) waehle(id, 0); else { huelle.lass(); maleUebersicht(); } }
   let erste = true, erstesPaket = location.hash === '';
   let nochmalNach = null;   // Eine App nennt etwas, das sie eben erst angelegt hat: einmal kurz warten, bis es auch hier gelesen ist
+  // Noch einmal dasselbe gewählt (Suche, Pfad, Text): Die Ansichten zeigen es wieder, auch wer es inzwischen selbst zugeklappt hat.
+  // `leise`: Es wurde nur neu gelesen, niemand hat gewählt.
+  const wieder = new Set(); let leise = null;
   huelle.addEventListener('gewaehlt', async ev => {
     frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; 
     // Anderswo gewählt (Suche, Text): Jede App zeigt es wieder von ihrer besten Seite, nicht so gedreht wie zuletzt
     if (melder) zuletztAn = steht(melder).nr;
     if (!melder && ding?.id !== id && blick) { blick = null; for (const m of huelle.module) drehe(m); }
-    ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
+    if (ding?.id !== id) wieder.clear(); else if (leise !== id) for (const m of huelle.module) if (m !== ev.detail.modul) wieder.add(m);
+    leise = null; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     holeDazu([id, ...amAnderenEnde(id)]);
     if (location.hash !== wege(id)) history[erste ? 'replaceState' : 'pushState'](null, '', wege(id)); erste = erstesPaket = false;
     $('treffer').hidden = true; document.title = d.name + ' · Console';
@@ -408,7 +412,7 @@ function starteApp() {
     if (id && modul && !huelle.quelleVon(id) && nochmalNach !== id) { nochmalNach = id; return void huelle.waehle(id, modul, 2500); } nochmalNach = null;
     if (name) { sucheAuf(); $('suche').value = name; suche(); } else if (id && modul) console.info('unbekannt', id);   // eine App zeigt etwas, wozu sonst niemand etwas hat: Die anderen bleiben, wo sie sind
     else { sag('Das gibt es hier nicht'); if (!ding) maleUebersicht(); console.info('unbekannt', id); } });
-  huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (nochmalNach) return; if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(ding.id); else if (!ding) maleUebersicht(); });
+  huelle.addEventListener('geaendert', ev => { sucheGleiches(); if (nochmalNach) return; if (ding?.id.startsWith(ev.detail.paket + '/')) waehle(leise = ding.id); else if (!ding) maleUebersicht(); });
   let warte; const lage = () => JSON.stringify([huelle.pakete().map(p => [p.id, p.modul]), huelle.module.filter(m => m.kannst('kennt') && !m.basis).map(m => [m.schluessel, m.ganz]), huelle.module.filter(m => m.leise).map(m => m.schluessel)]);
   huelle.addEventListener('module', () => { if (dabei) { nochmal = true; return; } gleicheAb(); nachModul(); });
   function nachModul() {

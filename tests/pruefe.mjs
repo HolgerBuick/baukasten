@@ -55,6 +55,10 @@ pruefe('Startseite: zwei vorgegebene Gruppen, alle Apps, Tippen öffnet', async 
 pruefe('Medizin: Human Anatomy bekommt die Kennung, sonst springt eine andere Ansicht ein', async p => {
   await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'Human Anatomy'); await p.waitForTimeout(500);
   const u = p.frames().map(f => f.url()).find(u => u.includes('/humanmed/')); assert(u?.endsWith('#s=skeletal-system/femur'), u); });
+pruefe('Noch einmal dasselbe gesucht: Die App zeigt es wieder, auch wenn es darin inzwischen zugeklappt wurde', async p => {
+  await p.route(/\/humanmed\//, r => r.fulfill({ contentType:'text/html', body:`<i></i><script>let n = 0; onhashchange = () => { if (location.hash.length > 1) document.querySelector('i').textContent = ++n + location.hash; }; parent.postMessage({ jsonrpc:'2.0', method:'bereit' }, '*');</script>` }));
+  await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'Human Anatomy'); await p.waitForTimeout(900); const i = sicht(p).frameLocator('iframe').locator('i'); assert.equal(await i.textContent(), '');
+  await such(p, 'oberschenkelknochen'); await p.locator('#treffer button').first().click(); await i.filter({ hasText:'#s=skeletal-system/femur' }).waitFor({ state:'attached' }); });
 pruefe('Medizin: Antippen in Human Anatomy zeigt den Text, ohne Neuladen und ohne Zurückspringen', async p => {
   let geladen = 0; await p.route(/\/humanmed\//, r => { geladen++; return r.fulfill({ contentType:'text/html', body:`<button onclick="sag('gewaehlt', { id:'skeletal-system/hydroxyapatite' })">Tipp</button><button onclick="sag('gewaehlt', { id:'skeletal-system/skeletal_system' })">Skelett</button><i></i><script>
     let n = 0; const sag = (method, params) => { if (params) history.replaceState(null, '', '#s=' + params.id); parent.postMessage({ jsonrpc:'2.0', method, params }, '*'); }; onhashchange = () => document.querySelector('i').textContent = ++n + location.hash; sag('bereit');</script>` }); });
