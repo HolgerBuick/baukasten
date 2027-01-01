@@ -90,7 +90,7 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 #start section > h2 { font-size:24px; line-height:1.2; margin-bottom:12px; } #start section { margin-top:36px; } #start > p + section { margin-top:0; } #start #weiter + #gruppen { margin-top:30px; } #start ul { gap:14px; } #gruppen > div > .knopf { margin-top:14px; } #gruppen .leer { padding:0; text-align:left; }
 .appbild { display:block; width:64px; height:64px; border-radius:14px; flex:none; }
 .paar { display:block; height:100%; padding:16px; border-radius:10px; background:var(--flaeche); border-left:6px solid var(--s); color:inherit; text-decoration:none; }
-.paar .bilder { display:flex; align-items:center; gap:10px; margin-bottom:12px; } .paar .bilder b { font-size:24px; color:var(--leise); }
+.paar .bilder { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; } .paar .bilder:has(> :nth-child(5)) { gap:8px; } .paar .bilder:has(> :nth-child(5)) .appbild { width:52px; height:52px; border-radius:12px; } .paar .bilder b { font-size:24px; color:var(--leise); }
 .paar h3 { font-size:21px; line-height:1.2; margin:0; } .paar small { display:block; color:var(--leise); font-size:15px; }
 /* Rückmeldung unter der Maus und beim Drücken, feine Ränder statt nackter Flächen */
 .paar, .gruppe, .app { box-shadow:0 1px 2px #0002; transition:transform .16s, box-shadow .16s, background-color .16s, border-color .16s; }
@@ -107,7 +107,7 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
   #start .app .appbild { width:76px; height:76px; border-radius:12px; } #start .app b { font-size:17px; margin-top:10px; } #start .app small { font-size:14px; }
 }
 /* Eine Gruppe: links antippen zum Öffnen, rechts Stift und Papierkorb */
-.gruppe { display:flex; border-radius:10px; background:var(--flaeche); } .gruppe .paar { flex:1; min-width:0; background:none; border-radius:10px 0 0 10px; } .gruppe .bilder { flex-wrap:wrap; gap:8px; } .gruppe .appbild { width:52px; height:52px; border-radius:12px; } .gruppe h3 { font-size:19px; }
+.gruppe { display:flex; border-radius:10px; background:var(--flaeche); } .gruppe .paar { flex:1; min-width:0; background:none; border-radius:10px 0 0 10px; } .gruppe .bilder { gap:8px; } .gruppe .appbild { width:52px; height:52px; border-radius:12px; } .gruppe h3 { font-size:19px; }
 .gruppe .tun { flex:none; display:flex; flex-direction:column; justify-content:space-between; padding:6px; } .gruppe .tun button { display:grid; place-content:center; width:44px; height:44px; border:0; border-radius:8px; background:none; color:var(--leise); } .gruppe .tun svg { width:22px; height:22px; }
 .namensfeld { display:flex; gap:8px; } .namensfeld .knopf { flex:none; } .namensfeld input { border:1px solid var(--linie); background:var(--grund); }
 .apps { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; max-width:680px; }
@@ -123,9 +123,10 @@ dialog > * { padding:0 18px; } .kopf { position:sticky; top:0; z-index:1; backgr
 @keyframes hoch { from { opacity:0; transform:translateY(12px); } }
 @media (prefers-reduced-motion:reduce) { .wahlleiste { animation:none; } }
 .wahlleiste .zeile { display:flex; align-items:center; gap:10px; }
-.wahlleiste .bilder { display:flex; flex:none; } .wahlleiste .bilder img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 0 2px var(--flaeche); } .wahlleiste .bilder img + img { margin-left:-7px; }
+.wahlleiste .bilder { display:flex; flex-wrap:wrap; row-gap:6px; min-width:0; padding-left:2px; } .wahlleiste .bilder img { width:34px; height:34px; border-radius:9px; box-shadow:0 0 0 2px var(--flaeche); } .wahlleiste .bilder img + img { margin-left:-7px; }
 .wahlleiste .wer { flex:1; min-width:0; font-size:14px; line-height:1.25; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.wahlleiste .los { flex:none; min-width:104px; min-height:46px; border-radius:12px; font-size:16px; }
+.wahlleiste .bilder:has(> :nth-child(5)) ~ .wer { display:none; }   /* so viele Namen passen nicht daneben: die Bilder sagen es */
+.wahlleiste .los { flex:none; margin-left:auto; min-width:104px; min-height:46px; border-radius:12px; font-size:16px; }
 .womit { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--linie); } .womit p { color:var(--leise); font-size:14px; margin-right:2px; }
 .womit .knopf { display:inline-flex; align-items:center; min-height:38px; padding:4px 16px; border:1px solid var(--linie); border-radius:8px; background:var(--grund); color:var(--tinte); font-size:14px; text-decoration:none; }
 .womit .knopf.haupt { border-color:var(--blau); background:var(--blau); color:var(--auf-blau); }
