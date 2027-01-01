@@ -225,10 +225,7 @@
  {
   "id": "sternwarte",
   "name": "Observatory",
-  "ruft": [
-   "bibliothek"
-  ],
-  "text": "Sonnensystem, Mond und Planeten in 3D und der Flug von Apollo 11.",
+  "text": "Sonnensystem, Mond und Planeten in 3D und die Missionen der Raumfahrt mit ihren echten Bahnen.",
   "art": "ansicht",
   "app": true,
   "bild": "bilder/app-sternwarte.png",

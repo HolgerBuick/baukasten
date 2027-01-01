@@ -22,10 +22,11 @@ schreibe('molekuele.json', name='Moleküle', pakete=[{'id': 'molekuele', 'name':
 # Was Chemie 3D zeigen kann: jede Verbindung und jedes ihrer Atome
 schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in dinge[1:]]})
 
-# ---- Himmelskörper, Landeplätze und Flüge: aus dem Modul Sternwarte (Kennungen sind dort dieselben). Nur Namen, Erklärungen hat die App.
+# ---- Himmelskörper, Landeplätze und Flüge: aus dem Modul Sternwarte (Kennungen sind dort dieselben). Nur Namen, Erklärungen stehen im Astronomiebuch des Regals.
 S = json.load(open(nachbar('sternwarte', 'daten/himmel.json')))['dinge']
 def teil_von(d):
     if d['id'] == 'sonnensystem': return {}
+    if d['art'] == 'mission': return {'teilVon': 'himmel/' + d.get('ziel', 'sonnensystem')}
     return {'teilVon': 'himmel/' + (d.get('auf', 'mond') if d['art'] in ('landung', 'krater', 'flug', 'gegend') else 'erde' if d['id'] == 'mond' else 'sonnensystem')}
 schreibe('himmel.json', name='Himmel', pakete=[{'id': 'himmel', 'name': 'Himmel', 'wurzel': 'himmel/sonnensystem'}],
     dinge=[{'id': 'himmel/' + d['id'], 'name': d['name'], **({'auch': d['auch']} if d.get('auch') else {}), **teil_von(d)} for d in S])

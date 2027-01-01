@@ -204,14 +204,6 @@ pruefe('Flashcards setzt die Library voraus: Sie kommt immer mit, und ohne sie g
   // Zu dritt stehen Bild und Flashcards da; gefragt nimmt die Library den Platz neben Flashcards
   await p.goto('about:blank'); await p.goto(EIGEN + '?apps=humanmed,lernen#skeletal-system/skeletal_system'); await heisst(p, 'Skelett'); const da = () => p.locator('#buehne iframe[data-platz]:not([hidden])').evaluateAll(l => l.map(f => f.title).sort().join());
   await p.waitForTimeout(600); assert.equal(await da(), 'Flashcards,Human Anatomy'); await innen(p, 1).getByText('Text dazu').click(); await heisst(p, 'Oberschenkelknochen'); await p.waitForTimeout(900); assert.equal(await da(), 'Flashcards,Library'); });
-pruefe('Observatory ruft die Library erst auf Wunsch: „In der Library lesen“', async p => {
-  const seite = knopf => `<b></b>${knopf}<script>const sag=(method,params)=>parent.postMessage({jsonrpc:'2.0',method,params},'*'),z=()=>document.querySelector('b').textContent+=location.hash;z();addEventListener('hashchange',z);sag('bereit')</script>`;
-  await seiten(p); await p.route(/\/sternwarte\//, r => r.fulfill({ contentType:'text/html', body:seite(`<button onclick="sag('voraus',{id:'astronomy/mars'})">In der Library lesen</button>`) }));
-  await p.route(/learning-app\/de\.html/, r => r.fulfill({ contentType:'text/html', body:seite('') }));
-  await p.goto(EIGEN + '?apps=sternwarte#himmel/mars'); await heisst(p, 'Mars'); const da = () => p.locator('#buehne iframe[data-platz]:not([hidden])').evaluateAll(l => l.map(f => f.title).sort().join());
-  await p.waitForTimeout(600); assert.equal(await da(), 'Observatory');
-  await innen(p, 0).getByText('In der Library lesen').click(); await innen(p, 1).locator('b').getByText('astronomy/mars').first().waitFor();
-  assert.equal(await da(), 'Library,Observatory'); assert.match(new URL(p.url()).search, /^\?apps=sternwarte,bibliothek/); });
 pruefe('Eigene Bücher: Flashcards folgt der Library auch dort, ohne dass verglichen wird', async p => {
   await seiten(p); await p.goto(EIGEN); await legeAn(p); await p.goto(EIGEN + '?apps=lernen'); await p.waitForTimeout(500); const id = await p.evaluate(async () => (await import('./lernformat.js')).eigeneKennung('Mein Bein'));
   await p.evaluate(h => location.hash = h, '#' + id + '/k4'); await heisst(p, 'Gipsverband'); for (const n of [0, 1]) await innen(p, n).getByText('#id=' + id + '/k4').waitFor(); assert.equal(await p.locator('#leiste').isVisible(), false);
