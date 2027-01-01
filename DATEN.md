@@ -87,13 +87,13 @@ Verbunden wird nur über Kennungen (`paket/kennung`, `VERTRAG.md`, „Gleiches e
 
 ### Offen (von Hand gepflegt)
 Geschichte und Videos
-- Weltgeschichte seit 1991: ohne passendes deutsches Video u. a. Rio-Gipfel, Kyoto, Asienkrise, Finnland und Schweden in der NATO, Flut in Pakistan 2022, Dammbruch in Libyen 2023: Mediatheken probieren.
+- Weltgeschichte seit 1991: ohne passendes deutsches Video u. a. Rio-Gipfel, Kyoto, Asienkrise, Dammbruch in Libyen 2023 (NATO Nordeuropa und Pakistan sind drin; in den Mediatheken war zu den anderen nichts Passendes).
 - Die von Hand gewählten Videos in `videos.json` sind nach Titel und Sender gewählt, nicht angesehen.
 - Die neuen Ereignisse (Ozeanien, Asien, Südamerika, Südasien) haben teils weder Bild noch Video.
 
 Medizin
 - Die meisten Einträge haben noch kein deutsches Video.
-- Bilder aus Wikipedia-Titelbildern: Skelett, Kreislauf und Harnorgane sind drin (2026-12-31). Es fehlen Fortpflanzung, Atmung, Hormone, Verdauung, Abwehr, Haut und Sinne, Zelle: `python3 buecher/suche_bilder.py suchen …`, ansehen, `eintragen`. Wikimedia sperrt dabei zeitweise für 10 Minuten; das Werkzeug wartet. Beschriftete Bilder bekommen `many`.
+- Bilder aus Wikipedia-Titelbildern: in allen Medizin-Büchern durch (2027-01-01, zuletzt 453). Weggelassen: Fotos von Genitalien, erkennbare Menschen und Kinder, Verstörendes, Chromosomen-Streifen und falsche Treffer. Ganz kleine Originale sperrt Wikimedia, sie fehlen.
 - Bilder: nach Wikipedia-Titelbildern bleibt viel offen, dafür gezielt auf Commons suchen.
 - 3D: viele Einträge ohne Bild in Cube Swap. CT und MRT: das Knie ist drin (CT, nur die vier Knochen benannt, 2027-01-01). Bänder und Menisken sieht nur ein MRT: TCIA, Sammlung CMB-MML (CC BY 4.0) hat Knie-MRT, zum Benennen gibt es noch kein freies Werkzeug.
 
@@ -112,25 +112,25 @@ Stand 01.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand än
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
   cardiovascular-system             445   Bild  171   Video  350   deutsch  409
-  cell-biology                      337   Bild  122   Video  258   deutsch  290
+  cell-biology                      337   Bild   59   Video  258   deutsch  290
   biochemistry                      433   Bild  170   Video  317   deutsch  359
   common-diseases                   294   Bild   93   Video   80   deutsch  144
-  digestive-system                  286   Bild  167   Video  215   deutsch  245
-  endocrine-system                  309   Bild  183   Video  233   deutsch  271
-  immune-system                     299   Bild  157   Video  222   deutsch  262
+  digestive-system                  286   Bild  101   Video  215   deutsch  245
+  endocrine-system                  309   Bild  147   Video  233   deutsch  271
+  immune-system                     299   Bild  101   Video  222   deutsch  262
   muscular-system                   414   Bild  143   Video  311   deutsch  390
   nervous-system                    488   Bild  105   Video  390   deutsch  434
-  reproductive-system               426   Bild  243   Video  351   deutsch  384
-  respiratory-system                313   Bild  224   Video  245   deutsch  280
+  reproductive-system               426   Bild  158   Video  351   deutsch  384
+  respiratory-system                313   Bild  144   Video  245   deutsch  280
   skeletal-system                   337   Bild  130   Video  280   deutsch  305
-  skin-and-senses                   388   Bild  173   Video  313   deutsch  339
+  skin-and-senses                   388   Bild  106   Video  313   deutsch  339
   urinary-system                    335   Bild  187   Video  276   deutsch  317
   weltgeschichte-1347-1789           76   Bild   14   Video    0   deutsch    1
   weltgeschichte-1900-1991           71   Bild   13   Video    0   deutsch    0
   weltgeschichte-kontinente         110   Bild   41   Video   52   deutsch   74
-  weltgeschichte-seit-1991          127   Bild   35   Video   44   deutsch   44
+  weltgeschichte-seit-1991          127   Bild   35   Video   42   deutsch   42
   feldzuege                          33   Bild    5   Video    3   deutsch   11
-  astronomy                         184   Bild   43   Video  115   deutsch  117
+  astronomy                         194   Bild   45   Video  123   deutsch  125
   console-guide                      19   Bild   19   Video    0   deutsch    0
 
 WELTKARTE (wenig zuerst)
