@@ -257,6 +257,17 @@ for p, seite, stil in SEITEN:
     if '<hb-menue' not in text: anders.append(f'{p}: kein gemeinsamer Menüblock')
 pruefe('Alle Apps: dasselbe Menü, derselbe Abgleich, zusammen hell oder dunkel', anders, set(), 'aus /baukasten/ laden, VERTRAG.md „Gemeinsame Bedienung“')
 
+# Drehen in 3D geht überall gleich: nur drehen.js, keine App dreht selbst
+anders = []
+for p, seite, _ in SEITEN:
+    if p not in ('humanmed', 'chemie', 'sternwarte', 'chronoglobe', 'radiotimemachine', 'cube-swap'): continue
+    text = lies(p, seite)
+    wo = text.find('<script src="/baukasten/drehen.js"></script>')
+    if wo < 0 or wo < text.find('/baukasten/menue.js'): anders.append(f'{p}: lädt /baukasten/drehen.js nicht nach menue.js')
+    if vorhanden(p, 'drehen.js'): anders.append(f'{p}: eigene Kopie von drehen.js')
+    if '/baukasten/drehen.js' not in lies(p, 'sw.js'): anders.append(f'{p}: sw.js hält /baukasten/drehen.js nicht für ohne Netz bereit')
+pruefe('3D-Apps: ein Drehen', anders, set(), 'VERTRAG.md „Drehen in 3D“')
+
 # Der Vertrag „Die Konsole und ihre Apps“: Jede App hat eine eigene Adresse (läuft allein), und jedes Projekt weiß davon
 pruefe('Jede App läuft auch allein unter ihrer Adresse', {i for i, k in katalog.items() if k.get('app') and not re.match(r'https://holgerbuick\.github\.io/(?!baukasten/)', k.get('einstellungen', {}).get('muster', ''))}, set(), 'eigene Seite, VERTRAG.md „Die Konsole und ihre Apps“')
 pruefe('Jedes Projekt kennt den Vertrag mit der Konsole', {p for p, *_ in SEITEN if '„Die Konsole und ihre Apps“' not in lies(p, 'CLAUDE.md')}, set(), 'Abschnitt „Gehört zur Konsole“ in CLAUDE.md ergänzen')
