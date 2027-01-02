@@ -172,7 +172,7 @@ Eine Ordnung für alle Apps, in `stand.js`:
 
 Eine neue App: `<script src="/baukasten/stand.js" data-app="kennung">` und eine Zeile im Verzeichnis, mehr nicht.
 
-Keine App hat eine Sonderrolle: Code, Server, Verschlüsselung, Live-Abgleich und Fenster gibt es nur in `stand.js`. Eine App, deren Daten nicht in `localStorage` passen (die Lern-App: Lernstände je Karte, eigene Themen), meldet sich im Verzeichnis mit `eigen` und gibt mit `hbStand.quelle(name, {fassung, mische, gesperrt, faellig})` nur an, wie ihre Daten gemischt werden. „Online-Kopie löschen“ im Fenster gilt für alle Apps.
+Keine App hat eine Sonderrolle: Code, Server, Verschlüsselung, Live-Abgleich und Fenster gibt es nur in `stand.js`. Eine App, deren Daten nicht in `localStorage` passen (die Lern-App: Lernstände je Karte, eigene Themen) oder anders zusammenkommen als nach dem Verzeichnis (Quran: Zähler werden addiert, Gelesenes Vers für Vers vereint), meldet sich im Verzeichnis mit `eigen` und gibt mit `hbStand.quelle(name, {fassung, mische, gesperrt, faellig})` nur an, wie ihre Daten gemischt werden. „Online-Kopie löschen“ im Fenster gilt für alle Apps.
 
 Zwischen Lernen und HumanMed, ebenfalls im gemeinsamen Speicher (beide müssen nicht zugleich offen sein):
 - `hb:kartensets` `[{id, name, ids:["buch/kennung"]}]`: die Lernlisten, die die Lern-App anbietet.
