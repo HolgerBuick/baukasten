@@ -197,6 +197,16 @@ const SYMBOLE = {
     };
   },
 
+  koran:() => {
+    const seite = d => `<path d="${d}" fill="url(#blatt)" stroke="#0a3f35" stroke-width="6" stroke-linejoin="round"/>`;
+    const zeilen = [172, 204, 236, 268].map(y => strich(`M108 ${y - 12}Q170 ${y - 30} 226 ${y + 6}M392 ${y - 12}Q330 ${y - 30} 274 ${y + 6}`, '#0f6a58', 9)).join('');
+    return {
+      grund:['#14806a', '#06291f'], kante:'#7fe0c6',
+      defs:lin('blatt', [[0, '#fffaf0'], [1, '#e6d6ab']]) + lin('gold', [[0, '#ffe7a3'], [1, '#b8862c']]) + schatten('s', 14, 12, .4, '#02130e'),
+      bild:`<g filter="url(#s)">${strich('M150 420L330 296M350 420L170 296', 'url(#gold)', 28)}${seite('M250 172Q170 96 78 132V308Q170 280 250 348Z')}${seite('M250 172Q330 96 422 132V308Q330 280 250 348Z')}${zeilen}</g>`,
+    };
+  },
+
   cubeswap:() => {
     const oben = 'M245 68L403 157L245 243L90 157Z', links = 'M90 157L245 243V427L90 337Z', rechts = 'M403 157V337L245 427V243Z';
     const kanten = 'M245 68L403 157V337L245 427L90 337V157ZM90 157L245 243L403 157M245 243V427';
@@ -235,11 +245,12 @@ const ZIELE = {
   fernseher:[['fernseher/icon-192.png', 192], ['fernseher/icon-512.png', 512], ['fernseher/icon-maskable-512.png', 512, 'voll'], ['fernseher/icon.svg']],
   chemie:[['chemie/bilder/icon-192.png', 192, 'voll'], ['chemie/bilder/icon-512.png', 512, 'voll']],
   pathways:[['pathways/bilder/icon-192.png', 192, 'voll'], ['pathways/bilder/icon-512.png', 512, 'voll']],
+  koran:[['koran-app/icons/icon-192.png', 192, 'voll'], ['koran-app/icons/icon-512.png', 512, 'voll'], ['koran-app/icons/icon-maskable-512.png', 512, 'voll'], ['koran-app/icons/apple-touch-icon.png', 180, 'voll'], ['koran-app/icons/icon.svg']],
   cubeswap:[['cube-swap/icons/icon-192.png', 192], ['cube-swap/icons/icon-512.png', 512], ['cube-swap/icons/icon-maskable-512.png', 512, 'voll'], ['cube-swap/icons/apple-touch-icon.png', 180, 'voll']],
 };
 // Die Startseite tsoo.de (Repo home) hat eigene Dateinamen; WebP macht Python daraus
-const START = { 'baukasten.svg':'console', 'sternwarte.webp':'sternwarte', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap', 'pathways.webp':'pathways' };
-const KACHEL = { humanmed:'humanmed', globus:'globus', sternwarte:'sternwarte', bibliothek:'bibliothek', lernen:'lernen', radio:'radio', fernseher:'fernseher', chemie:'chemie', pathways:'pathways', cubeswap:'cubeswap' };
+const START = { 'baukasten.svg':'console', 'sternwarte.webp':'sternwarte', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap', 'pathways.webp':'pathways', 'koran.webp':'koran' };
+const KACHEL = { humanmed:'humanmed', globus:'globus', sternwarte:'sternwarte', bibliothek:'bibliothek', lernen:'lernen', radio:'radio', fernseher:'fernseher', chemie:'chemie', pathways:'pathways', koran:'koran', cubeswap:'cubeswap' };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const { chromium } = require('playwright');

@@ -43,6 +43,20 @@ schreibe('himmel.json', name='Himmel', pakete=[{'id': 'himmel', 'name': 'Himmel'
     dinge=[{'id': 'himmel/' + d['id'], 'name': d['name'], **({'auch': d['auch']} if d.get('auch') else {}), **teil_von(d)} for d in S])
 schreibe('sternwarte.json', nur={'himmel': [d['id'] for d in S]})
 
+# ---- Quran: alle Suren, dazu die Verse, auf die ein Querverweis zeigt (Kennungen `quran/<Sure>[-<Vers>]`, Namen aus der Koran-App daneben)
+suren = json.load(open(nachbar('koran-app', 'data/meta.json')))['s']
+verse = {}
+for x in json.load(open('querverweise.json')):
+    for i in (x['von'], x['nach']):
+        m = re.fullmatch(r'quran/(\d+)-(\d+)', i)
+        if m: verse.setdefault(int(m[1]), set()).add(int(m[2]))
+dinge = [{'id': 'quran/alle', 'name': 'Quran', 'auch': ['Koran']}]
+for n, ar, name, deutsch, zahl, *_ in suren:
+    dinge.append({'id': f'quran/{n}', 'name': name, 'auch': [deutsch, f'Sure {n}', ar], 'teilVon': 'quran/alle'})
+    dinge += [{'id': f'quran/{n}-{a}', 'name': f'{name} {n}:{a}', 'teilVon': f'quran/{n}'} for a in sorted(verse.get(n, ()))]
+schreibe('koran.json', name='Quran', pakete=[{'id': 'quran', 'name': 'Quran', 'wurzel': 'quran/alle'}], dinge=dinge)
+schreibe('koran-nur.json', nur={'quran': [d['id'].split('/')[1] for d in dinge[1:]]})
+
 # ---- Welche Dinge der Lern-App HumanMed zeigen kann (Kennungen sind dort dieselben)
 # Quelle ist die Zuordnung aus dem Repository HumanMed, das dafür neben diesem Ordner liegen muss.
 nur = {}

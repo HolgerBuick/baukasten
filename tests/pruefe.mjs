@@ -7,7 +7,8 @@ const pruefe = (name, tu, erlaubt, speicher) => pruefungen.push({ name, tu, erla
 // Das gemeinsame Regal, klein nachgestellt: `fach` trennt Körper und Geschichte wie im echten
 const REGAL = /colab-knowledge-graph\/buecher\//, buch = r => r.request().url().split('/buecher/')[1];
 const STERN = { 'de/astronomy.json':{ meta:{}, nodes:[{ id:'sonnensystem', name:'Sonnensystem', parent:null }, { id:'mars', name:'Mars', parent:'sonnensystem', function:'Der rote Planet.' }, { id:'mond', name:'Mond', parent:'sonnensystem', function:'Begleiter der Erde.' }], edges:[] } };
-const regal = (koerper, welt) => ({ ...koerper, ...welt, ...STERN, 'index.json':{ datasets:[...koerper['index.json'].datasets.map(d => ({ subject:'koerper', ...d })), ...welt['index.json'].datasets.map(d => ({ subject:'geschichte', ...d })), { subject:'astronomie', title:'Astronomy', file:'astronomy.json', root:'sonnensystem', de:{ file:'de/astronomy.json', label:'Astronomie' } }] } });
+const RELI = { 'de/judaism.json':{ meta:{}, nodes:[{ id:'judaism', name:'Judentum', parent:null }, { id:'abraham', name:'Abraham', parent:'judaism', year:-1800, geo:[31.5, 35.1], place:'Hebron', function:'Stammvater.' }, { id:'mose', name:'Mose', parent:'judaism', function:'Prophet.' }], edges:[] } };
+const regal = (koerper, welt) => ({ ...koerper, ...welt, ...STERN, ...RELI, 'index.json':{ datasets:[{ subject:'religion', title:'Judaism', file:'judaism.json', root:'judaism', de:{ file:'de/judaism.json', label:'Judentum' } }, ...koerper['index.json'].datasets.map(d => ({ subject:'koerper', ...d })), ...welt['index.json'].datasets.map(d => ({ subject:'geschichte', ...d })), { subject:'astronomie', title:'Astronomy', file:'astronomy.json', root:'sonnensystem', de:{ file:'de/astronomy.json', label:'Astronomie' } }] } });
 const LERN = { 'index.json':{ datasets:[{ file:'skeletal-system.json', de:{ file:'de/skeletal-system.json', label:'Skelett' } }, { file:'cell-biology.json', root:'cell', de:{ file:'de/cell-biology.json', label:'Zelle' } }, { file:'biochemistry.json', de:{ file:'de/biochemistry.json', label:'Biochemie' } }, { subject:'konsole', file:'console-guide.json', root:'console', de:{ file:'de/console-guide.json', label:'Anleitung' } }] },
   'de/biochemistry.json':{ meta:{}, nodes:[{ id:'biochemistry', name:'Biochemie', parent:null }, { id:'water', name:'Wasser', parent:'biochemistry' }, { id:'glucose', name:'Glukose', parent:'biochemistry', function:'Zucker im Blut.' }], edges:[{ from:'glucose', to:'water', name:'wird zu' }] },
   'de/skeletal-system.json':{ meta:{ label:'Skelett' }, nodes:[{ id:'skeletal_system', name:'Skelett', parent:null }, { id:'femur', name:'Oberschenkelknochen', parent:'skeletal_system', function:'Trägt.' }, { id:'hydroxyapatite', name:'Hydroxylapatit', parent:'skeletal_system' }], edges:[] },
@@ -50,7 +51,7 @@ pruefe('Auswahl bestätigen ohne Scrollen: am Handy steht der Knopf sofort am un
   await p.locator('#verbinden .app').first().click(); await imBild(p.locator('#verbinden .los')); await p.goto(EIGEN + '?apps=humanmed,bibliothek'); const l = await lager(p); await imBild(l.locator('.los')); });
 pruefe('Startseite: zwei vorgegebene Gruppen, alle Apps, Tippen öffnet', async p => { await seiten(p); await p.goto(EIGEN); await p.locator('.paar').first().waitFor(); assert(await frei(p));
   assert.deepEqual(await p.locator('.paar').evaluateAll(l => l.map(s => s.querySelector('h3').textContent + ': ' + s.querySelector('small').textContent)), ['Körper entdecken: Human Anatomy + Library', 'Geschichte entdecken: Chrono-Globe + Library']);
-  assert.deepEqual(await p.locator('#verbinden .app b').allTextContents(), ['Human Anatomy', 'Library', 'Flashcards', 'Chrono-Globe', 'Radio', 'Television', 'Chemistry 3D', 'Cube Swap', 'Observatory', 'Pathways']);
+  assert.deepEqual(await p.locator('#verbinden .app b').allTextContents(), ['Human Anatomy', 'Library', 'Flashcards', 'Chrono-Globe', 'Radio', 'Television', 'Chemistry 3D', 'Cube Swap', 'Observatory', 'Pathways', 'Quran']);
   await p.locator('.paar').last().click(); await titel(p, 0, 'Chrono-Globe'); await titel(p, 1, 'Library'); });
 pruefe('Medizin: Human Anatomy bekommt die Kennung, sonst springt eine andere Ansicht ein', async p => {
   await p.goto(EIGEN + '?apps=humanmed,bibliothek#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await aktiv(p, 'Human Anatomy'); await p.waitForTimeout(500);
@@ -239,18 +240,18 @@ pruefe('Verdeckte Ansicht: Ihr Reiter glüht, wenn sie zum Angetippten etwas hat
 const kachel = (p, l, n) => l.locator('.app').filter({ has:p.locator('b').getByText(n, { exact:true }) }), lagen = l => l.locator('.app').evaluateAll(a => a.map(e => e.dataset.lage).join(' '));
 const steht = p => p.evaluate(() => ({ reiter:[...new Set([...document.querySelectorAll('.reiter:not([hidden]) button[aria-pressed]')].map(b => b.ariaLabel))].sort().join(), rahmen:[...new Set([...document.querySelectorAll('#buehne iframe')].map(f => f.title))].sort().join(), da:document.querySelectorAll('#buehne iframe:not([hidden])').length }));
 pruefe('Meine Apps: sehen, was passt; zu ist gilt; daraus wird eine Gruppe', async p => {
-  await seiten(p); await p.goto(EIGEN + '?apps=radio,globus#weltgeschichte-1900-1991/mondlandung'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd passt fremd'); assert(await frei(p));
+  await seiten(p); await p.goto(EIGEN + '?apps=radio,globus#weltgeschichte-1900-1991/mondlandung'); await titel(p, 1, 'Radio'); let l = await lager(p); assert.equal(await lagen(l), 'fremd passt passt an an passt fremd fremd passt passt passt'); assert(await frei(p));
   // Radio raus: sofort weg, die andere App läuft weiter, bei derselben Sache
-  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="0"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt passt an passt passt fremd fremd passt fremd'); await taste(l, 'Schließen').click();
+  await p.evaluate(() => { document.querySelector('#buehne iframe[data-platz="0"]').gleich = 1; }); await kachel(p, l, 'Radio').click(); assert.equal(await lagen(l), 'fremd passt passt an passt passt fremd fremd passt passt passt'); await taste(l, 'Schließen').click();
   await p.locator('.teiler').waitFor({ state:'hidden', timeout:500 }); await titel(p, 0, 'Chrono-Globe'); assert.equal(await p.locator('#buehne iframe').count(), 1); assert.equal(await p.evaluate(() => document.querySelector('#buehne iframe').gleich), 1); await heisst(p, 'Mondlandung');
-  assert.equal(new URL(p.url()).search, '?apps=globus'); await p.reload(); await titel(p, 0, 'Chrono-Globe'); assert.equal((await steht(p)).rahmen, 'Chrono-Globe');
+  assert.equal(new URL(p.url()).search, '?apps=globus&mit=geschichte'); await p.reload(); await titel(p, 0, 'Chrono-Globe'); assert.equal((await steht(p)).rahmen, 'Chrono-Globe');
   // Library dazu: Die Adresse sagt es, und es wird eine Gruppe daraus. Der Name lässt sich hier ändern.
-  l = await lager(p); await kachel(p, l, 'Television').click(); await kachel(p, l, 'Library').click(); await taste(l, 'Schließen').click(); await p.waitForFunction(() => location.search === '?apps=globus,fernseher,bibliothek'); await heisst(p, 'Mondlandung');
+  l = await lager(p); await kachel(p, l, 'Television').click(); await kachel(p, l, 'Library').click(); await taste(l, 'Schließen').click(); await p.waitForFunction(() => location.search === '?apps=globus,fernseher,bibliothek&mit=geschichte'); await heisst(p, 'Mondlandung');
   l = await lager(p); await l.locator('.name').getByText('Chrono-Globe, Television und Library').waitFor(); await l.getByRole('button', { name:'Gruppe umbenennen' }).click(); await l.getByLabel('Name der Gruppe').fill('  Kino   zu Hause '); await l.getByLabel('Name der Gruppe').press('Enter'); await l.locator('.name').getByText('Kino zu Hause', { exact:true }).waitFor(); assert(await l.isVisible(), 'das Fenster bleibt offen');
   // Nichts geändert: nichts passiert
-  await taste(l, 'Fertig').click(); assert.equal(await p.locator('#pfad button').first().textContent(), 'Geschichte'); await p.locator('#pfad button').first().click(); await heisst(p, 'Kino zu Hause'); await p.goBack(); await heisst(p, 'Mondlandung'); assert.equal(new URL(p.url()).search, '?apps=globus,fernseher,bibliothek');
+  await taste(l, 'Fertig').click(); assert.equal(await p.locator('#pfad button').first().textContent(), 'Geschichte'); await p.locator('#pfad button').first().click(); await heisst(p, 'Kino zu Hause'); await p.goBack(); await heisst(p, 'Mondlandung'); assert.equal(new URL(p.url()).search, '?apps=globus,fernseher,bibliothek&mit=geschichte');
   // Alles abgewählt führt zur Startseite, dort steht die Gruppe oben
-  l = await lager(p); for (const n of ['Chrono-Globe', 'Library', 'Television']) await kachel(p, l, n).click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#gruppen li').first().waitFor();
+  l = await lager(p); for (const n of ['Chrono-Globe', 'Library', 'Television']) await kachel(p, l, n).click(); assert.equal(await lagen(l), 'frei frei frei frei frei frei frei frei frei frei frei'); await taste(l, 'Schließen').click(); await p.locator('#gruppen li').first().waitFor();
   assert.deepEqual(await p.locator('#gruppen h3').allTextContents(), ['Kino zu Hause', 'Körper entdecken', 'Geschichte entdecken']); });
 pruefe('Gruppen: entstehen beim Öffnen, umbenennen, löschen und zurückholen', async p => {
   await seiten(p); await chemieStumm(p); const namen = async () => { await p.locator('#gruppen li, #gruppen .leer').first().waitFor(); return p.locator('#gruppen h3').allTextContents(); }, oeffne = async (...n) => { await p.goto(EIGEN); for (const x of n) await kachel(p, p.locator('#verbinden'), x).click(); await p.locator('.knopf.los').click(); await p.waitForURL(/apps=/); await p.locator('#buehne iframe').first().waitFor({ state:'attached' }); };
@@ -347,7 +348,7 @@ pruefe('Katalog sagt die Wahrheit: was ein Inhalt bringt, können die Ansichten 
         soll = m.k.braucht.every(b => c.bringt.includes(b)); if (kann !== soll) aus.push(`${c.id} × ${m.k.id}: Katalog ${soll}, wirklich ${kann}`); }
       for (const m of [...h.module]) h.ziehe(m); }
     return aus; });
-  assert.deepEqual(r.filter(x => !/^(lernapp|biochemie) × (cubeswap|pathways)/.test(x)), []); });      // die Probe-Flashcards der Tests hat weder Puzzlebilder noch Stationen
+  assert.deepEqual(r.filter(x => !/^(lernapp|biochemie) × (cubeswap|pathways)|^(geschichte|religion) × pathways/.test(x)), []); });      // die Probe-Flashcards der Tests hat weder Puzzlebilder noch Stationen
 pruefe('Chemistry 3D und Library: Molekül in 3D und dasselbe im Chemie-Buch', async p => { await seiten(p); await chemieStumm(p); await p.goto(EIGEN); await kachel(p, p, 'Chemistry 3D').click(); await kachel(p, p, 'Library').click(); await p.locator('.knopf.los').click(); await waehle(p, 'molekuele/glucose'); await heisst(p, 'Traubenzucker');
   await innen(p, 0).getByText('#s=molekuele/glucose').waitFor(); await innen(p, 1).getByText('#id=biochemistry/glucose').waitFor(); assert(await frei(p));
   // Dasselbe wird nicht noch einmal angeboten, und kein Fenster verschwindet beim Blättern
@@ -440,17 +441,17 @@ pruefe('Ohne Netz: Server aus, die Console läuft weiter', async p => {
   await p.goto(HIER); await p.locator('.paar').first().waitFor(); await p.goto(HIER + '?apps=chemie#molekuele/wasser'); await heisst(p, 'Wasser'); await p.getByText('Das braucht Internet').waitFor();
   }, /Failed to load|ERR_|fetch|braucht Internet/, true);
 pruefe('Mitnehmen: Inhalte landen im Speicher, ein Fehler wird gesagt, zweiter Versuch gelingt', async p => {
-  let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/|sternwarte\/|pathways\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
+  let kaputt = true; await p.context().route(/\/(humanmed\/|cube-swap\/\?mitnehmen|chemie\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=read|fernseher\/|sternwarte\/|pathways\/|koran-app\/)$/, r => r.fulfill({ contentType:'text/html', body:`<script>parent.postMessage({ jsonrpc:'2.0', method:'offline', params:${kaputt ? '{ fehler:true }' : '{ fertig:2, gesamt:2 }'} }, '*')</script>` }));
   await p.goto(EIGEN); const b = p.locator('#geraet'); await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('nicht ganz geklappt').waitFor(); kaputt = false;
   await b.getByRole('button', { name:'Für unterwegs laden' }).click(); await b.getByText('Alles ist auf diesem Gerät').waitFor(); assert.equal(await p.locator('iframe').count(), 0); assert(await frei(p));
-  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 8);
+  assert.equal(await p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length), 9);
   await p.reload(); await b.getByRole('button', { name:'Neu laden' }).waitFor(); }, /nicht vollständig|Failed to load/, true);
 pruefe('Installiert: Die Bücher kommen von selbst mit, die großen Modelle nicht', async p => {
   await p.addInitScript(() => { const m = window.matchMedia.bind(window); window.matchMedia = q => q === '(display-mode: standalone)' ? { matches:true, addEventListener() {} } : m(q); });
   await p.goto(EIGEN);
   const buecher = () => p.evaluate(async () => (await (await caches.open('baukasten-mit-1')).keys()).filter(k => k.url.includes('/buecher/')).length);
-  for (const bis = Date.now() + 20000; await buecher() < 8 && Date.now() < bis;) await p.waitForTimeout(200);
-  assert.equal(await buecher(), 8);
+  for (const bis = Date.now() + 20000; await buecher() < 9 && Date.now() < bis;) await p.waitForTimeout(200);
+  assert.equal(await buecher(), 9);
   await p.locator('#geraet').getByRole('button', { name:'Für unterwegs laden' }).waitFor(); }, undefined, true);
 // ---------- Auf allen Geräten (stand.js) ----------
 // Ein Server wie der echte im Kleinen (lernstand.mjs): je Kennung eine Datei mit Version, `?wait` hält die Frage offen

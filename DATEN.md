@@ -73,6 +73,7 @@ Verbunden wird nur über Kennungen (`paket/kennung`, `VERTRAG.md`, „Gleiches e
 | Begriff oder Ereignis im Regal | chronoglobe `build.py`, radiotimemachine `tools/build_ereignisse.py`, fernseher `tools/baue_programm.py`, humanmed `npm run verweise`, chemie `build/namen.py`, pathways `build/bauen.py`, cube-swap `node tools/links.js`, hier `inhalte/bau.py` |
 | Molekül | hier `inhalte/bau.py`; kennt die Bibliothek den Stoff: `gleich` in `inhalte/querverweise.json`. Stoff im Chemie-Buch ohne Modell: `tests/ohne-molekuel.json` |
 | Himmelskörper, Mission | hier `inhalte/bau.py`, ggf. Zeile in `querverweise.json` |
+| Religion (Prophet, Handlung, Ereignis) | Buch im Regal, Schaubild in Pathways; passender Koranvers: `betrifft` von `quran/Sure-Vers` in `inhalte/querverweise.json`, dann `inhalte/bau.py` |
 | Neue Teile in 3D | hier `inhalte/bau.py`; das Teil braucht einen Eintrag in der Bibliothek |
 | Zwei Themen, die zusammengehören (Seuche und Organ) | Zeile in `inhalte/querverweise.json` |
 | Ganz neues Buch oder Paket | `katalog.json`, `pakete` des Inhalts, Beschreibung prüfen (keine Zahlen, die veralten) |

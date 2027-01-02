@@ -24,6 +24,8 @@
     fernseher: { mit:{ 'fernseher:eigen':'je', 'fernseher:design':'wert', 'fernseher:youtube':'wert' }, geraet:['fernseher:nurvideo', 'fernseher:filme', 'fernseher:behalten'] },
     chemie: { mit:{ 'chemie:netz':{ liste:'id' } }, geraet:['chemie:art', 'chemie:buchstaben', 'chemie:zuletzt'] },
     pathways: { mit:{}, geraet:[] },
+    // Quran speichert ihren Lernstand selbst online („Online speichern“), darum geht hier nichts mit
+    koran: { mit:{}, geraet:['quran-app/*', 'koran-dl-pending'] },
     globus: { mit:{}, geraet:['sprache', 'name'] },
     sternwarte: { mit:{}, geraet:['sternwarte-ort', 'sternwarte-iss', 'sternwarte-wecker', 'sternwarte-melden'] },
     // Die Flashcards speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,

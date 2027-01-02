@@ -28,5 +28,10 @@
   "id": "konsole",
   "name": "Anleitung",
   "farbe": "#1f6a9c"
+ },
+ {
+  "id": "religion",
+  "name": "Religionen",
+  "farbe": "#0f6a58"
  }
 ]
