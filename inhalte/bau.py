@@ -25,7 +25,9 @@ schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in din
 # ---- Was Pathways zeigen kann: jede Kennung aus seinen Schaubildern (Stationen, Wege, Bereiche). Namen und Texte kommen aus dem Regal.
 nur = {}
 for s in json.load(open(nachbar('pathways', 'daten/schaubilder.json')))['bilder']:
-    for i in [*s['ding'], *(x for k in s['knoten'] for x in [k['ding'], *k.get('auch', [])]), *(x['ding'] for x in [*s['wege'], *s['bereiche']] if x.get('ding'))]:
+    ebenen = s.get('ebenen', [])   # eine Karte (das Gehirn) hat ihre Wege in Ebenen, jede Ebene eines Botenstoffs dazu dessen Kennung
+    wege = [*s.get('wege', []), *(w for e in ebenen for w in e['wege'])]
+    for i in [*s['ding'], *(x for k in s['knoten'] for x in [k['ding'], *k.get('auch', [])]), *(x['ding'] for x in [*wege, *s.get('bereiche', [])] if x.get('ding')), *(e['stoff'] for e in ebenen if e.get('stoff'))]:
         nur.setdefault(i.split('/')[0], set()).add(i.split('/', 1)[1])
 schreibe('pathways.json', nur={p: sorted(k) for p, k in sorted(nur.items())})
 

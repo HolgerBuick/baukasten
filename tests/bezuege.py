@@ -91,7 +91,8 @@ liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/sternwarte.json'))['n
 pruefe('inhalte/himmel.json und sternwarte.json auf dem Stand der Sternwarte', (set(himmel) ^ set(hier)) | (set(himmel) ^ liste) | {i for i, d in himmel.items() if i in hier and (hier[i]['name'], hier[i].get('auch', [])) != (d['name'], d.get('auch', []))}, set(), BAU)
 
 schau = hol('pathways', 'daten/schaubilder.json')
-zeigbar = {i for b in schau['bilder'] for i in [*b['ding'], *(x for k in b['knoten'] for x in [k['ding'], *k.get('auch', [])]), *(x['ding'] for x in [*b['wege'], *b['bereiche']] if x.get('ding'))]}
+zeigbar = {i for b in schau['bilder'] for i in [*b['ding'], *(x for k in b['knoten'] for x in [k['ding'], *k.get('auch', [])]),
+           *(x['ding'] for x in [*b.get('wege', []), *(w for e in b.get('ebenen', []) for w in e['wege']), *b.get('bereiche', [])] if x.get('ding')), *(e['stoff'] for e in b.get('ebenen', []) if e.get('stoff'))]}
 pruefe('Pathways → Inhalte', zeigbar, da, 'Kennung in pathways/daten/quellen anpassen, python3 build/bauen.py')
 liste = {f'{p}/{k}' for p, ks in json.loads(eigen('inhalte/pathways.json'))['nur'].items() for k in ks}
 pruefe('inhalte/pathways.json auf dem Stand von Pathways', zeigbar ^ liste, set(), BAU)

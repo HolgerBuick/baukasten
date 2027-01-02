@@ -109,14 +109,15 @@ Himmel und Chemie
 
 ### Gemessener Stand
 <!-- stand:anfang -->
-Stand 01.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand ändern.
+Stand 02.01.2027, erzeugt von `tests/luecken.py --schreiben`, nicht von Hand ändern.
 
 ```
 BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohne deutsches Video)
   cardiovascular-system             445   Bild  171   Video  350   deutsch  409
   cell-biology                      337   Bild   59   Video  258   deutsch  290
-  biochemistry                      433   Bild  170   Video  317   deutsch  359
+  biochemistry                      458   Bild  195   Video  342   deutsch  384
   common-diseases                   294   Bild   93   Video   80   deutsch  144
+  lesions                            44   Bild   44   Video   44   deutsch   44
   digestive-system                  286   Bild  101   Video  215   deutsch  245
   endocrine-system                  309   Bild  147   Video  233   deutsch  271
   immune-system                     299   Bild  101   Video  222   deutsch  262
@@ -133,14 +134,18 @@ BIBLIOTHEK und FERNSEHER (je Buch: Einträge, davon ohne Bild / ohne Video / ohn
   weltgeschichte-seit-1991          127   Bild   35   Video   42   deutsch   42
   feldzuege                          33   Bild    5   Video    3   deutsch   11
   astronomy                         194   Bild   45   Video  123   deutsch  125
-  console-guide                      19   Bild   19   Video    0   deutsch    0
+  islam                              63   Bild   63   Video   30   deutsch   30
+  islam-worship                      39   Bild   39   Video    0   deutsch    0
+  judaism                            26   Bild   26   Video   15   deutsch   15
+  christianity                       17   Bild   17   Video   13   deutsch   13
+  console-guide                      21   Bild   21   Video    0   deutsch    0
 
 WELTKARTE (wenig zuerst)
-  Ereignisse: Ozeanien 13, Mittel- und Nordasien 13, Südostasien 22, Südasien 26, Latein- und Südamerika 27, Nahost 31, Afrika 31, Ostasien 36, Nordamerika 65, Europa 185
+  Ereignisse: Ozeanien 13, Mittel- und Nordasien 13, Südostasien 22, Südasien 26, Latein- und Südamerika 27, Ostasien 36, Afrika 38, Nordamerika 65, Nahost 68, Europa 199
   Feldzüge (Beginn): Ozeanien 3, Mittel- und Nordasien 5, Südostasien 7, Südasien 10, Latein- und Südamerika 10, Nahost 11, Nordamerika 16, Ostasien 17, Afrika 21, Europa 54
 
 RADIO (deutsche Aufnahmen je Jahrzehnt): 1900er 299, 1910er 307, 1920er 313, 1930er 440, 1940er 455, 1950er 455, 1960er 499, 1970er 454, 1980er 939, 1990er 219
 CHEMIE (Einträge ohne Molekül, die eins bekommen sollen): 0
-CUBE SWAP (Medizin-Einträge mit 3D-Bild): 844 von 5104
+CUBE SWAP (Medizin-Einträge mit 3D-Bild): 853 von 5173
 ```
 <!-- stand:ende -->
