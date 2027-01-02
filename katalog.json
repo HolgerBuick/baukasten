@@ -252,6 +252,34 @@
   ]
  },
  {
+  "id": "pathways",
+  "name": "Pathways",
+  "sagt": "Schaubilder",
+  "text": "Schaubilder zum Antippen: Blutkreislauf, Nervenbahnen, Citratzyklus. Zeigt, was wovor und wonach kommt.",
+  "art": "ansicht",
+  "app": true,
+  "bild": "bilder/app-pathways.png",
+  "selbst": true,
+  "adresse": "ansichten/fremd.html",
+  "einstellungen": {
+   "muster": "https://holgerbuick.github.io/pathways/#s={paket}/{kennung}",
+   "eigen": true,
+   "ohne": "https://holgerbuick.github.io/pathways/#",
+   "nur": "inhalte/pathways.json",
+   "quelle": "Pathways",
+   "sucht": true
+  },
+  "offline": 1,
+  "kurz": "Schaubilder",
+  "braucht": [
+   "schaubild"
+  ],
+  "mit": [
+   "lernapp",
+   "biochemie"
+  ]
+ },
+ {
   "id": "molekuele",
   "name": "Moleküle",
   "text": "Moleküle und kleine Kristalle mit ihrer räumlichen Form.",
@@ -296,6 +324,7 @@
   },
   "platte": "koerper",
   "bringt": [
+   "schaubild",
    "video",
    "koerperteile",
    "puzzle"
@@ -330,6 +359,7 @@
   "offline": 3,
   "platte": "koerper",
   "bringt": [
+   "schaubild",
    "video",
    "koerperteile",
    "lernapp",
@@ -365,6 +395,7 @@
   "offline": 1,
   "platte": "chemie",
   "bringt": [
+   "schaubild",
    "video",
    "lernapp",
    "puzzle"

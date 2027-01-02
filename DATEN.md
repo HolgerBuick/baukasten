@@ -38,6 +38,7 @@ Wer „weiter Daten sammeln“ soll: **unten unter „Was noch fehlt“ anfangen
 | Radio | radiotimemachine: `tools/update_catalog.py` (montags selbst), `add_german.py`, `add_records.py`; zum Ereignis `add_events.py` | Internet Archive, Library of Congress, Commons | `split_catalog.py` |
 | Moleküle | chemie: `build/molekuele.py` (dauert Minuten) | von Hand | `build/namen.py` |
 | Himmel und Missionen | sternwarte: `build/himmel.py`, `bahnen.py`, `apollo.py`, `bilder.py`, `sterne.py`; Modelle `js/schiffe.js`; Text und Bild immer im Astronomie-Buch des Regals | JPL Horizons, NASA, d3-celestial, CelesTrak (live) | |
+| Schaubilder | pathways: `daten/quellen/<bild>.json` (nur Kennungen aus dem Regal, keine Texte) | von Hand | `build/bauen.py`, `sw.js`, hier `inhalte/bau.py` |
 | 3D-Körper | cube-swap: `tools/bodies.txt`, dann `from_humanmed.py`, `from_hra.py`, `from_pdb.py` | Z-Anatomy, Human Reference Atlas, Protein Data Bank | `bodies.py`, `thumbs.js`, `sprite.py`, `sw.js` (`MODELS`), `links.js` |
 | CT, MRT, Schnittbilder | cube-swap: siehe nächster Abschnitt | freie Datensätze (TotalSegmentator, Medical Segmentation Decathlon, Visible Human, Wikimedia) | ebenso |
 | 3D-Körper in Human Anatomy | humanmed: `build/modelle.mjs` | Z-Anatomy | `npm run verweise` |
@@ -69,7 +70,7 @@ Verbunden wird nur über Kennungen (`paket/kennung`, `VERTRAG.md`, „Gleiches e
 
 | Was ein Neues nach sich zieht | Schritt |
 |---|---|
-| Begriff oder Ereignis im Regal | chronoglobe `build.py`, radiotimemachine `tools/build_ereignisse.py`, fernseher `tools/baue_programm.py`, humanmed `npm run verweise`, chemie `build/namen.py`, cube-swap `node tools/links.js`, hier `inhalte/bau.py` |
+| Begriff oder Ereignis im Regal | chronoglobe `build.py`, radiotimemachine `tools/build_ereignisse.py`, fernseher `tools/baue_programm.py`, humanmed `npm run verweise`, chemie `build/namen.py`, pathways `build/bauen.py`, cube-swap `node tools/links.js`, hier `inhalte/bau.py` |
 | Molekül | hier `inhalte/bau.py`; kennt die Bibliothek den Stoff: `gleich` in `inhalte/querverweise.json`. Stoff im Chemie-Buch ohne Modell: `tests/ohne-molekuel.json` |
 | Himmelskörper, Mission | hier `inhalte/bau.py`, ggf. Zeile in `querverweise.json` |
 | Neue Teile in 3D | hier `inhalte/bau.py`; das Teil braucht einen Eintrag in der Bibliothek |

@@ -187,6 +187,16 @@ const SYMBOLE = {
     };
   },
 
+  pathways:() => {
+    const w = 'M250 124V190Q250 214 226 214H150Q126 214 126 238V300M250 190Q250 214 274 214H350Q374 214 374 238V300M126 372Q126 400 154 400H196M374 372Q374 400 346 400H304';
+    const k = (x, y, f) => r(x - 66, y - 40, 132, 80, 22, `url(#${f})`, 'stroke="#fff" stroke-opacity=".55" stroke-width="4"');
+    return {
+      grund:['#3a4fa8', '#141a44'], kante:'#9db4ff',
+      defs:lin('rot', [[0, '#ff9aa6'], [1, '#c92a44']]) + lin('blau', [[0, '#8fcdff'], [1, '#2463b8']]) + lin('tuerkis', [[0, '#a8fff4'], [1, '#17a797']]) + schatten('s', 12, 10, .35, '#05081c'),
+      bild:`<g filter="url(#s)">${strich(w, '#0b1030', 30)}${strich(w, '#cfe0ff', 15)}${k(250, 110, 'tuerkis')}${k(126, 336, 'blau')}${k(374, 336, 'rot')}<circle cx="250" cy="400" r="46" fill="url(#tuerkis)" stroke="#fff" stroke-opacity=".55" stroke-width="4"/></g>`,
+    };
+  },
+
   cubeswap:() => {
     const oben = 'M245 68L403 157L245 243L90 157Z', links = 'M90 157L245 243V427L90 337Z', rechts = 'M403 157V337L245 427V243Z';
     const kanten = 'M245 68L403 157V337L245 427L90 337V157ZM90 157L245 243L403 157M245 243V427';
@@ -224,11 +234,12 @@ const ZIELE = {
   radio:[['radiotimemachine/icon-180.png', 180, 'voll'], ['radiotimemachine/icon-192.png', 192], ['radiotimemachine/icon-512.png', 512], ['radiotimemachine/icon-maskable-512.png', 512, 'voll'], ['radiotimemachine/icon.svg']],
   fernseher:[['fernseher/icon-192.png', 192], ['fernseher/icon-512.png', 512], ['fernseher/icon-maskable-512.png', 512, 'voll'], ['fernseher/icon.svg']],
   chemie:[['chemie/bilder/icon-192.png', 192, 'voll'], ['chemie/bilder/icon-512.png', 512, 'voll']],
+  pathways:[['pathways/bilder/icon-192.png', 192, 'voll'], ['pathways/bilder/icon-512.png', 512, 'voll']],
   cubeswap:[['cube-swap/icons/icon-192.png', 192], ['cube-swap/icons/icon-512.png', 512], ['cube-swap/icons/icon-maskable-512.png', 512, 'voll'], ['cube-swap/icons/apple-touch-icon.png', 180, 'voll']],
 };
 // Die Startseite tsoo.de (Repo home) hat eigene Dateinamen; WebP macht Python daraus
-const START = { 'baukasten.svg':'console', 'sternwarte.webp':'sternwarte', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap' };
-const KACHEL = { humanmed:'humanmed', globus:'globus', sternwarte:'sternwarte', bibliothek:'bibliothek', lernen:'lernen', radio:'radio', fernseher:'fernseher', chemie:'chemie', cubeswap:'cubeswap' };
+const START = { 'baukasten.svg':'console', 'sternwarte.webp':'sternwarte', 'chronoglobe.svg':'globus', 'humanmed.webp':'humanmed', 'anatomie.webp':'lernen', 'bibliothek.webp':'bibliothek', 'radio.webp':'radio', 'fernseher.webp':'fernseher', 'chemie.webp':'chemie', 'cube.webp':'cubeswap', 'pathways.webp':'pathways' };
+const KACHEL = { humanmed:'humanmed', globus:'globus', sternwarte:'sternwarte', bibliothek:'bibliothek', lernen:'lernen', radio:'radio', fernseher:'fernseher', chemie:'chemie', pathways:'pathways', cubeswap:'cubeswap' };
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const { chromium } = require('playwright');

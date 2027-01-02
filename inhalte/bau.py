@@ -22,6 +22,13 @@ schreibe('molekuele.json', name='Moleküle', pakete=[{'id': 'molekuele', 'name':
 # Was Chemie 3D zeigen kann: jede Verbindung und jedes ihrer Atome
 schreibe('chemie.json', nur={'molekuele': [d['id'].split('/', 1)[1] for d in dinge[1:]]})
 
+# ---- Was Pathways zeigen kann: jede Kennung aus seinen Schaubildern (Stationen, Wege, Bereiche). Namen und Texte kommen aus dem Regal.
+nur = {}
+for s in json.load(open(nachbar('pathways', 'daten/schaubilder.json')))['bilder']:
+    for i in [*s['ding'], *(x for k in s['knoten'] for x in [k['ding'], *k.get('auch', [])]), *(x['ding'] for x in [*s['wege'], *s['bereiche']] if x.get('ding'))]:
+        nur.setdefault(i.split('/')[0], set()).add(i.split('/', 1)[1])
+schreibe('pathways.json', nur={p: sorted(k) for p, k in sorted(nur.items())})
+
 # ---- Himmelskörper, Landeplätze und Flüge: aus dem Modul Sternwarte (Kennungen sind dort dieselben). Nur Namen, Erklärungen stehen im Astronomiebuch des Regals.
 S = json.load(open(nachbar('sternwarte', 'daten/himmel.json')))['dinge']
 def teil_von(d):

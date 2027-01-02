@@ -1,5 +1,8 @@
 # Übergabe (31.12.2026)
 
+## Pathways (2.1.2027)
+Neue App `HolgerBuick/pathways`: Schaubilder aus Stationen und Wegen (Blutkreislauf, Fühlen bis ins Gehirn, Citratzyklus). Holger: „Der App können wir nachher immer noch einen anderen Namen geben.“ Sie trägt nur Kennungen aus dem Regal, Erklärungen stehen in der Library; `inhalte/pathways.json` entsteht mit `bau.py`. Nicht fachlich geprüft. Offen: „Was fällt aus?“, Übernahme aus Reactome/WikiPathways (CC0), Schaltzeichen.
+
 ## Der Start (1.1.2027)
 Holgers Wunsch: nur „weitermachen“ oder „frei anfangen“, überall gleich. Regeln: VERTRAG.md „Der Start“; Code: `menue.js` (`hbStart`). Feste Anfänge (`anfang`) sind gestrichen, Gruppen öffnen leer. Anleitung als Buch `console-guide` im Regal.
 Offen: Chemistry 3D und Observatory zeigen ohne Wahl ein Grundbild (Koffein, Sonnensystem); Chrono-Globe merkt sich das gewählte Ereignis, nicht das bloß eingestellte Jahr.

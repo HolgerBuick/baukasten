@@ -230,6 +230,7 @@ html[data-theme=light] .hb-start button.hb-start-haupt{background:linear-gradien
     globus: ['Chrono-Globe', 'Die Geschichte auf der Weltkugel. Stell ein Jahr ein oder tippe an, was dich interessiert.', 'History on the globe. Pick a year or tap what interests you.'],
     humanmed: ['Human Anatomy', 'Der Körper in 3D. Dreh ihn und tippe an, was du genauer sehen willst.', 'The body in 3D. Turn it and tap what you want to see.'],
     sternwarte: ['Observatory', 'Sonne, Mond, Planeten und Sterne. Tippe an, wohin du schauen willst.', 'Sun, moon, planets and stars. Tap where you want to look.'],
+    pathways: ['Pathways', 'Schaubilder zum Antippen: Kreislauf, Nervenbahnen, Stoffwechsel. Wähle ein Schaubild.', 'Diagrams to tap: circulation, nerve pathways, metabolism. Pick a diagram.'],
     chemie: ['Chemistry 3D', 'Moleküle zum Drehen und Ansehen. Wähle einen Stoff.', 'Molecules to turn and explore. Pick a substance.'],
     cubeswap: ['Cube Swap', 'Rätsel in drei Dimensionen. Wähle ein Bild und leg los.', '3D puzzles. Pick a picture and start.'],
     radio: ['Radio', 'Dreh das Radio in ein anderes Jahr und hör hinein.', 'Tune the radio to another year and listen.'],

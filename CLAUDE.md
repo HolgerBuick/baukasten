@@ -2,7 +2,7 @@
 
 ## Die Konsole
 - Sie hieß früher Baukasten; Repo, Adresse, Schlüssel und Dateinamen heißen aus Rücksicht auf installierte Apps und gespeicherte Stände weiter `baukasten`. Sichtbar steht überall „Console“ (in Doku und Code-Kommentaren weiter „Konsole“).
-- Namen der Apps (englisch, von Holger): Human Anatomy, Chrono-Globe, Observatory, Library (früher Bibliothek), Flashcards (früher Lernen), Radio, Television, Chemistry 3D, Cube Swap. Repos, Kennungen und Dateinamen bleiben. Namen und Symbole prüft `tests/bezuege.py`; Symbole nur in `bilder/symbole.mjs` ändern, dann `node bilder/symbole.mjs` und in jeder betroffenen App die Offline-Version hochzählen.
+- Namen der Apps (englisch, von Holger): Human Anatomy, Chrono-Globe, Observatory, Library (früher Bibliothek), Flashcards (früher Lernen), Radio, Television, Chemistry 3D, Cube Swap, Pathways. Repos, Kennungen und Dateinamen bleiben. Namen und Symbole prüft `tests/bezuege.py`; Symbole nur in `bilder/symbole.mjs` ändern, dann `node bilder/symbole.mjs` und in jeder betroffenen App die Offline-Version hochzählen.
 - Vertrag (`VERTRAG.md`, „Die Konsole und ihre Apps“): Jede App läuft allein, wird aber zuerst für die Konsole entworfen und geprüft. Fertig ist sie erst, wenn sie dort läuft.
 
 ## Mit wem du arbeitest

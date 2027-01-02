@@ -23,6 +23,7 @@
       geraet:['rtm-last', 'rtm-vol', 'rtm-lang', 'rtm-dead', 'rtm-nocors2', 'rtm-globe', 'rtm-globe-dots', 'rtm-presets'] },
     fernseher: { mit:{ 'fernseher:eigen':'je', 'fernseher:design':'wert', 'fernseher:youtube':'wert' }, geraet:['fernseher:nurvideo', 'fernseher:filme', 'fernseher:behalten'] },
     chemie: { mit:{ 'chemie:netz':{ liste:'id' } }, geraet:['chemie:art', 'chemie:buchstaben', 'chemie:zuletzt'] },
+    pathways: { mit:{}, geraet:[] },
     globus: { mit:{}, geraet:['sprache', 'name'] },
     sternwarte: { mit:{}, geraet:['sternwarte-ort', 'sternwarte-iss', 'sternwarte-wecker', 'sternwarte-melden'] },
     // Die Flashcards speichert in IndexedDB, darum mischt sie ihren Stand selbst (hbStand.quelle). Code, Server, Verschlüsselung,
