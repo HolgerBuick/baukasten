@@ -101,8 +101,8 @@ function starteApp() {
   function lassZwilling() { const z = zwilling; if (!z) return; zwilling = null; treffer = treffer.filter(t => t.modul !== z); huelle.ziehe(z); }
   /** Stehen beide Fenster auf derselben App */
   const gleicheBeide = () => { const [a, b] = plaetze; return !!a.aktiv && !!b.aktiv && basis(a.aktiv.modul) === basis(b.aktiv.modul); };
-  /** Zwei gleiche Körper mit geschlossener Kette: Sie sind doch verbunden und markieren gemeinsam */
-  const gekoppelt = () => verbunden && plaetze.every(p => p.aktiv?.modul.dreht);
+  /** Zwei gleiche Körper: Sie sind doch verbunden und markieren gemeinsam */
+  const gekoppelt = () => plaetze.every(p => p.aktiv?.modul.koerper);
   /** Die zweite Ausgabe kommt nie von selbst auf einen Platz */
   const darf = (m, p, vorher) => !m.basis || vorher === m || wunsch[p.nr] === m.schluessel;
   /** Die App `m` auf beide Plätze: `ziel` bekommt die neue Ausgabe, der andere behält, was er hat */
@@ -179,14 +179,7 @@ function starteApp() {
   };
   teiler.onkeydown = e => { const d = { ArrowUp:-.05, ArrowLeft:-.05, ArrowDown:.05, ArrowRight:.05 }[e.key]; if (d) { e.preventDefault(); setzeAnteil(anteil + d); merkeDir.schreib('teiler', anteil); } };
   const tausch = bildknopf('Ansichten tauschen', ZEICHEN.tausch, () => plaetze[1].aktiv && nimmVonHand(plaetze[0], plaetze[1].aktiv), '.tausch'); tausch.hidden = true; buehne.append(tausch);
-  // Gemeinsam drehen (VERTRAG.md): Was man in einer App dreht, drehen die anderen mit. Die Kette auf dem Balken löst und verbindet, anfangs verbunden.
-  let verbunden = merkeDir.lies('drehverbunden') !== false, blick = null;   // blick: { richtung, von } der zuletzt von Hand gedrehten App
-  const kette = bildknopf('Gemeinsam drehen', ZEICHEN.kette, () => { verbunden = !verbunden; merkeDir.schreib('drehverbunden', verbunden); maleKette(); for (const m of huelle.module) if (m !== blick?.von) drehe(m); }, '.kette'); kette.hidden = true; buehne.append(kette);
-  const maleKette = () => { kette.ariaPressed = String(verbunden); kette.title = verbunden ? 'Gemeinsam drehen: an' : 'Gemeinsam drehen: aus'; };
-  const drehe = m => { if (m.dreht && !m.fehler) m.leitung.melde('drehe', { blick:verbunden && blick ? blick.richtung : null }); };
-  huelle.addEventListener('gedreht', ev => { const { modul, blick:richtung } = ev.detail; blick = { richtung, von:modul }; if (verbunden) for (const m of huelle.module) if (m !== modul) drehe(m); });
-  huelle.addEventListener('dreht', ev => { if (ev.detail.modul !== blick?.von) drehe(ev.detail.modul); maleBuehne(); });
-  maleKette(); breit.onchange = () => { ordneKopf(); maleBuehne(); };
+  breit.onchange = () => { ordneKopf(); maleBuehne(); };
   // Hat eine verdeckte Ansicht etwas zum Angetippten, glüht ihr Reiter auf und behält einen Punkt, bis man hineinschaut.
   const hin = { ding:null, gesehen:new Set(), seit:new Map() }; let trefferFuer = null;
   const sichtbar = m => !!steht(m);
@@ -229,7 +222,7 @@ function starteApp() {
     if (paar) zweite.reiter.querySelector('.rand').append(weg(zweite));
     frage.hidden = !fragt;
     frage.replaceChildren(...fragt ? [h('button.hb-zu', { type:'button', ariaLabel:'Schließen', onclick:teileFenster }, '✕'), h('p', null, 'Was soll hierhin?'), h('div', null, ...apps.map(m => h('button', { disabled:!etwasVon(m), onclick:() => { gewohnt.gewaehlt(kennung(eins.aktiv.modul), m.schluessel); fuelle(m); } }, bildVon(m), h('span', null, m.name), m === basis(eins.aktiv.modul) && h('small', null, 'noch einmal'))))] : []);
-    maleLeiste(); teiler.hidden = tausch.hidden = !paar; kette.hidden = !paar || !plaetze.every(p => p.aktiv?.modul.dreht);
+    maleLeiste(); teiler.hidden = tausch.hidden = !paar;
     verteile();
   }
   /** Gezogene Ansichten gleich von der Bühne nehmen: Reiter und Plätze zeigen nur, was es noch gibt */
@@ -393,9 +386,7 @@ function starteApp() {
   const wieder = new Set(); let leise = null;
   huelle.addEventListener('gewaehlt', async ev => {
     frisch = nochmalNach = null; const { id, ding:d } = ev.detail, gilt = wahlGilt(), melder = ev.detail.modul && steht(ev.detail.modul) ? ev.detail.modul : null; 
-    // Anderswo gewählt (Suche, Text): Jede App zeigt es wieder von ihrer besten Seite, nicht so gedreht wie zuletzt
     if (melder) zuletztAn = steht(melder).nr;
-    if (!melder && ding?.id !== id && blick) { blick = null; for (const m of huelle.module) drehe(m); }
     if (ding?.id !== id) wieder.clear(); else if (leise !== id) for (const m of huelle.module) if (m !== ev.detail.modul) wieder.add(m);
     leise = null; ding = d; if (hand && id !== hand.id) hand.ziel = eigener(d) ? null : { id, name:d.name }; maleLeiste();
     holeDazu([id, ...amAnderenEnde(id)]);

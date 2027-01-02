@@ -1,5 +1,8 @@
 # Übergabe (31.12.2026)
 
+## Gemeinsam drehen entfernt (2.1.2027)
+Holger: Es gab immer noch Probleme, die Funktion soll raus. Kette, `drehe`/`gedreht` und `bereit {dreht}` sind weg; 3D-Apps melden nur noch `bereit {koerper:true}` (zweimal dieselbe markiert gemeinsam). Auch der Rest in HumanMed ist seitdem heller (Glas halb durchsichtig).
+
 ## Pathways (2.1.2027)
 Neue App `HolgerBuick/pathways`: Schaubilder aus Stationen und Wegen (Blutkreislauf, Fühlen bis ins Gehirn, Citratzyklus). Holger: „Der App können wir nachher immer noch einen anderen Namen geben.“ Sie trägt nur Kennungen aus dem Regal, Erklärungen stehen in der Library; `inhalte/pathways.json` entsteht mit `bau.py`. Nicht fachlich geprüft. Offen: „Was fällt aus?“, Übernahme aus Reactome/WikiPathways (CC0), Schaltzeichen.
 

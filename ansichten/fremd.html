@@ -12,7 +12,6 @@
 // ohne (Adresse für den Anfang, solange kein Ding gewählt ist), unter (Ding, unter dem bei `gewaehlt {wert}` und `finde` gesucht wird),
 // auch (Eigenschaft, unter deren Wert ein Ding ebenfalls gefunden wird, wenn keins genau dazu passt: beim Radio das Jahr)
 import { ansicht, h, letzte } from '../ansicht.js';
-let blick = null, dreht = false;   // Gemeinsam drehen: der Blick, den die Seite übernehmen soll
 let nur = null, bereit = Promise.resolve(), rahmen, zuletzt, gemeint = null, folgt = false, verzeichnis;
 // gemeint: das Ding, das zu einem gemeldeten Wert gefunden wurde. Die Seite bleibt dann bei ihrem Wert, auch wenn das Ding selbst eine andere Adresse hätte.
 const fuss = document.getElementById('fuss'), hinweis = h('span');
@@ -47,7 +46,7 @@ const sagSeite = n => { rahmen?.contentWindow?.postMessage({ jsonrpc:'2.0', ...n
 const frageSeite = (method, params) => new Promise(ja => { const id = ++nummer, ende = r => { offen.delete(id); clearTimeout(uhr); ja(r); }, uhr = setTimeout(ende, 2500); offen.set(id, ende); sagSeite({ id, method, params }); });
 /** Ein neuer Rahmen statt einer neuen Adresse: sonst landet jede Auswahl in der Zurück-Liste */
 function neuerRahmen(a) {
-  folgt = false; if (dreht) { dreht = false; l.melde('karte', { dreht:false }); } const e = l.umgebung.einstellungen;
+  folgt = false; l.melde('karte', { koerper:false }); const e = l.umgebung.einstellungen;
   const r = h('iframe', { title:e.quelle ?? 'Fremde Seite', src:a, allow:'fullscreen; autoplay' }); r.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups' + (e.eigen ? ' allow-modals allow-popups-to-escape-sandbox' : ''));      // eigene Apps dürfen nachfragen (Cube Swap: „Neues Rätsel beginnen?“) und sich allein in einem Fenster öffnen (installieren)
   rahmen?.remove(); fuss.before(rahmen = r);
 }
@@ -75,7 +74,6 @@ const l = await ansicht({ name:'Fremdes Werkzeug' }, {
     return { treffer:r.treffer ?? [], laedt:!!r.laedt, alles:!!r.alles };
   },
   oeffne:({ nr }) => sagSeite({ method:'oeffne', params:{ nr } }),
-  drehe:p => { blick = p.blick ?? null; if (dreht) sagSeite({ method:'drehe', params:{ blick } }); },
   mitnehmen:() => ({ seiten:[l.umgebung.einstellungen.mitnehmen ?? ohneRaute(l.umgebung.einstellungen.muster)] }),
   zeige:async ({ ids, neu, stand }) => {
     if (neu || stand !== gesehen) { gesehen = stand; angetippt = false; } await bereit; const [d] = ids.length ? (await l.frage('ding', { ids })).dinge : [], bleibt = d && d.id === gemeint, a = bleibt ? zuletzt : ids.length ? d && adresse(d) : l.umgebung.einstellungen.ohne; if (!bleibt) gemeint = null; if (angetippt) return; if (!a) throw Error('Dazu gibt es hier nichts');   // nur eine Wiederholung, seitdem wurde in der Seite etwas angetippt: Das gilt
@@ -91,8 +89,7 @@ addEventListener('message', async ev => {
   if (!rahmen || ev.source !== rahmen.contentWindow || ev.origin !== new URL(rahmen.src).origin) return;
   const { jsonrpc, method, params } = ev.data ?? {}, id = params?.id; if (jsonrpc !== '2.0') return;
   if (method === undefined && offen.has(ev.data.id)) return offen.get(ev.data.id)(ev.data.result);
-  if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); if (params?.dreht) { dreht = true; if (blick) sagSeite({ method:'drehe', params:{ blick } }); l.melde('karte', { dreht:true }); } }
-  if (method === 'gedreht') { blick = params?.blick ?? null; l.melde('gedreht', { blick }); }
+  if (method === 'bereit') { folgt = true; document.documentElement.classList.add('folgt'); if (params?.koerper) l.melde('karte', { koerper:true }); }
   if (method === 'platz') l.melde('platz', { ganz:params?.ganz === true });
   if (method === 'voraus') l.melde('voraus', { id:typeof id === 'string' ? id : undefined });
   if (method !== 'gewaehlt') return; angetippt = true;

@@ -19,8 +19,7 @@ export const ZEICHEN = {
   weg:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM8 9h8v10H8zm7.5-5-1-1h-5l-1 1H5v2h14V4z',
   tausch:'M7 4 3 8l4 4V9h9V7H7zM17 12v3H8v2h9v3l4-4z',
   zwei:'M3 4h18v16H3zM5 6v5h14V6zM5 13v5h14v-5z',
-  minus:'M5 11h14v2H5z',
-  kette:'M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z' };
+  minus:'M5 11h14v2H5z' };
 
 /** Ein Wert, wie man ihn liest. Gibt null zurück, wenn er nicht zum Lesen gedacht ist. */
 export function zeig(w, merkmal) {

@@ -284,10 +284,10 @@ pruefe('Speichern: Jeder Schlüssel ist eingeordnet (auf alle Geräte oder nur h
 pruefe('Alle Apps: dieselbe Aufklapp-Liste', {p for p, seite, stil in SEITEN if re.search(r'::picker\(select\)|base-select', lies(p, stil).replace(eigen('menue.js').strip(), ''))}, set(), 'eigene Regeln für die Liste entfernen, sie stehen in menue.js, VERTRAG.md „Gemeinsame Bedienung“')
 # Knopfreihen sind überall dieselbe Werkzeugleiste (VERTRAG.md, „Gemeinsame Bedienung“)
 pruefe('Alle Apps: eine Werkzeugleiste', {p for p, seite in [('humanmed', 'src/seite.html'), ('chemie', 'index.html'), ('cube-swap', 'index.html'), ('fernseher', 'index.html'), ('sternwarte', 'index.html'), ('pathways', 'index.html')] if 'hb-werk' not in lies(p, seite)}, set(), 'Knopfreihen bekommen die Klasse hb-werk, VERTRAG.md „Gemeinsame Bedienung“')
-# Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): gemeinsam drehen und dieselbe Markierfarbe
+# Körper in 3D verhalten sich gleich (VERTRAG.md, „Gemeinsame Bedienung“): dieselbe Markierfarbe
 KOERPER = {'HumanMed': lies('humanmed', 'src/app.js') + lies('humanmed', 'src/marke.js'), 'Cube Swap': lies('cube-swap', 'index.html') + lies('cube-swap', 'js/baukasten.js') + lies('cube-swap', 'js/parts.js') + lies('cube-swap', 'js/volume.js') + lies('cube-swap', 'js/markcolour.js')}
-anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('dreht nicht mit (dreht)', r'dreht ?: ?true'), ('nimmt `drehe` nicht an', r"'drehe'"), ('meldet `gedreht` nicht', r"'gedreht'"), ('andere Markierfarbe', r'(vec3|Vector3)\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
-pruefe('HumanMed und Cube Swap: drehen gemeinsam, gleiche Markierfarbe', anders, set(), 'in der App nachziehen, VERTRAG.md „Gemeinsame Bedienung“')
+anders = [f'{n}: {was}' for n, code in KOERPER.items() for was, soll in (('meldet sich nicht als Körper (koerper)', r'koerper ?: ?true'), ('andere Markierfarbe', r'(vec3|Vector3)\(0?\.1, ?0?\.85, ?1(\.0?)?\)')) if not re.search(soll, code)]
+pruefe('HumanMed und Cube Swap: gleiche Markierfarbe', anders, set(), 'in der App nachziehen, VERTRAG.md „Gemeinsame Bedienung“')
 
 # Ein Design (VERTRAG.md): keine Emojis in der Oberfläche, keine Pillen. Nachgebaute Geräte (Radio, Fernseher) behalten ihre Formen.
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2300-\u2317\u2319-\u23FF\u25B6\u25C0\u2600-\u2712\u2714\u2716\u2718-\u27BF\u2B00-\u2BFF]')

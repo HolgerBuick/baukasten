@@ -154,15 +154,12 @@ pruefe('Fenster teilen: fragt nur, wenn nicht klar ist, was man will, und lernt 
   await w.getByRole('button', { name:'Schließen' }).click(); await w.waitFor({ state:'hidden' }); await teile(p, 'Radio'); await titel(p, 1, 'Radio');
   await zu(p, 'Radio'); await teile(p); await titel(p, 1, 'Radio'); });
 
-pruefe('Zweimal derselbe Körper: Die Kette verbindet auch die Markierung', async p => {
-  await p.route(/\/humanmed\//, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', 'skeletal-system/tibia').replace("sag('bereit');", "parent.postMessage({ jsonrpc:'2.0', method:'bereit', params:{ dreht:true } }, '*');") }));
+pruefe('Zweimal derselbe Körper: Beide markieren gemeinsam, ohne Kette', async p => {
+  await p.route(/\/humanmed\//, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', 'skeletal-system/tibia').replace("sag('bereit');", "parent.postMessage({ jsonrpc:'2.0', method:'bereit', params:{ koerper:true } }, '*');") }));
   await p.goto(EIGEN + '?apps=humanmed#skeletal-system/femur'); await heisst(p, 'Oberschenkelknochen'); await teile(p);
   const links = innen(p, 0), rechts = innen(p, 1); await rechts.getByText('#s=skeletal-system/femur').waitFor();
-  const kette = p.getByRole('button', { name:'Gemeinsam drehen' }); await kette.waitFor(); assert.equal(await kette.getAttribute('aria-pressed'), 'true');
-  await rechts.getByText('Karte').click(); await heisst(p, 'Schienbein'); await links.getByText('#s=skeletal-system/tibia').waitFor();
-  // Gelöst ist jede wieder für sich
-  await kette.click(); await such(p, 'oberschenkelknochen'); await p.locator('#treffer button').first().click(); await heisst(p, 'Oberschenkelknochen'); await rechts.getByText('#s=skeletal-system/femur').waitFor(); await p.waitForTimeout(900);
-  assert.equal(await links.locator('body').evaluate(() => location.hash), '#s=skeletal-system/tibia'); });
+  assert.equal(await p.getByRole('button', { name:'Gemeinsam drehen' }).count(), 0, 'nichts dreht mit');
+  await rechts.getByText('Karte').click(); await heisst(p, 'Schienbein'); await links.getByText('#s=skeletal-system/tibia').waitFor(); });
 // ---------- Apps verbinden ----------
 const APPS = /\/(humanmed\/|chronoglobe\/\?lang=de|learning-app\/de\.html\?part=(read|learn))$/, seiten = p => p.route(APPS, r => r.fulfill({ contentType:'text/html', body:SEITE.replace('skeletal-system/hydroxyapatite', r.request().url().includes('humanmed') ? 'skeletal-system/hydroxyapatite' : 'weltgeschichte-1347-1789/armada') }));
 const innen = (p, n) => p.frameLocator(`#buehne iframe[data-platz="${n}"]:not([hidden])`).frameLocator('iframe'), titel = (p, n, t) => p.locator('.reiter').nth(n).locator(`[aria-pressed=true][aria-label="${t}"]`).waitFor({ state:'attached' });
